@@ -84,6 +84,7 @@
                         <button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-bullhorn text-[10px]"></i> Outros <i class="fa-solid fa-caret-down text-[9px]"></i></button>
                         <div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-48 z-50 space-y-1">
                             <button onclick="abrirModalCupons()" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-ticket text-purple-600"></i> Cupons</button>
+                            <button onclick="mudarAbaAdmin('campanhas')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-bullhorn text-pink-600"></i> Campanhas</button>
                             <button onclick="mudarAbaAdmin('aparencia')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-paintbrush text-amber-500"></i> Aparência da Loja</button>
                             <button onclick="mudarAbaAdmin('logo')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><span class="font-black text-[10px]">TM</span> Logo</button>
                             <button onclick="mudarAbaAdmin('banners')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-regular fa-image text-emerald-600"></i> Banners</button>
@@ -104,7 +105,7 @@
                 <button onclick="sairAdmin()" title="Sair" class="w-7 h-7 rounded-full border border-white/50 hover:bg-red-500 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-[11px]"></i></button>
 
                 <!-- MENU DROPDOWN 2 COLUNAS -->
-                <div id="dropdown-config-menu" class="hidden absolute right-0 top-10 bg-white text-slate-700 rounded-lg shadow-2xl border border-slate-200 p-5 z-50 w-[340px] sm:w-[400px]">
+                <div id="dropdown-config-menu" class="hidden absolute right-0 top-10 bg-white text-slate-700 rounded-lg shadow-2xl border border-slate-200 p-5 z-50 w-[340px] sm:w-[410px]">
                     <div class="grid grid-cols-2 gap-4 text-xs">
                         <div class="space-y-1.5">
                             <div class="font-bold text-slate-500 border-b pb-1 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-pen"></i> Personalização</div>
@@ -113,9 +114,10 @@
                             <button onclick="mudarAbaAdmin('banners'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-regular fa-image w-4 text-slate-500"></i> Banners</button>
                             <button onclick="abrirModalEmBreve('Códigos HTML')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-code w-4 text-slate-500"></i> Códigos HTML</button>
                             <button onclick="mudarAbaAdmin('paginas-extras'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-regular fa-file-lines w-4 text-slate-500"></i> Páginas Extras</button>
-                            <button onclick="abrirModalEmBreve('Controle de mensagens')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-envelope w-4 text-slate-500"></i> Controle de mensagens</button>
-                            <button onclick="abrirModalEmBreve('Mensagens Whatsapp')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-brands fa-whatsapp w-4 text-emerald-600"></i> Mensagens Whatsapp</button>
-                            <button onclick="abrirModalCupons(); fecharDropdown();" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-ticket w-4 text-slate-500"></i> Campanhas / Cupons</button>
+                            <button onclick="mudarAbaAdmin('mensagens-email'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-regular fa-envelope w-4 text-slate-500"></i> Controle de mensagens</button>
+                            <button onclick="mudarAbaAdmin('mensagens-wpp'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-brands fa-whatsapp w-4 text-emerald-600"></i> Mensagens Whatsapp</button>
+                            <button onclick="mudarAbaAdmin('campanhas'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-solid fa-user-tag w-4 text-slate-500"></i> Campanhas</button>
+                            <button onclick="abrirModalCupons(); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-solid fa-ticket w-4 text-purple-600"></i> Cupons</button>
                         </div>
 
                         <div class="space-y-1.5">
@@ -182,7 +184,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div class="bg-[#f2dede] border border-[#ebccd1] p-3.5 rounded flex items-center justify-between gap-3 text-[#a94442]">
-                    <div class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked text-3xl"></i><div><strong class="block text-sm">Personalize sua Loja</strong><span>Configure cores, logo, banners, páginas extras e layout da sua vitrine.</span></div></div>
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked text-3xl"></i><div><strong class="block text-sm">Personalize sua Loja</strong><span>Configure cores, logo, banners, páginas extras e campanhas da loja.</span></div></div>
                     <button onclick="mudarAbaAdmin('aparencia')" class="bg-[#9b1c5d] hover:opacity-90 text-white font-bold px-4 py-1.5 rounded">Gerenciar</button>
                 </div>
                 <div class="bg-[#fcf8e3] border border-[#faebcc] p-3.5 rounded flex items-center justify-between gap-3 text-[#8a6d3b]">
@@ -446,7 +448,7 @@
             </div>
         </section>
 
-        <!-- 2F. SEÇÃO LISTAGEM DE PÁGINAS EXTRAS (FOTO 1) -->
+        <!-- 2F. SEÇÃO LISTAGEM DE PÁGINAS EXTRAS -->
         <section id="secao-admin-paginas-extras" class="hidden space-y-4">
             <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
                 <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
@@ -527,7 +529,7 @@
             </div>
         </section>
 
-        <!-- 2H. SEÇÃO CRIAR / EDITAR PÁGINA EXTRA (FOTO 2) -->
+        <!-- 2H. SEÇÃO CRIAR / EDITAR PÁGINA EXTRA -->
         <section id="secao-admin-paginas-form" class="hidden space-y-3">
             <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
                 <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
@@ -538,8 +540,6 @@
 
             <form onsubmit="salvarPaginaExtraFirebase(event)" class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden text-xs">
                 <input type="hidden" id="pag-edit-id">
-
-                <!-- TÍTULO E URL -->
                 <div class="p-4 border-b grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div>
                         <div class="flex items-center justify-between mb-1">
@@ -558,52 +558,37 @@
                     </div>
                 </div>
 
-                <!-- CONTEÚDO DA PÁGINA (EDITOR RICO) -->
                 <div class="p-4 border-b space-y-2">
                     <label class="font-semibold text-slate-700 block">Conteúdo da Página:<span class="text-red-500">*</span></label>
                     <div class="border border-slate-300 rounded overflow-hidden">
-                        <!-- BARRA DE FERRAMENTAS -->
                         <div class="bg-slate-100 border-b border-slate-300 p-1.5 flex flex-wrap items-center gap-1">
                             <button type="button" onclick="alternarModoCodigoFonte()" id="btn-modo-codigo" class="editor-btn border bg-white px-2 font-semibold flex items-center gap-1"><i class="fa-solid fa-code"></i> Código-Fonte</button>
                             <span class="border-r h-4 mx-1 border-slate-300"></span>
-                            <button type="button" onclick="execEditor('bold')" title="Negrito" class="editor-btn font-bold">B</button>
-                            <button type="button" onclick="execEditor('italic')" title="Itálico" class="editor-btn italic">I</button>
-                            <button type="button" onclick="execEditor('underline')" title="Sublinhado" class="editor-btn underline">U</button>
-                            <button type="button" onclick="execEditor('strikeThrough')" title="Tachado" class="editor-btn line-through">S</button>
-                            <button type="button" onclick="execEditor('removeFormat')" title="Limpar formatação" class="editor-btn"><i class="fa-solid fa-eraser"></i></button>
+                            <button type="button" onclick="execEditor('bold')" class="editor-btn font-bold">B</button>
+                            <button type="button" onclick="execEditor('italic')" class="editor-btn italic">I</button>
+                            <button type="button" onclick="execEditor('underline')" class="editor-btn underline">U</button>
+                            <button type="button" onclick="execEditor('strikeThrough')" class="editor-btn line-through">S</button>
+                            <button type="button" onclick="execEditor('removeFormat')" class="editor-btn"><i class="fa-solid fa-eraser"></i></button>
                             <span class="border-r h-4 mx-1 border-slate-300"></span>
-                            <button type="button" onclick="execEditor('insertOrderedList')" title="Lista numerada" class="editor-btn"><i class="fa-solid fa-list-ol"></i></button>
-                            <button type="button" onclick="execEditor('insertUnorderedList')" title="Lista com marcadores" class="editor-btn"><i class="fa-solid fa-list-ul"></i></button>
+                            <button type="button" onclick="execEditor('insertOrderedList')" class="editor-btn"><i class="fa-solid fa-list-ol"></i></button>
+                            <button type="button" onclick="execEditor('insertUnorderedList')" class="editor-btn"><i class="fa-solid fa-list-ul"></i></button>
                             <span class="border-r h-4 mx-1 border-slate-300"></span>
-                            <button type="button" onclick="execEditor('justifyLeft')" title="Alinhar à esquerda" class="editor-btn"><i class="fa-solid fa-align-left"></i></button>
-                            <button type="button" onclick="execEditor('justifyCenter')" title="Centralizar" class="editor-btn"><i class="fa-solid fa-align-center"></i></button>
-                            <button type="button" onclick="execEditor('justifyRight')" title="Alinhar à direita" class="editor-btn"><i class="fa-solid fa-align-right"></i></button>
-                            <button type="button" onclick="execEditor('justifyFull')" title="Justificar" class="editor-btn"><i class="fa-solid fa-align-justify"></i></button>
+                            <button type="button" onclick="execEditor('justifyLeft')" class="editor-btn"><i class="fa-solid fa-align-left"></i></button>
+                            <button type="button" onclick="execEditor('justifyCenter')" class="editor-btn"><i class="fa-solid fa-align-center"></i></button>
+                            <button type="button" onclick="execEditor('justifyRight')" class="editor-btn"><i class="fa-solid fa-align-right"></i></button>
+                            <button type="button" onclick="execEditor('justifyFull')" class="editor-btn"><i class="fa-solid fa-align-justify"></i></button>
                             <span class="border-r h-4 mx-1 border-slate-300"></span>
-                            <button type="button" onclick="inserirLinkEditor()" title="Inserir Link" class="editor-btn"><i class="fa-solid fa-link"></i></button>
-                            <button type="button" onclick="inserirImagemEditor()" title="Inserir Imagem por URL" class="editor-btn"><i class="fa-regular fa-image"></i></button>
-                            <select onchange="if(this.value){execEditor('formatBlock', this.value); this.value='';}" class="px-1.5 py-0.5 border rounded bg-white text-[11px] ml-1">
-                                <option value="">Estilo</option>
-                                <option value="p">Normal</option>
-                                <option value="h1">Título 1</option>
-                                <option value="h2">Título 2</option>
-                                <option value="h3">Título 3</option>
-                            </select>
-                            <input type="color" title="Cor do texto" onchange="execEditor('foreColor', this.value)" class="w-6 h-6 p-0 border rounded cursor-pointer ml-1">
+                            <button type="button" onclick="inserirLinkEditor()" class="editor-btn"><i class="fa-solid fa-link"></i></button>
+                            <button type="button" onclick="inserirImagemEditor()" class="editor-btn"><i class="fa-regular fa-image"></i></button>
+                            <select onchange="if(this.value){execEditor('formatBlock', this.value); this.value='';}" class="px-1.5 py-0.5 border rounded bg-white text-[11px] ml-1"><option value="">Estilo</option><option value="p">Normal</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option></select>
+                            <input type="color" onchange="execEditor('foreColor', this.value)" class="w-6 h-6 p-0 border rounded cursor-pointer ml-1">
                         </div>
-
-                        <!-- ÁREA VISUAL E CÓDIGO FONTE -->
                         <div id="editor-visual-pagina" contenteditable="true" oninput="atualizarContadorPalavrasEditor()" class="min-h-[240px] max-h-[420px] overflow-y-auto p-4 bg-white focus:outline-none text-sm leading-relaxed"></div>
-                        <textarea id="editor-html-pagina" oninput="atualizarContadorPalavrasEditor()" class="hidden w-full min-h-[240px] p-4 font-mono text-xs bg-slate-900 text-emerald-300 focus:outline-none" placeholder="Escreva ou cole o HTML aqui..."></textarea>
-
-                        <!-- RODAPÉ CONTADOR -->
-                        <div class="bg-slate-50 border-t border-slate-200 px-3 py-1 text-right text-[11px] text-slate-500" id="txt-palavras-editor">
-                            Parágrafos: 0, Contagem de palavras: 0
-                        </div>
+                        <textarea id="editor-html-pagina" oninput="atualizarContadorPalavrasEditor()" class="hidden w-full min-h-[240px] p-4 font-mono text-xs bg-slate-900 text-emerald-300 focus:outline-none"></textarea>
+                        <div class="bg-slate-50 border-t border-slate-200 px-3 py-1 text-right text-[11px] text-slate-500" id="txt-palavras-editor">Parágrafos: 0, Contagem de palavras: 0</div>
                     </div>
                 </div>
 
-                <!-- SEO -->
                 <div class="p-4 border-b">
                     <div class="border border-slate-200 rounded overflow-hidden">
                         <button type="button" onclick="document.getElementById('seo-corpo-pagina').classList.toggle('hidden')" class="w-full bg-slate-50 hover:bg-slate-100 px-4 py-2.5 font-semibold text-slate-700 flex items-center justify-between text-sm">
@@ -612,14 +597,8 @@
                         </button>
                         <div id="seo-corpo-pagina" class="p-4 space-y-3 border-t border-slate-200">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="font-semibold text-slate-700 block mb-1">Meta Título:</label>
-                                    <input type="text" id="pag-meta-titulo" placeholder="Título da página" class="w-full p-2 border border-slate-300 rounded">
-                                </div>
-                                <div>
-                                    <label class="font-semibold text-slate-700 block mb-1">Meta Palavra-Chave:</label>
-                                    <input type="text" id="pag-meta-keywords" placeholder="keyword1, keyword2, keyword3" class="w-full p-2 border border-slate-300 rounded">
-                                </div>
+                                <div><label class="font-semibold text-slate-700 block mb-1">Meta Título:</label><input type="text" id="pag-meta-titulo" placeholder="Título da página" class="w-full p-2 border border-slate-300 rounded"></div>
+                                <div><label class="font-semibold text-slate-700 block mb-1">Meta Palavra-Chave:</label><input type="text" id="pag-meta-keywords" placeholder="keyword1, keyword2, keyword3" class="w-full p-2 border border-slate-300 rounded"></div>
                             </div>
                             <div>
                                 <label class="font-semibold text-slate-700 block mb-1">Meta Tag Descrição:</label>
@@ -630,17 +609,203 @@
                     </div>
                 </div>
 
-                <!-- ATIVO -->
                 <div class="p-4 border-b">
-                    <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="pag-ativo" checked class="accent-blue-600"> Ativo<span class="text-red-500">*</span>
-                    </label>
+                    <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="pag-ativo" checked class="accent-blue-600"> Ativo<span class="text-red-500">*</span></label>
                 </div>
 
-                <!-- SALVAR -->
                 <div class="p-4 bg-slate-50 flex justify-end gap-2">
                     <button type="button" onclick="mudarAbaAdmin('paginas-extras')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded">Voltar</button>
                     <button type="submit" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold px-5 py-2 rounded shadow"><i class="fa-solid fa-check mr-1"></i> Salvar</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 2I. SEÇÃO CONTROLE DE MENSAGENS (E-MAIL / SISTEMA - FOTO 1) -->
+        <section id="secao-admin-mensagens-email" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span class="text-slate-700 font-semibold"><i class="fa-solid fa-pen"></i> Controle de mensagem</span>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-lg font-light text-slate-700">Controle de mensagem</h2>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center">
+                        <input type="text" id="busca-msg-email" oninput="pagAtualMsgEmail=1; renderizarTabelaMensagens('email')" placeholder="Busca Avançada" class="px-3 py-1.5 border border-slate-300 rounded-l text-xs bg-white w-64 focus:outline-none focus:border-blue-500">
+                        <button onclick="pagAtualMsgEmail=1; renderizarTabelaMensagens('email')" class="bg-[#2563eb] hover:bg-blue-700 text-white px-3 py-1.5 rounded-r text-xs"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+
+                    <button onclick="abrirModalMensagensChat()" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3.5 py-1.5 rounded shadow text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-comments"></i> Mensagens pré-definidas (chat)
+                    </button>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                    <div class="px-4 py-2.5 border-b bg-white flex items-center gap-2 text-xs text-slate-600">
+                        <select id="qtd-msg-email" onchange="pagAtualMsgEmail=1; renderizarTabelaMensagens('email')" class="px-2 py-1 border rounded bg-white">
+                            <option value="50">50</option>
+                            <option value="25">25</option>
+                            <option value="10">10</option>
+                        </select>
+                        <span>resultados por página</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b text-slate-700 font-bold">
+                                    <th class="py-2.5 px-4 w-10 text-center"><input type="checkbox" disabled></th>
+                                    <th class="py-2.5 px-4">Título</th>
+                                    <th class="py-2.5 px-4 text-center w-28">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-msg-email-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="px-4 py-3 border-t bg-white flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                        <span id="txt-info-msg-email">Mostrando 0 registros</span>
+                        <div id="paginacao-msg-email" class="inline-flex border rounded overflow-hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2J. SEÇÃO CONTROLE DE MENSAGENS WHATSAPP (FOTO 2) -->
+        <section id="secao-admin-mensagens-wpp" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span class="text-slate-700 font-semibold"><i class="fa-solid fa-pen"></i> Controle de mensagem</span>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-lg font-light text-slate-700">Controle de mensagens Whatsapp</h2>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center">
+                        <input type="text" id="busca-msg-wpp" oninput="pagAtualMsgWpp=1; renderizarTabelaMensagens('wpp')" placeholder="Busca Avançada" class="px-3 py-1.5 border border-slate-300 rounded-l text-xs bg-white w-64 focus:outline-none focus:border-blue-500">
+                        <button onclick="pagAtualMsgWpp=1; renderizarTabelaMensagens('wpp')" class="bg-[#2563eb] hover:bg-blue-700 text-white px-3 py-1.5 rounded-r text-xs"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                    <div class="px-4 py-2.5 border-b bg-white flex items-center gap-2 text-xs text-slate-600">
+                        <select id="qtd-msg-wpp" onchange="pagAtualMsgWpp=1; renderizarTabelaMensagens('wpp')" class="px-2 py-1 border rounded bg-white">
+                            <option value="50">50</option>
+                            <option value="25">25</option>
+                            <option value="10">10</option>
+                        </select>
+                        <span>resultados por página</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b text-slate-700 font-bold">
+                                    <th class="py-2.5 px-4 w-10 text-center"><input type="checkbox" disabled></th>
+                                    <th class="py-2.5 px-4">Título</th>
+                                    <th class="py-2.5 px-4 text-center w-28">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-msg-wpp-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="px-4 py-3 border-t bg-white flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                        <span id="txt-info-msg-wpp">Mostrando 0 registros</span>
+                        <div id="paginacao-msg-wpp" class="inline-flex border rounded overflow-hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2K. SEÇÃO LISTAGEM DE CAMPANHAS (FOTO 3) -->
+        <section id="secao-admin-campanhas" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span class="text-slate-700 font-semibold"><i class="fa-solid fa-user"></i> Campanhas</span>
+            </div>
+
+            <h2 class="text-xl font-light text-slate-700">Listagem de <strong class="font-bold text-slate-900">campanhas</strong></h2>
+
+            <form onsubmit="salvarCampanhasFirebase(event)" class="space-y-4 text-xs">
+                <!-- CAMPANHA DE RECOMPRA -->
+                <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
+                        Campanha de recompra
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="camp-recompra-ativo" class="accent-blue-600 w-4 h-4"> Ativo
+                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="font-semibold text-slate-700 block mb-1">Tempo de espera (dias)</label>
+                                <input type="number" id="camp-recompra-dias" min="1" value="11" class="w-full p-2 border border-slate-300 rounded">
+                                <span class="text-[11px] text-slate-500 block mt-1">O e-mail será enviado após x dias que o pedido estiver "Aguardando Pagamento"</span>
+                            </div>
+                            <div>
+                                <label class="font-semibold text-slate-700 block mb-1">Horário de envio</label>
+                                <select id="camp-recompra-hora" class="w-full p-2 border border-slate-300 rounded bg-white">
+                                    <option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option>
+                                    <option>12:00</option><option>13:00</option><option selected>14:00</option><option>15:00</option>
+                                    <option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CAMPANHA DE ÚLTIMA COMPRA -->
+                <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
+                        Campanha de última compra
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="camp-ultima-ativo" class="accent-blue-600 w-4 h-4"> Ativo
+                        </label>
+                        <div class="max-w-md">
+                            <label class="font-semibold text-slate-700 block mb-1">Tempo de espera (dias)</label>
+                            <select id="camp-ultima-dias" class="w-full p-2 border border-slate-300 rounded bg-white">
+                                <option value="7">7 dias</option>
+                                <option value="15" selected>15 dias</option>
+                                <option value="30">30 dias</option>
+                                <option value="45">45 dias</option>
+                                <option value="60">60 dias</option>
+                                <option value="90">90 dias</option>
+                            </select>
+                            <span class="text-[11px] text-slate-500 block mt-1">Após x dias sem compra do cliente será enviado um email</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CAMPANHA DE ANIVERSÁRIO -->
+                <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                    <div onclick="document.getElementById('corpo-camp-aniversario').classList.toggle('hidden')" class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer flex items-center justify-between">
+                        <span>Campanha de aniversário</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                    </div>
+                    <div id="corpo-camp-aniversario" class="hidden p-4 space-y-3">
+                        <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="camp-aniv-ativo" class="accent-blue-600 w-4 h-4"> Ativo
+                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="font-semibold text-slate-700 block mb-1">Cupom de presente (opcional)</label>
+                                <input type="text" id="camp-aniv-cupom" placeholder="Ex: NIVER10" class="w-full p-2 border border-slate-300 rounded uppercase font-bold">
+                            </div>
+                            <div>
+                                <label class="font-semibold text-slate-700 block mb-1">Mensagem de felicitação</label>
+                                <input type="text" id="camp-aniv-msg" placeholder="Parabéns pelo seu dia! Aproveite seu cupom especial." class="w-full p-2 border border-slate-300 rounded">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-5 py-2 rounded shadow">Salvar</button>
                 </div>
             </form>
         </section>
@@ -699,6 +864,58 @@
             </div>
         </section>
     </main>
+
+    <!-- MODAL EDITAR MENSAGEM (E-MAIL OU WHATSAPP) -->
+    <div id="modal-editar-mensagem" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 text-xs shadow-2xl">
+            <h3 id="titulo-modal-editar-msg" class="text-base font-black text-[#075669] border-b pb-2">Editar Mensagem</h3>
+            <form onsubmit="salvarMensagemEditada(event)" class="space-y-3">
+                <input type="hidden" id="msg-edit-tipo">
+                <input type="hidden" id="msg-edit-chave">
+                <div>
+                    <label class="font-bold block mb-1">Título:</label>
+                    <input type="text" id="msg-edit-titulo" readonly class="w-full p-2 border rounded bg-slate-100 font-bold text-slate-700">
+                </div>
+                <div id="box-msg-assunto">
+                    <label class="font-bold block mb-1">Assunto do E-mail:</label>
+                    <input type="text" id="msg-edit-assunto" class="w-full p-2 border rounded">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold">Conteúdo da Mensagem:</label>
+                        <div class="flex gap-1 text-[10px]">
+                            <button type="button" onclick="inserirVarMsg('{nome}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-mono">{nome}</button>
+                            <button type="button" onclick="inserirVarMsg('{codigo}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-mono">{codigo}</button>
+                            <button type="button" onclick="inserirVarMsg('{valor}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-mono">{valor}</button>
+                            <button type="button" onclick="inserirVarMsg('{status}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-mono">{status}</button>
+                        </div>
+                    </div>
+                    <textarea id="msg-edit-texto" rows="6" required class="w-full p-2.5 border rounded font-sans text-xs leading-relaxed"></textarea>
+                </div>
+                <label class="flex items-center gap-2 font-bold cursor-pointer">
+                    <input type="checkbox" id="msg-edit-ativo" class="accent-blue-600"> Mensagem Ativa
+                </label>
+                <div class="flex justify-end gap-2 pt-2 border-t">
+                    <button type="button" onclick="fecharModal('modal-editar-mensagem')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-[#48B156] text-white rounded font-bold">Salvar Mensagem</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL MENSAGENS PRÉ-DEFINIDAS (CHAT) -->
+    <div id="modal-mensagens-chat" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
+            <h3 class="text-base font-black text-[#075669] border-b pb-2"><i class="fa-solid fa-comments mr-1"></i> Mensagens pré-definidas (chat)</h3>
+            <form onsubmit="adicionarMensagemChat(event)" class="space-y-2">
+                <input type="text" id="chat-msg-titulo" required placeholder="Título curto (ex: Prazo de produção)" class="w-full p-2 border rounded font-bold">
+                <textarea id="chat-msg-texto" required rows="2" placeholder="Texto da resposta rápida..." class="w-full p-2 border rounded"></textarea>
+                <button type="submit" class="w-full py-2 bg-[#2563eb] text-white font-bold rounded">+ Adicionar Mensagem Rápida</button>
+            </form>
+            <div id="lista-mensagens-chat" class="space-y-2 max-h-60 overflow-y-auto border-t pt-3"></div>
+            <div class="flex justify-end pt-2 border-t"><button onclick="fecharModal('modal-mensagens-chat')" class="px-4 py-2 bg-slate-200 rounded font-bold">Fechar</button></div>
+        </div>
+    </div>
 
     <!-- MODAIS AUXILIARES -->
     <div id="modal-form-produto" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
@@ -1037,151 +1254,59 @@
         function moverOrdemBanner(idx, dir) { const n = idx + dir; if (n < 0 || n >= bannersParaOrdenar.length) return; const [m] = bannersParaOrdenar.splice(idx, 1); bannersParaOrdenar.splice(n, 0, m); renderizarListaArrastar(); }
         async function salvarOrdemBannersFirebase() { const batch = db.batch(); bannersParaOrdenar.forEach((b, i) => batch.update(db.collection("banners").doc(b.id), { ordem: i + 1 })); await batch.commit(); alert("Ordem dos banners salva!"); mudarAbaAdmin('banners'); }
 
-        // ============ PÁGINAS EXTRAS (LISTAR, CRIAR, EDITAR, REORDENAR) ============
-        let listaPaginasExtras = [];
-        let paginaAtualExtra = 1;
-        let slugEditadoManual = false;
-        let modoCodigoFonte = false;
-        let paginasSelecionadas = new Set();
-
+        // ============ PÁGINAS EXTRAS ============
+        let listaPaginasExtras = [], paginaAtualExtra = 1, slugEditadoManual = false, modoCodigoFonte = false, paginasSelecionadas = new Set();
         db.collection("paginas_extras").onSnapshot(snap => {
-            listaPaginasExtras = [];
-            snap.forEach(doc => listaPaginasExtras.push({ id: doc.id, ...doc.data() }));
-            listaPaginasExtras.sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999));
-            renderizarListaPaginasExtras();
+            listaPaginasExtras = []; snap.forEach(doc => listaPaginasExtras.push({ id: doc.id, ...doc.data() }));
+            listaPaginasExtras.sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999)); renderizarListaPaginasExtras();
         });
-
-        function gerarSlugPagina(txt) {
-            return (txt || '').toLowerCase()
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-z0-9\s-]/g, '')
-                .trim().replace(/\s+/g, '-').replace(/-+/g, '-');
-        }
-
-        function aoDigitarTituloPagina(val) {
-            document.getElementById('cont-titulo-pag').innerText = 50 - val.length;
-            if (!slugEditadoManual) document.getElementById('pag-slug').value = gerarSlugPagina(val);
-        }
-
+        function gerarSlugPagina(txt) { return (txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-').replace(/-+/g,'-'); }
+        function aoDigitarTituloPagina(val) { document.getElementById('cont-titulo-pag').innerText = 50 - val.length; if (!slugEditadoManual) document.getElementById('pag-slug').value = gerarSlugPagina(val); }
         function renderizarListaPaginasExtras() {
-            const tbody = document.getElementById('tabela-paginas-extras-body');
-            if (!tbody) return;
+            const tbody = document.getElementById('tabela-paginas-extras-body'); if (!tbody) return;
             const busca = (document.getElementById('busca-pagina-extra')?.value || '').trim().toLowerCase();
             const porPag = parseInt(document.getElementById('qtd-por-pagina-extra')?.value || 10);
-
-            const filtradas = listaPaginasExtras.filter(p =>
-                !busca || (p.titulo || '').toLowerCase().includes(busca) || (p.slug || '').toLowerCase().includes(busca)
-            );
-
-            const total = filtradas.length;
-            const totalPags = Math.max(1, Math.ceil(total / porPag));
+            const filtradas = listaPaginasExtras.filter(p => !busca || (p.titulo||'').toLowerCase().includes(busca) || (p.slug||'').toLowerCase().includes(busca));
+            const total = filtradas.length, totalPags = Math.max(1, Math.ceil(total / porPag));
             if (paginaAtualExtra > totalPags) paginaAtualExtra = totalPags;
-            const ini = (paginaAtualExtra - 1) * porPag;
-            const fatia = filtradas.slice(ini, ini + porPag);
-
+            const ini = (paginaAtualExtra - 1) * porPag, fatia = filtradas.slice(ini, ini + porPag);
             tbody.innerHTML = '';
-            if (fatia.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">Nenhuma página extra cadastrada ainda. Clique em "+ Criar página".</td></tr>`;
-            } else {
+            if (fatia.length === 0) tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">Nenhuma página extra cadastrada ainda.</td></tr>`;
+            else {
                 const baseLojaUrl = window.location.href.replace(/[^/]*$/, '') + 'loja.html?pagina=';
                 fatia.forEach(p => {
-                    const ativo = p.ativo !== false;
-                    const checked = paginasSelecionadas.has(p.id) ? 'checked' : '';
-                    const urlCompleta = baseLojaUrl + (p.slug || '');
-                    tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-4 text-center"><input type="checkbox" ${checked} onchange="toggleSelectPagina('${p.id}', this.checked)"></td>
-                            <td class="py-3 px-4 font-semibold ${ativo ? 'text-slate-700' : 'text-red-600'}">${p.titulo || 'Sem título'}</td>
-                            <td class="py-3 px-4">
-                                <a href="${urlCompleta}" target="_blank" class="text-blue-600 hover:underline ${ativo ? '' : 'opacity-40'}">${urlCompleta}</a>
-                            </td>
-                            <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <button onclick="abrirFormPaginaExtra('${p.id}')" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] ${ativo ? '' : 'opacity-60'}"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
-                                <button onclick="excluirPaginaExtra('${p.id}')" class="text-red-500 hover:text-red-700 px-2 py-1" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
-                            </td>
-                        </tr>`;
+                    const ativo = p.ativo !== false, checked = paginasSelecionadas.has(p.id) ? 'checked' : '', urlCompleta = baseLojaUrl + (p.slug || '');
+                    tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="py-3 px-4 text-center"><input type="checkbox" ${checked} onchange="toggleSelectPagina('${p.id}', this.checked)"></td><td class="py-3 px-4 font-semibold ${ativo ? 'text-slate-700' : 'text-red-600'}">${p.titulo || 'Sem título'}</td><td class="py-3 px-4"><a href="${urlCompleta}" target="_blank" class="text-blue-600 hover:underline ${ativo ? '' : 'opacity-40'}">${urlCompleta}</a></td><td class="py-3 px-4 text-center whitespace-nowrap"><button onclick="abrirFormPaginaExtra('${p.id}')" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] ${ativo ? '' : 'opacity-60'}"><i class="fa-solid fa-pen-to-square"></i> Editar</button> <button onclick="excluirPaginaExtra('${p.id}')" class="text-red-500 hover:text-red-700 px-2 py-1"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
                 });
             }
-
-            const mostrandoDe = total === 0 ? 0 : ini + 1;
-            const mostrandoAte = Math.min(ini + porPag, total);
-            document.getElementById('txt-info-pag-extra').innerText = `Mostrando de ${mostrandoDe} até ${mostrandoAte} de ${total} registros`;
+            document.getElementById('txt-info-pag-extra').innerText = `Mostrando de ${total===0?0:ini+1} até ${Math.min(ini+porPag,total)} de ${total} registros`;
             document.getElementById('btn-excluir-selecionadas-pag').classList.toggle('hidden', paginasSelecionadas.size === 0);
-
             const pagBox = document.getElementById('paginacao-pag-extra');
             pagBox.innerHTML = `<button onclick="irPagExtra(${paginaAtualExtra-1})" ${paginaAtualExtra<=1?'disabled':''} class="px-3 py-1 bg-white hover:bg-slate-100 border-r disabled:opacity-40">Anterior</button>`;
-            for (let i = 1; i <= totalPags; i++) {
-                pagBox.innerHTML += `<button onclick="irPagExtra(${i})" class="px-3 py-1 border-r ${i===paginaAtualExtra?'bg-[#075669] text-white font-bold':'bg-white hover:bg-slate-100'}">${i}</button>`;
-            }
+            for (let i = 1; i <= totalPags; i++) pagBox.innerHTML += `<button onclick="irPagExtra(${i})" class="px-3 py-1 border-r ${i===paginaAtualExtra?'bg-[#075669] text-white font-bold':'bg-white hover:bg-slate-100'}">${i}</button>`;
             pagBox.innerHTML += `<button onclick="irPagExtra(${paginaAtualExtra+1})" ${paginaAtualExtra>=totalPags?'disabled':''} class="px-3 py-1 bg-white hover:bg-slate-100 disabled:opacity-40">Próximo</button>`;
         }
-
         function irPagExtra(n) { paginaAtualExtra = Math.max(1, n); renderizarListaPaginasExtras(); }
         function toggleSelectPagina(id, chk) { if (chk) paginasSelecionadas.add(id); else paginasSelecionadas.delete(id); document.getElementById('btn-excluir-selecionadas-pag').classList.toggle('hidden', paginasSelecionadas.size === 0); }
-        function toggleTodasPaginasExtra(chk) {
-            paginasSelecionadas.clear();
-            if (chk) listaPaginasExtras.forEach(p => paginasSelecionadas.add(p.id));
-            renderizarListaPaginasExtras();
-        }
-        async function excluirPaginasSelecionadas() {
-            if (!confirm(`Deseja apagar ${paginasSelecionadas.size} página(s) selecionada(s)?`)) return;
-            const batch = db.batch();
-            paginasSelecionadas.forEach(id => batch.delete(db.collection("paginas_extras").doc(id)));
-            await batch.commit();
-            paginasSelecionadas.clear();
-            document.getElementById('check-todas-paginas').checked = false;
-        }
-        async function excluirPaginaExtra(id) {
-            if (confirm("Deseja apagar esta página extra?")) await db.collection("paginas_extras").doc(id).delete();
-        }
-
-        // EDITOR RICO DE PÁGINAS EXTRAS
-        function execEditor(cmd, val = null) {
-            if (modoCodigoFonte) return;
-            document.getElementById('editor-visual-pagina').focus();
-            document.execCommand(cmd, false, val);
-            atualizarContadorPalavrasEditor();
-        }
-        function inserirLinkEditor() {
-            const url = prompt("Digite a URL do link (ex: https://...):");
-            if (url) execEditor('createLink', url);
-        }
-        function inserirImagemEditor() {
-            const url = prompt("Cole a URL da imagem:");
-            if (url) execEditor('insertImage', url);
-        }
+        function toggleTodasPaginasExtra(chk) { paginasSelecionadas.clear(); if (chk) listaPaginasExtras.forEach(p => paginasSelecionadas.add(p.id)); renderizarListaPaginasExtras(); }
+        async function excluirPaginasSelecionadas() { if (!confirm(`Apagar ${paginasSelecionadas.size} página(s)?`)) return; const b = db.batch(); paginasSelecionadas.forEach(id => b.delete(db.collection("paginas_extras").doc(id))); await b.commit(); paginasSelecionadas.clear(); document.getElementById('check-todas-paginas').checked = false; }
+        async function excluirPaginaExtra(id) { if (confirm("Deseja apagar esta página extra?")) await db.collection("paginas_extras").doc(id).delete(); }
+        function execEditor(cmd, val = null) { if (modoCodigoFonte) return; document.getElementById('editor-visual-pagina').focus(); document.execCommand(cmd, false, val); atualizarContadorPalavrasEditor(); }
+        function inserirLinkEditor() { const u = prompt("Digite a URL do link:"); if (u) execEditor('createLink', u); }
+        function inserirImagemEditor() { const u = prompt("Cole a URL da imagem:"); if (u) execEditor('insertImage', u); }
         function alternarModoCodigoFonte() {
-            const vis = document.getElementById('editor-visual-pagina');
-            const html = document.getElementById('editor-html-pagina');
-            const btn = document.getElementById('btn-modo-codigo');
+            const vis = document.getElementById('editor-visual-pagina'), html = document.getElementById('editor-html-pagina'), btn = document.getElementById('btn-modo-codigo');
             modoCodigoFonte = !modoCodigoFonte;
-            if (modoCodigoFonte) {
-                html.value = vis.innerHTML;
-                vis.classList.add('hidden');
-                html.classList.remove('hidden');
-                btn.classList.add('bg-slate-800', 'text-white');
-            } else {
-                vis.innerHTML = html.value;
-                html.classList.add('hidden');
-                vis.classList.remove('hidden');
-                btn.classList.remove('bg-slate-800', 'text-white');
-            }
+            if (modoCodigoFonte) { html.value = vis.innerHTML; vis.classList.add('hidden'); html.classList.remove('hidden'); btn.classList.add('bg-slate-800', 'text-white'); }
+            else { vis.innerHTML = html.value; html.classList.add('hidden'); vis.classList.remove('hidden'); btn.classList.remove('bg-slate-800', 'text-white'); }
             atualizarContadorPalavrasEditor();
         }
         function atualizarContadorPalavrasEditor() {
-            const vis = document.getElementById('editor-visual-pagina');
-            const html = document.getElementById('editor-html-pagina');
-            let texto = '';
-            if (modoCodigoFonte) {
-                const tmp = document.createElement('div'); tmp.innerHTML = html.value; texto = tmp.innerText || '';
-            } else {
-                texto = vis.innerText || '';
-            }
-            const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
-            const paragrafos = texto.trim() ? texto.trim().split(/\n+/).filter(Boolean).length : 0;
+            const vis = document.getElementById('editor-visual-pagina'), html = document.getElementById('editor-html-pagina');
+            let texto = ''; if (modoCodigoFonte) { const tmp = document.createElement('div'); tmp.innerHTML = html.value; texto = tmp.innerText || ''; } else texto = vis.innerText || '';
+            const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0, paragrafos = texto.trim() ? texto.trim().split(/\n+/).filter(Boolean).length : 0;
             document.getElementById('txt-palavras-editor').innerText = `Parágrafos: ${paragrafos}, Contagem de palavras: ${palavras}`;
         }
-
         function abrirFormPaginaExtra(id = '') {
             const p = id ? listaPaginasExtras.find(x => x.id === id) : null;
             document.getElementById('txt-bread-pag-form').innerText = p ? `Editar: ${p.titulo}` : '+ Nova página';
@@ -1190,92 +1315,215 @@
             document.getElementById('cont-titulo-pag').innerText = 50 - (p ? (p.titulo || '').length : 0);
             document.getElementById('pag-slug').value = p ? (p.slug || '') : '';
             slugEditadoManual = !!p;
-
             if (modoCodigoFonte) alternarModoCodigoFonte();
             document.getElementById('editor-visual-pagina').innerHTML = p ? (p.conteudo || '') : '';
             document.getElementById('editor-html-pagina').value = p ? (p.conteudo || '') : '';
-
             document.getElementById('pag-meta-titulo').value = p ? (p.metaTitulo || '') : '';
             document.getElementById('pag-meta-keywords').value = p ? (p.metaKeywords || '') : '';
             document.getElementById('pag-meta-desc').value = p ? (p.metaDescricao || '') : '';
             document.getElementById('cont-meta-desc').innerText = 160 - (p ? (p.metaDescricao || '').length : 0);
             document.getElementById('pag-ativo').checked = p ? (p.ativo !== false) : true;
-
-            atualizarContadorPalavrasEditor();
-            mudarAbaAdmin('paginas-form');
+            atualizarContadorPalavrasEditor(); mudarAbaAdmin('paginas-form');
         }
-
         async function salvarPaginaExtraFirebase(e) {
             e.preventDefault();
-            const editId = document.getElementById('pag-edit-id').value;
-            const titulo = document.getElementById('pag-titulo').value.trim();
-            const slug = gerarSlugPagina(document.getElementById('pag-slug').value || titulo);
-            const conteudo = modoCodigoFonte
-                ? document.getElementById('editor-html-pagina').value
-                : document.getElementById('editor-visual-pagina').innerHTML;
-
-            if (!titulo || !slug) { alert("Preencha o Título e a URL da página!"); return; }
-
-            const dados = {
-                titulo,
-                slug,
-                conteudo,
-                metaTitulo: document.getElementById('pag-meta-titulo').value.trim(),
-                metaKeywords: document.getElementById('pag-meta-keywords').value.trim(),
-                metaDescricao: document.getElementById('pag-meta-desc').value.trim(),
-                ativo: document.getElementById('pag-ativo').checked
-            };
-
-            if (editId) {
-                await db.collection("paginas_extras").doc(editId).update(dados);
-            } else {
-                dados.ordem = listaPaginasExtras.length + 1;
-                await db.collection("paginas_extras").add(dados);
-            }
-            alert("Página extra salva com sucesso!");
-            mudarAbaAdmin('paginas-extras');
+            const editId = document.getElementById('pag-edit-id').value, titulo = document.getElementById('pag-titulo').value.trim(), slug = gerarSlugPagina(document.getElementById('pag-slug').value || titulo);
+            const conteudo = modoCodigoFonte ? document.getElementById('editor-html-pagina').value : document.getElementById('editor-visual-pagina').innerHTML;
+            if (!titulo || !slug) { alert("Preencha o Título e a URL!"); return; }
+            const dados = { titulo, slug, conteudo, metaTitulo: document.getElementById('pag-meta-titulo').value.trim(), metaKeywords: document.getElementById('pag-meta-keywords').value.trim(), metaDescricao: document.getElementById('pag-meta-desc').value.trim(), ativo: document.getElementById('pag-ativo').checked };
+            if (editId) await db.collection("paginas_extras").doc(editId).update(dados);
+            else { dados.ordem = listaPaginasExtras.length + 1; await db.collection("paginas_extras").add(dados); }
+            alert("Página extra salva!"); mudarAbaAdmin('paginas-extras');
         }
-
-        // REORDENAR PÁGINAS EXTRAS
         let paginasParaOrdenar = [], dragIdxPagOrigem = null;
-        function abrirTelaReordenarPaginas() {
-            paginasParaOrdenar = [...listaPaginasExtras];
-            renderizarListaPaginasArrastar();
-            mudarAbaAdmin('paginas-reordenar');
-        }
+        function abrirTelaReordenarPaginas() { paginasParaOrdenar = [...listaPaginasExtras]; renderizarListaPaginasArrastar(); mudarAbaAdmin('paginas-reordenar'); }
         function renderizarListaPaginasArrastar() {
             const box = document.getElementById('lista-paginas-arrastar'); box.innerHTML = '';
             if (paginasParaOrdenar.length === 0) { box.innerHTML = `<p class="text-center text-slate-400 py-6 text-xs">Cadastre páginas primeiro.</p>`; return; }
             paginasParaOrdenar.forEach((p, idx) => {
-                const div = document.createElement('div');
-                div.className = "drag-item bg-slate-200/80 border border-slate-300 rounded px-4 py-2.5 flex items-center justify-between gap-4";
-                div.draggable = true;
-                div.ondragstart = () => { dragIdxPagOrigem = idx; };
-                div.ondragover = e => { e.preventDefault(); div.classList.add('drag-over'); };
-                div.ondragleave = () => div.classList.remove('drag-over');
-                div.ondrop = e => {
-                    e.preventDefault(); div.classList.remove('drag-over');
-                    if (dragIdxPagOrigem === null || dragIdxPagOrigem === idx) return;
-                    const [m] = paginasParaOrdenar.splice(dragIdxPagOrigem, 1);
-                    paginasParaOrdenar.splice(idx, 0, m);
-                    dragIdxPagOrigem = null;
-                    renderizarListaPaginasArrastar();
-                };
-                div.innerHTML = `
-                    <div class="flex items-center gap-4">
-                        <span class="font-bold text-slate-700 w-6 text-center">${idx+1}</span>
-                        <span class="font-bold text-slate-800 text-xs">${p.titulo}</span>
-                        <span class="text-[11px] text-blue-600 font-mono">?pagina=${p.slug}</span>
-                    </div>
-                    <div class="flex items-center gap-1">
-                        <button type="button" onclick="moverOrdemPagina(${idx}, -1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↑</button>
-                        <button type="button" onclick="moverOrdemPagina(${idx}, 1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↓</button>
-                    </div>`;
+                const div = document.createElement('div'); div.className = "drag-item bg-slate-200/80 border border-slate-300 rounded px-4 py-2.5 flex items-center justify-between gap-4"; div.draggable = true;
+                div.ondragstart = () => { dragIdxPagOrigem = idx; }; div.ondragover = e => { e.preventDefault(); div.classList.add('drag-over'); }; div.ondragleave = () => div.classList.remove('drag-over');
+                div.ondrop = e => { e.preventDefault(); div.classList.remove('drag-over'); if (dragIdxPagOrigem === null || dragIdxPagOrigem === idx) return; const [m] = paginasParaOrdenar.splice(dragIdxPagOrigem, 1); paginasParaOrdenar.splice(idx, 0, m); dragIdxPagOrigem = null; renderizarListaPaginasArrastar(); };
+                div.innerHTML = `<div class="flex items-center gap-4"><span class="font-bold text-slate-700 w-6 text-center">${idx+1}</span><span class="font-bold text-slate-800 text-xs">${p.titulo}</span><span class="text-[11px] text-blue-600 font-mono">?pagina=${p.slug}</span></div><div class="flex items-center gap-1"><button type="button" onclick="moverOrdemPagina(${idx}, -1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↑</button><button type="button" onclick="moverOrdemPagina(${idx}, 1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↓</button></div>`;
                 box.appendChild(div);
             });
         }
         function moverOrdemPagina(idx, dir) { const n = idx + dir; if (n < 0 || n >= paginasParaOrdenar.length) return; const [m] = paginasParaOrdenar.splice(idx, 1); paginasParaOrdenar.splice(n, 0, m); renderizarListaPaginasArrastar(); }
-        async function salvarOrdemPaginasFirebase() { const batch = db.batch(); paginasParaOrdenar.forEach((p, i) => batch.update(db.collection("paginas_extras").doc(p.id), { ordem: i + 1 })); await batch.commit(); alert("Ordem das páginas salva!"); mudarAbaAdmin('paginas-extras'); }
+        async function salvarOrdemPaginasFirebase() { const batch = db.batch(); paginasParaOrdenar.forEach((p, i) => batch.update(db.collection("paginas_extras").doc(p.id), { ordem: i + 1 })); await batch.commit(); alert("Ordem salva!"); mudarAbaAdmin('paginas-extras'); }
+
+        // ============ CONTROLE DE MENSAGENS (E-MAIL E WHATSAPP) ============
+        const TITULOS_MSG_EMAIL = [
+            "Aguardando Pagamento", "Arquivo com problema", "Avise-me estoque", "Cadastro Newsletter",
+            "Cadastro realizado com sucesso!", "Campanha Última Compra", "Compra de crédito aprovada",
+            "Compra de crédito cancelada", "Comprovante de crédito recusado", "Comprovante recusado",
+            "Confirmação de pagamento", "Conta desativada por inatividade", "Contato fale conosco",
+            "Falha na entrega", "Item em reprodução", "Pagamento não autorizado", "Parabéns!",
+            "Pedido Cancelado", "Pedido Concluído", "Pedido de orçamento", "Pedido em transporte",
+            "Pedido pronto para retirada!", "Pedido recebido", "Recuperação de Senha", "Saiu para entrega",
+            "Seu cadastro foi autorizado!", "Seu cadastro foi rejeitado!", "Solicitação de compra de créditos",
+            "Solicitação de envio do arquivo", "Sua arte está pronta", "Sua Mensagem foi respondida!"
+        ];
+
+        const TITULOS_MSG_WPP = [
+            "Aguardando Pagamento", "Arquivo com problema", "Avise-me estoque", "Cadastro Newsletter",
+            "Cadastro realizado com sucesso!", "Campanha Última Compra", "Compra de crédito aprovada",
+            "Compra de crédito cancelada", "Comprovante de crédito recusado", "Comprovante recusado",
+            "Confirmação de pagamento", "Conta desativada por inatividade", "Contato fale conosco",
+            "Falha na entrega", "Item em reprodução", "Pagamento não autorizado", "Parabéns!",
+            "Pedido Cancelado", "Pedido Concluído", "Pedido de orçamento", "Pedido em Expedição",
+            "Pedido em Produção", "Pedido em transporte", "Pedido pronto para retirada!", "Pedido recebido",
+            "Recuperação de Senha", "Saiu para entrega", "Seu cadastro foi autorizado!",
+            "Seu cadastro foi rejeitado!", "Solicitação de compra de créditos", "Solicitação de envio do arquivo",
+            "Sua arte está pronta", "Sua Mensagem foi respondida!"
+        ];
+
+        let msgsEmailCustom = {};
+        let msgsWppCustom = {};
+        let pagAtualMsgEmail = 1;
+        let pagAtualMsgWpp = 1;
+
+        db.collection("configuracoes").doc("mensagens_email").onSnapshot(doc => {
+            msgsEmailCustom = doc.exists ? doc.data() : {};
+            renderizarTabelaMensagens('email');
+        });
+        db.collection("configuracoes").doc("mensagens_wpp").onSnapshot(doc => {
+            msgsWppCustom = doc.exists ? doc.data() : {};
+            renderizarTabelaMensagens('wpp');
+        });
+
+        function renderizarTabelaMensagens(tipo) {
+            const isEmail = tipo === 'email';
+            const listaTitulos = isEmail ? TITULOS_MSG_EMAIL : TITULOS_MSG_WPP;
+            const customMap = isEmail ? msgsEmailCustom : msgsWppCustom;
+            const busca = (document.getElementById(`busca-msg-${tipo}`)?.value || '').trim().toLowerCase();
+            const porPag = parseInt(document.getElementById(`qtd-msg-${tipo}`)?.value || 50);
+            let pagAtual = isEmail ? pagAtualMsgEmail : pagAtualMsgWpp;
+
+            const filtrados = listaTitulos.filter(t => !busca || t.toLowerCase().includes(busca));
+            const total = filtrados.length, totalPags = Math.max(1, Math.ceil(total / porPag));
+            if (pagAtual > totalPags) pagAtual = totalPags;
+            if (isEmail) pagAtualMsgEmail = pagAtual; else pagAtualMsgWpp = pagAtual;
+
+            const ini = (pagAtual - 1) * porPag, fatia = filtrados.slice(ini, ini + porPag);
+            const tbody = document.getElementById(`tabela-msg-${tipo}-body`);
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            fatia.forEach(titulo => {
+                const chave = gerarSlugPagina(titulo);
+                const salva = customMap[chave];
+                const inativo = salva && salva.ativo === false;
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 text-center"><input type="checkbox"></td>
+                        <td class="py-2.5 px-4 ${inativo ? 'text-red-500 line-through' : 'text-slate-700'}">
+                            ${titulo}
+                            ${salva ? '<span class="ml-2 text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-bold">Personalizada</span>' : ''}
+                        </td>
+                        <td class="py-2.5 px-4 text-center">
+                            <button onclick="abrirModalEditarMensagem('${tipo}', '${titulo.replace(/'/g, "\\'")}')" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+                        </td>
+                    </tr>`;
+            });
+
+            document.getElementById(`txt-info-msg-${tipo}`).innerText = `Mostrando de ${total===0?0:ini+1} até ${Math.min(ini+porPag,total)} de ${total} registros`;
+            const pagBox = document.getElementById(`paginacao-msg-${tipo}`);
+            pagBox.innerHTML = `<button onclick="irPagMsg('${tipo}', ${pagAtual-1})" ${pagAtual<=1?'disabled':''} class="px-3 py-1 bg-white hover:bg-slate-100 border-r disabled:opacity-40">Anterior</button>`;
+            for (let i = 1; i <= totalPags; i++) pagBox.innerHTML += `<button onclick="irPagMsg('${tipo}', ${i})" class="px-3 py-1 border-r ${i===pagAtual?'bg-[#075669] text-white font-bold':'bg-white hover:bg-slate-100'}">${i}</button>`;
+            pagBox.innerHTML += `<button onclick="irPagMsg('${tipo}', ${pagAtual+1})" ${pagAtual>=totalPags?'disabled':''} class="px-3 py-1 bg-white hover:bg-slate-100 disabled:opacity-40">Próximo</button>`;
+        }
+
+        function irPagMsg(tipo, n) {
+            if (tipo === 'email') pagAtualMsgEmail = Math.max(1, n); else pagAtualMsgWpp = Math.max(1, n);
+            renderizarTabelaMensagens(tipo);
+        }
+
+        function abrirModalEditarMensagem(tipo, titulo) {
+            const isEmail = tipo === 'email';
+            const chave = gerarSlugPagina(titulo);
+            const salva = (isEmail ? msgsEmailCustom : msgsWppCustom)[chave] || {};
+            document.getElementById('titulo-modal-editar-msg').innerText = isEmail ? `Editar Mensagem de E-mail` : `Editar Mensagem de WhatsApp`;
+            document.getElementById('msg-edit-tipo').value = tipo;
+            document.getElementById('msg-edit-chave').value = chave;
+            document.getElementById('msg-edit-titulo').value = titulo;
+            document.getElementById('box-msg-assunto').classList.toggle('hidden', !isEmail);
+            document.getElementById('msg-edit-assunto').value = salva.assunto || `${titulo} - Pedido #{codigo}`;
+            document.getElementById('msg-edit-texto').value = salva.texto || `Olá {nome}!\n\nAtualização sobre o seu pedido #{codigo} (Valor: R$ {valor}).\nStatus atual: *${titulo}*.\n\nQualquer dúvida estamos à disposição!`;
+            document.getElementById('msg-edit-ativo').checked = salva.ativo !== false;
+            document.getElementById('modal-editar-mensagem').classList.remove('hidden');
+        }
+
+        function inserirVarMsg(variavel) {
+            const ta = document.getElementById('msg-edit-texto');
+            const start = ta.selectionStart, end = ta.selectionEnd;
+            ta.value = ta.value.substring(0, start) + variavel + ta.value.substring(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + variavel.length;
+        }
+
+        async function salvarMensagemEditada(e) {
+            e.preventDefault();
+            const tipo = document.getElementById('msg-edit-tipo').value;
+            const chave = document.getElementById('msg-edit-chave').value;
+            const docNome = tipo === 'email' ? 'mensagens_email' : 'mensagens_wpp';
+            const payload = {
+                titulo: document.getElementById('msg-edit-titulo').value,
+                assunto: document.getElementById('msg-edit-assunto').value.trim(),
+                texto: document.getElementById('msg-edit-texto').value,
+                ativo: document.getElementById('msg-edit-ativo').checked
+            };
+            await db.collection("configuracoes").doc(docNome).set({ [chave]: payload }, { merge: true });
+            fecharModal('modal-editar-mensagem');
+            alert("Mensagem salva no Firebase!");
+        }
+
+        // MENSAGENS PRÉ-DEFINIDAS (CHAT)
+        function abrirModalMensagensChat() { document.getElementById('modal-mensagens-chat').classList.remove('hidden'); }
+        db.collection("mensagens_chat").onSnapshot(snap => {
+            const box = document.getElementById('lista-mensagens-chat'); if (!box) return;
+            box.innerHTML = snap.empty ? '<p class="text-center text-slate-400 py-3">Nenhuma mensagem pré-definida cadastrada.</p>' : '';
+            snap.forEach(doc => {
+                const m = doc.data();
+                box.innerHTML += `<div class="p-2.5 bg-slate-50 border rounded flex items-start justify-between gap-3"><div><strong class="text-[#075669] block">${m.titulo}</strong><p class="text-slate-600 mt-0.5">${m.texto}</p></div><button onclick="db.collection('mensagens_chat').doc('${doc.id}').delete()" class="text-red-500 font-bold"><i class="fa-solid fa-trash-can"></i></button></div>`;
+            });
+        });
+        async function adicionarMensagemChat(e) {
+            e.preventDefault();
+            await db.collection("mensagens_chat").add({
+                titulo: document.getElementById('chat-msg-titulo').value.trim(),
+                texto: document.getElementById('chat-msg-texto').value.trim()
+            });
+            e.target.reset();
+        }
+
+        // ============ CAMPANHAS ============
+        db.collection("configuracoes").doc("campanhas").onSnapshot(doc => {
+            if (!doc.exists) return;
+            const c = doc.data();
+            document.getElementById('camp-recompra-ativo').checked = !!c.recompraAtivo;
+            document.getElementById('camp-recompra-dias').value = c.recompraDias || 11;
+            document.getElementById('camp-recompra-hora').value = c.recompraHora || '14:00';
+            document.getElementById('camp-ultima-ativo').checked = !!c.ultimaAtivo;
+            document.getElementById('camp-ultima-dias').value = c.ultimaDias || '15';
+            document.getElementById('camp-aniv-ativo').checked = !!c.anivAtivo;
+            document.getElementById('camp-aniv-cupom').value = c.anivCupom || '';
+            document.getElementById('camp-aniv-msg').value = c.anivMsg || '';
+        });
+
+        async function salvarCampanhasFirebase(e) {
+            e.preventDefault();
+            await db.collection("configuracoes").doc("campanhas").set({
+                recompraAtivo: document.getElementById('camp-recompra-ativo').checked,
+                recompraDias: parseInt(document.getElementById('camp-recompra-dias').value || 11),
+                recompraHora: document.getElementById('camp-recompra-hora').value,
+                ultimaAtivo: document.getElementById('camp-ultima-ativo').checked,
+                ultimaDias: document.getElementById('camp-ultima-dias').value,
+                anivAtivo: document.getElementById('camp-aniv-ativo').checked,
+                anivCupom: document.getElementById('camp-aniv-cupom').value.trim().toUpperCase(),
+                anivMsg: document.getElementById('camp-aniv-msg').value.trim()
+            }, { merge: true });
+            alert("Configurações das campanhas salvas com sucesso!");
+        }
 
         // CARREGA CONFIG DO FIREBASE
         db.collection("configuracoes").doc("loja").onSnapshot(doc => {
@@ -1309,7 +1557,7 @@
         function abrirModalEmBreve(nome) { fecharDropdown(); alert(`Mande a foto da tela "${nome}" quando quiser montar ela igualzinho!`); }
 
         function mudarAbaAdmin(aba) {
-            ['inicio', 'aparencia', 'logo', 'banners', 'banners-ordenar', 'banners-form', 'paginas-extras', 'paginas-reordenar', 'paginas-form', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
+            ['inicio', 'aparencia', 'logo', 'banners', 'banners-ordenar', 'banners-form', 'paginas-extras', 'paginas-reordenar', 'paginas-form', 'mensagens-email', 'mensagens-wpp', 'campanhas', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
                 document.getElementById(`secao-admin-${a}`)?.classList.add('hidden');
             });
             document.getElementById(`secao-admin-${aba}`)?.classList.remove('hidden');
@@ -1359,10 +1607,24 @@
             document.getElementById('os-ped-cliente').innerText = `Cliente: ${p.cliente_nome} | Doc: ${p.cliente_doc||'-'} | Tel: ${p.cliente_wpp||'-'}`;
             document.getElementById('os-ped-endereco').innerText = `Entrega: ${p.endereco||'Retirada'}`;
             document.getElementById('os-ped-pagamento').innerText = `Pagamento: ${p.forma_pagamento||'PIX'}`;
-            document.getElementById('os-ped-total').innerText = `TOTAL: R$ ${parseFloat(p.valor_total||0).toFixed(2)}`;
+            const valFmt = parseFloat(p.valor_total||0).toFixed(2);
+            document.getElementById('os-ped-total').innerText = `TOTAL: R$ ${valFmt}`;
             const obsBox = document.getElementById('os-ped-obs');
             if (p.obs) { obsBox.innerText = `Observações: ${p.obs}`; obsBox.classList.remove('hidden'); } else obsBox.classList.add('hidden');
-            document.getElementById('btn-os-wpp').href = `https://wa.me/55${(p.cliente_wpp||'').replace(/\D/g,'')}`;
+
+            // Monta mensagem do WhatsApp usando modelo salvo de acordo com o status
+            const statusAtual = p.status || 'Aguardando Pagamento';
+            const chaveStatus = gerarSlugPagina(statusAtual === 'Em Produção' ? 'Pedido em Produção' : statusAtual === 'Em Transporte' ? 'Pedido em transporte' : statusAtual === 'Concluído' ? 'Pedido Concluído' : statusAtual);
+            const modeloWpp = msgsWppCustom[chaveStatus];
+            let msgTexto = modeloWpp && modeloWpp.ativo !== false && modeloWpp.texto
+                ? modeloWpp.texto
+                : `Olá {nome}! Sobre seu pedido #{codigo} (R$ {valor}), o status atual é: {status}.`;
+            msgTexto = msgTexto.replace(/\{nome\}/g, p.cliente_nome || 'Cliente')
+                .replace(/\{codigo\}/g, p.codigo || '---')
+                .replace(/\{valor\}/g, valFmt)
+                .replace(/\{status\}/g, statusAtual);
+            document.getElementById('btn-os-wpp').href = `https://wa.me/55${(p.cliente_wpp||'').replace(/\D/g,'')}?text=${encodeURIComponent(msgTexto)}`;
+
             const box = document.getElementById('container-itens-os-admin'); box.innerHTML = '';
             (p.itens||[]).forEach(it => box.innerHTML += `<div class="p-2 bg-slate-50 border rounded flex justify-between"><div><strong>${it.nome}</strong> (${it.qtd}x)</div><strong class="text-emerald-700">R$ ${(it.preco*it.qtd).toFixed(2)}</strong></div>`);
             document.getElementById('modal-admin-os-pedido').classList.remove('hidden');
