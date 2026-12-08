@@ -128,6 +128,14 @@
         </nav>
     </header>
 
+    <!-- AVISO DE RETORNO DO MERCADO PAGO -->
+    <div id="banner-retorno-mp" class="hidden max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+        <div id="banner-retorno-mp-box" class="p-4 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-sm">
+            <span id="banner-retorno-mp-texto"></span>
+            <button onclick="document.getElementById('banner-retorno-mp').classList.add('hidden')" class="px-2.5 py-1 rounded bg-white/70 hover:bg-white text-slate-800">✕</button>
+        </div>
+    </div>
+
     <!-- BREADCRUMB -->
     <div class="bg-white border-b border-slate-200 py-2">
         <div class="max-w-[1536px] mx-auto px-4 text-xs font-semibold text-slate-500 flex items-center gap-2">
@@ -322,8 +330,8 @@
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <input type="radio" id="radio-pag-pix" name="radio_pagamento_loja" value="PIX" checked class="mt-1 accent-emerald-600">
                                 <div class="w-full">
-                                    <div class="flex items-center gap-2"><strong class="font-black text-slate-800 text-xs uppercase">PIX Direct</strong><span class="bg-emerald-600 text-white font-black text-[9px] px-2 py-0.5 rounded uppercase">LIBERAÇÃO IMEDIATA</span></div>
-                                    <p class="text-[10px] text-slate-500 mt-0.5">Aprovação instantânea do pedido.</p>
+                                    <div class="flex items-center gap-2"><strong class="font-black text-slate-800 text-xs uppercase">PIX Direct</strong><span class="bg-emerald-600 text-white font-black text-[9px] px-2 py-0.5 rounded uppercase">SEM TAXA</span></div>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">Aprovação instantânea sem acréscimo.</p>
                                     <div id="box-detalhes-pix-pagamento" class="space-y-2.5 mt-3 pt-3 border-t border-emerald-200 text-[11px]">
                                         <div class="bg-white p-3 rounded-xl border border-emerald-300 text-center space-y-2 shadow-sm">
                                             <div class="w-32 h-32 mx-auto bg-white p-1 rounded-lg border flex items-center justify-center">
@@ -343,20 +351,27 @@
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <input type="radio" id="radio-pag-cartao" name="radio_pagamento_loja" value="Cartão de Crédito" class="mt-1 accent-blue-900">
                                 <div class="w-full">
-                                    <strong class="font-black text-slate-800 text-xs uppercase block">Cartão de Crédito (Mercado Pago)</strong>
-                                    <span class="text-[10px] text-slate-500">Pague pelo link direto com segurança.</span>
+                                    <div class="flex items-center gap-2">
+                                        <strong class="font-black text-slate-800 text-xs uppercase block">Cartão de Crédito (Mercado Pago)</strong>
+                                        <span class="bg-sky-600 text-white font-black text-[9px] px-2 py-0.5 rounded uppercase">ATÉ 12X</span>
+                                    </div>
+                                    <span id="txt-info-taxa-cartao" class="text-[10px] text-slate-500 block mt-0.5">Pague online com segurança (acréscimo da taxa do cartão).</span>
                                 </div>
                             </label>
                         </div>
 
                         <div class="pt-3 border-t-2 border-slate-200 space-y-2">
+                            <div id="linha-taxa-cartao-resumo" class="hidden flex justify-between items-center text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-200">
+                                <span>Taxa Cartão / Mercado Pago:</span>
+                                <strong id="cart-resumo-taxa-cartao">+ R$ 0,00</strong>
+                            </div>
                             <div class="flex justify-between items-center text-sm font-black text-slate-900">
                                 <span>TOTAL DO PEDIDO</span>
                                 <strong id="cart-resumo-total" class="text-emerald-600 text-2xl font-black">R$ 0,00</strong>
                             </div>
                         </div>
 
-                        <button onclick="confirmarPedidoEEnviarWhatsapp(event)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
+                        <button id="btn-finalizar-pedido" onclick="confirmarPedidoEEnviarWhatsapp(event)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
                             <i class="fa-brands fa-whatsapp text-xl"></i> FINALIZAR PEDIDO VIA WHATSAPP 🚀
                         </button>
                     </div>
@@ -446,6 +461,14 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_mF--YXTFkjyjbQ7Uw7Qq1w_ODzsJPA1';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        const MP_CHECKOUT_URL = 'https://wkjbhnahvievkeytcpuc.supabase.co/functions/v1/hyper-handler';
+
+        // === TAXA DO CARTÃO / MERCADO PAGO ===
+        // Coloque aqui a taxa (%) cobrada pelo Mercado Pago na sua conta (ex: 4.98 para receber na hora).
+        // Com USAR_CALCULO_LIQUIDO_MP = true, o sistema calcula o valor exato para cair 100% líquido na sua conta!
+        const TAXA_MP_CARTAO_PCT = 4.98;
+        const USAR_CALCULO_LIQUIDO_MP = true;
+
         const firebaseConfig = { apiKey: "AIzaSyDsX1qq1tpVe-rFO553O7PquLtudtiPOjQ", authDomain: "phsublime-loja.firebaseapp.com", projectId: "phsublime-loja", storageBucket: "phsublime-loja.firebasestorage.app", messagingSenderId: "485350253108", appId: "1:485350253108:web:a4676a99a3f43cb721e061" };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
@@ -509,6 +532,15 @@
         let formaPagamentoSelecionadaLoja = 'PIX';
         let descontoCupomPorcentagem = 0;
         let codigoCupomAplicado = '';
+
+        function calcularTaxaCartao(baseValor) {
+            if (formaPagamentoSelecionadaLoja === 'PIX' || TAXA_MP_CARTAO_PCT <= 0 || baseValor <= 0) return 0;
+            if (USAR_CALCULO_LIQUIDO_MP) {
+                const t = TAXA_MP_CARTAO_PCT / 100;
+                return Number(((baseValor / (1 - t)) - baseValor).toFixed(2));
+            }
+            return Number((baseValor * (TAXA_MP_CARTAO_PCT / 100)).toFixed(2));
+        }
 
         function escapeAttr(str) {
             if (str === null || str === undefined) return '';
@@ -669,7 +701,7 @@
             alternarAba('pagina-extra');
         }
 
-        // BANNERS (SEM CORTAR, SEM VAZAR E NUNCA AFINA SE O LINK FALHAR)
+        // BANNERS
         function tratarErroBanner(imgEl, idx) {
             if (bannersCarrossel.length > 1) {
                 bannersCarrossel.splice(idx, 1);
@@ -915,14 +947,30 @@
                 const sub = item.preco * item.qtd; subtotalGeral += sub;
                 tabela.innerHTML += `<tr><td class="py-3 px-4"><div class="flex items-center gap-3"><img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-10 h-10 object-contain rounded border bg-white p-0.5" onerror="this.style.display='none'"><div><strong class="font-bold text-slate-800 block">${escapeAttr(item.nome)}</strong><span class="text-[10px] text-slate-400">R$ ${item.preco.toFixed(2)} un.</span></div></div></td><td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td><td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1 bg-blue-900 text-amber-300 font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> Anexar Arte</button></td><td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td><td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td></tr>`;
             });
-            const valorDesconto = subtotalGeral * (descontoCupomPorcentagem / 100), totalFinal = Math.max(0, subtotalGeral - valorDesconto + opcaoFreteSelecionada.valor);
+            const valorDesconto = subtotalGeral * (descontoCupomPorcentagem / 100);
+            const baseAntesTaxa = Math.max(0, subtotalGeral - valorDesconto + opcaoFreteSelecionada.valor);
+            const valorTaxaCartao = calcularTaxaCartao(baseAntesTaxa);
+            const totalFinal = baseAntesTaxa + valorTaxaCartao;
+
             document.getElementById('txt-carrinho-count-badge').innerText = `${carrinho.length} item(ns)`;
             document.getElementById('cart-resumo-subtotal').innerText = `R$ ${subtotalGeral.toFixed(2)}`;
             document.getElementById('cart-resumo-frete').innerText = `R$ ${opcaoFreteSelecionada.valor.toFixed(2)}`;
             document.getElementById('cart-resumo-total').innerText = `R$ ${totalFinal.toFixed(2)}`;
+
             const linhaDesc = document.getElementById('linha-desconto-cupom');
             if (valorDesconto > 0) { linhaDesc.classList.remove('hidden'); document.getElementById('cart-resumo-desconto').innerText = `- R$ ${valorDesconto.toFixed(2)}`; }
             else linhaDesc.classList.add('hidden');
+
+            const linhaTaxa = document.getElementById('linha-taxa-cartao-resumo');
+            const txtTaxa = document.getElementById('cart-resumo-taxa-cartao');
+            if (linhaTaxa && txtTaxa) {
+                if (valorTaxaCartao > 0) {
+                    linhaTaxa.classList.remove('hidden');
+                    txtTaxa.innerText = `+ R$ ${valorTaxaCartao.toFixed(2)}`;
+                } else {
+                    linhaTaxa.classList.add('hidden');
+                }
+            }
             calcularPrevisao();
         }
         function calcularPrevisao() { const d = new Date(); d.setDate(d.getDate() + 2); const el = document.getElementById('txt-previsao-producao-data'); if (el) el.innerText = d.toLocaleDateString('pt-BR'); }
@@ -965,11 +1013,36 @@
             renderizarCarrinho();
         }
         function selecionarFrete(tipo, nome, valor) { opcaoFreteSelecionada = { tipo, nome, valor }; renderizarCarrinho(); }
+
         function selecionarFormaPagamentoLoja(forma) {
             formaPagamentoSelecionadaLoja = forma;
-            document.getElementById('radio-pag-pix').checked = forma === 'PIX';
-            document.getElementById('radio-pag-cartao').checked = forma !== 'PIX';
-            document.getElementById('box-detalhes-pix-pagamento').classList.toggle('hidden', forma !== 'PIX');
+            const ehPix = forma === 'PIX';
+            document.getElementById('radio-pag-pix').checked = ehPix;
+            document.getElementById('radio-pag-cartao').checked = !ehPix;
+            document.getElementById('box-detalhes-pix-pagamento').classList.toggle('hidden', !ehPix);
+
+            const cardPix = document.getElementById('card-pag-pix');
+            const cardCartao = document.getElementById('card-pag-cartao');
+            if (cardPix && cardCartao) {
+                cardPix.className = ehPix
+                    ? 'border rounded-xl p-3 hover:border-emerald-500 transition-all cursor-pointer bg-emerald-50/40 border-emerald-400'
+                    : 'border rounded-xl p-3 hover:border-emerald-500 transition-all cursor-pointer border-slate-200';
+                cardCartao.className = !ehPix
+                    ? 'border rounded-xl p-3 hover:border-blue-500 transition-all cursor-pointer bg-blue-50/40 border-blue-500'
+                    : 'border rounded-xl p-3 hover:border-blue-500 transition-all cursor-pointer border-slate-200';
+            }
+
+            const btn = document.getElementById('btn-finalizar-pedido');
+            if (btn) {
+                if (ehPix) {
+                    btn.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide';
+                    btn.innerHTML = '<i class="fa-brands fa-whatsapp text-xl"></i> FINALIZAR PEDIDO VIA WHATSAPP 🚀';
+                } else {
+                    btn.className = 'w-full bg-sky-600 hover:bg-sky-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide';
+                    btn.innerHTML = '<i class="fa-solid fa-credit-card text-xl"></i> PAGAR COM MERCADO PAGO (ATÉ 12X) 💳';
+                }
+            }
+            renderizarCarrinho();
         }
         function copiarChavePix() { navigator.clipboard.writeText(PIX_CHAVE_ATUAL); mostrarToast(`Chave PIX (${PIX_CHAVE_ATUAL}) copiada!`); }
 
@@ -992,17 +1065,23 @@
             }
 
             const subtotal = carrinho.reduce((s, i) => s + (i.preco * i.qtd), 0), valorDesconto = subtotal * (descontoCupomPorcentagem / 100);
-            const total = Math.max(0, subtotal - valorDesconto + opcaoFreteSelecionada.valor), codigo = `PH-${Date.now().toString().slice(-6)}`;
+            const baseAntesTaxa = Math.max(0, subtotal - valorDesconto + opcaoFreteSelecionada.valor);
+            const valorTaxaCartao = calcularTaxaCartao(baseAntesTaxa);
+            const total = Number((baseAntesTaxa + valorTaxaCartao).toFixed(2));
+            const codigo = `PH-${Date.now().toString().slice(-6)}`;
 
             const pedidoObj = {
                 codigo, cliente_nome: nome, cliente_doc: doc, cliente_wpp: wpp, endereco,
-                forma_pagamento: formaPagamentoSelecionadaLoja, valor_total: total, status: 'Aguardando Pagamento',
+                forma_pagamento: formaPagamentoSelecionadaLoja, valor_taxa_cartao: valorTaxaCartao,
+                valor_total: total, status: 'Aguardando Pagamento',
                 itens: carrinho, cupom: codigoCupomAplicado || '', observacao: obs || '',
                 dataTexto: new Date().toLocaleDateString('pt-BR'), criadoEm: firebase.firestore.FieldValue.serverTimestamp()
             };
 
+            let pedidoDocId = '';
             try {
-                await db.collection("pedidos").add(pedidoObj);
+                const refPedido = await db.collection("pedidos").add(pedidoObj);
+                pedidoDocId = refPedido.id;
                 const docIdSeguro = doc.replace(/[^a-zA-Z0-9.-]/g, '_');
                 await db.collection("clientes").doc(docIdSeguro).set({
                     tipo: doc.replace(/\D/g, '').length > 11 ? 'Pessoa Jurídica' : 'Pessoa Física',
@@ -1010,6 +1089,73 @@
                 }, { merge: true });
             } catch (err) { console.error("Erro ao gravar no Firebase:", err); }
 
+            // === FLUXO MERCADO PAGO (CARTÃO DE CRÉDITO) ===
+            if (formaPagamentoSelecionadaLoja !== 'PIX') {
+                const btn = document.getElementById('btn-finalizar-pedido');
+                const textoOriginalBtn = btn ? btn.innerHTML : '';
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xl"></i> GERANDO LINK MERCADO PAGO...';
+                }
+
+                try {
+                    const fatorDesconto = (100 - descontoCupomPorcentagem) / 100;
+                    const itensMP = carrinho.map(it => ({
+                        nome: descontoCupomPorcentagem > 0 ? `${it.nome} (${descontoCupomPorcentagem}% OFF)` : it.nome,
+                        qtd: it.qtd,
+                        preco: Number((it.preco * fatorDesconto).toFixed(2))
+                    }));
+
+                    if (valorTaxaCartao > 0) {
+                        itensMP.push({
+                            nome: 'Taxa de processamento cartão (Mercado Pago)',
+                            qtd: 1,
+                            preco: valorTaxaCartao
+                        });
+                    }
+
+                    const resp = await fetch(MP_CHECKOUT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            pedidoId: pedidoDocId || codigo,
+                            codigo,
+                            itens: itensMP,
+                            frete: opcaoFreteSelecionada.valor,
+                            clienteNome: nome,
+                            backUrl: window.location.href.split('?')[0]
+                        })
+                    });
+
+                    const data = await resp.json();
+                    if (!resp.ok || !data.init_point) {
+                        throw new Error(data.error || 'Não foi possível gerar o link do Mercado Pago.');
+                    }
+
+                    if (pedidoDocId) {
+                        await db.collection("pedidos").doc(pedidoDocId).update({
+                            mp_preference_id: data.id || '',
+                            mp_init_point: data.init_point
+                        });
+                    }
+
+                    localStorage.removeItem('phsublime_carrinho');
+                    carrinho = [];
+                    salvarCarrinho();
+                    window.location.href = data.init_point;
+                    return;
+                } catch (err) {
+                    console.error("Erro Mercado Pago:", err);
+                    alert("Erro ao iniciar pagamento no Mercado Pago: " + (err.message || err));
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = textoOriginalBtn;
+                    }
+                    return;
+                }
+            }
+
+            // === FLUXO PIX / WHATSAPP ===
             let msg = `*NOVO PEDIDO #${codigo} - PHSUBLIME GRÁFICA*\n\n👤 *Cliente:* ${nome} (${doc})\n📱 *WhatsApp:* ${wpp}\n📍 *Entrega:* ${opcaoFreteSelecionada.nome}\n🏠 *Endereço:* ${endereco}\n💳 *Pagamento:* ${formaPagamentoSelecionadaLoja}\n`;
             if (codigoCupomAplicado) msg += `🎟️ *Cupom:* ${codigoCupomAplicado} (${descontoCupomPorcentagem}% OFF)\n`;
             if (obs) msg += `📝 *Obs:* ${obs}\n`;
@@ -1022,8 +1168,68 @@
             alternarAba('catalogo'); mostrarToast(`Pedido #${codigo} enviado com sucesso!`);
         }
 
+        async function verificarRetornoMercadoPago() {
+            const params = new URLSearchParams(window.location.search);
+            const mpStatus = params.get('mp_status') || params.get('status');
+            const pedidoRef = params.get('pedido') || params.get('external_reference');
+            const paymentId = params.get('payment_id') || params.get('collection_id');
+            if (!mpStatus) return;
+
+            const box = document.getElementById('banner-retorno-mp');
+            const boxInner = document.getElementById('banner-retorno-mp-box');
+            const txt = document.getElementById('banner-retorno-mp-texto');
+
+            if (mpStatus === 'approved') {
+                let confirmado = true;
+                if (paymentId && paymentId !== 'null') {
+                    try {
+                        const r = await fetch(MP_CHECKOUT_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ acao: 'verificar', payment_id: paymentId })
+                        });
+                        const v = await r.json();
+                        if (v && v.status && v.status !== 'approved') confirmado = false;
+                    } catch (e) { console.warn("Falha ao revalidar pagamento:", e); }
+                }
+
+                if (confirmado && pedidoRef) {
+                    try {
+                        if (pedidoRef.startsWith('PH-')) {
+                            const snap = await db.collection("pedidos").where("codigo", "==", pedidoRef).limit(1).get();
+                            snap.forEach(d => d.ref.update({ status: 'Em Produção', mp_payment_id: paymentId || '', pagoEm: new Date().toLocaleDateString('pt-BR') }));
+                        } else {
+                            await db.collection("pedidos").doc(pedidoRef).update({ status: 'Em Produção', mp_payment_id: paymentId || '', pagoEm: new Date().toLocaleDateString('pt-BR') });
+                        }
+                    } catch (e) { console.error("Erro ao atualizar pedido:", e); }
+
+                    if (box && boxInner && txt) {
+                        box.classList.remove('hidden');
+                        boxInner.className = 'p-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-sm';
+                        txt.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i> Pagamento aprovado no Mercado Pago! Seu pedido já entrou automaticamente <u>Em Produção</u>.`;
+                    }
+                    mostrarToast("Pagamento aprovado! Pedido em produção.");
+                }
+            } else if (mpStatus === 'pending') {
+                if (box && boxInner && txt) {
+                    box.classList.remove('hidden');
+                    boxInner.className = 'p-4 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-sm';
+                    txt.innerHTML = `<i class="fa-regular fa-clock text-amber-600 mr-2"></i> Seu pagamento está pendente de confirmação pelo Mercado Pago.`;
+                }
+            } else if (mpStatus === 'failure') {
+                if (box && boxInner && txt) {
+                    box.classList.remove('hidden');
+                    boxInner.className = 'p-4 rounded-xl border border-red-400 bg-red-50 text-red-900 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-sm';
+                    txt.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-600 mr-2"></i> O pagamento no Mercado Pago não foi concluído. Você pode tentar novamente ou falar no WhatsApp.`;
+                }
+            }
+
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
         window.onload = async function () {
             renderizarBanners(); renderizarMiniBanners(); salvarCarrinho(); atualizarCatalogoUnificado();
+            await verificarRetornoMercadoPago();
             await carregarProdutosSupabase();
         };
     </script>
