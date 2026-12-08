@@ -128,7 +128,7 @@
         </nav>
     </header>
 
-    <!-- AVISO DE RETORNO DO MERCADO PAGO -->
+    <!-- AVISO DE RETORNO / ERRO MERCADO PAGO -->
     <div id="banner-retorno-mp" class="hidden max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
         <div id="banner-retorno-mp-box" class="p-4 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-sm">
             <span id="banner-retorno-mp-texto"></span>
@@ -1034,6 +1034,7 @@
 
             const btn = document.getElementById('btn-finalizar-pedido');
             if (btn) {
+                btn.disabled = false;
                 if (ehPix) {
                     btn.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide';
                     btn.innerHTML = '<i class="fa-brands fa-whatsapp text-xl"></i> FINALIZAR PEDIDO VIA WHATSAPP 🚀';
@@ -1129,7 +1130,8 @@
 
                     const data = await resp.json();
                     if (!resp.ok || !data.init_point) {
-                        throw new Error(data.error || 'Não foi possível gerar o link do Mercado Pago.');
+                        const detalhe = data.error || data.message || JSON.stringify(data);
+                        throw new Error(`Status ${resp.status}: ${detalhe}`);
                     }
 
                     if (pedidoDocId) {
@@ -1146,7 +1148,16 @@
                     return;
                 } catch (err) {
                     console.error("Erro Mercado Pago:", err);
-                    alert("Erro ao iniciar pagamento no Mercado Pago: " + (err.message || err));
+                    const box = document.getElementById('banner-retorno-mp');
+                    const boxInner = document.getElementById('banner-retorno-mp-box');
+                    const txt = document.getElementById('banner-retorno-mp-texto');
+                    if (box && boxInner && txt) {
+                        box.classList.remove('hidden');
+                        boxInner.className = 'p-4 rounded-xl border border-red-400 bg-red-50 text-red-900 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-sm';
+                        txt.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-600 mr-2"></i> Não foi possível iniciar o Mercado Pago (${escapeAttr(err.message || err)}).`;
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                    mostrarToast("Erro ao gerar link do Mercado Pago.");
                     if (btn) {
                         btn.disabled = false;
                         btn.innerHTML = textoOriginalBtn;
@@ -1226,6 +1237,12 @@
 
             window.history.replaceState({}, document.title, window.location.pathname);
         }
+
+        window.addEventListener('pageshow', function () {
+            carrinho = JSON.parse(localStorage.getItem('phsublime_carrinho') || '[]');
+            salvarCarrinho();
+            selecionarFormaPagamentoLoja(formaPagamentoSelecionadaLoja);
+        });
 
         window.onload = async function () {
             renderizarBanners(); renderizarMiniBanners(); salvarCarrinho(); atualizarCatalogoUnificado();
