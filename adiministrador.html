@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel Administrador - PHSUBLIME</title>
-    <link rel="icon" type="image/x-icon" href="https://phsublime.sistograf.net/storage/logos/favicon.ico">
+    <link id="admin-favicon" rel="icon" type="image/x-icon" href="https://phsublime.sistograf.net/storage/logos/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -19,6 +19,9 @@
             border: 8px solid; background: #fff; margin: 0 auto;
         }
         .layout-thumb.selected { border: 2px solid #dc2626 !important; box-shadow: 0 0 0 2px rgba(220,38,38,0.2); }
+        .drag-item { cursor: grab; transition: background 0.15s; }
+        .drag-item:active { cursor: grabbing; }
+        .drag-over { border: 2px dashed #075669 !important; background: #e0f2fe !important; }
         @media print { header, .no-print { display: none !important; } }
     </style>
 </head>
@@ -77,6 +80,8 @@
                         <div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-44 z-50 space-y-1">
                             <button onclick="abrirModalCupons()" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-ticket text-purple-600"></i> Cupons</button>
                             <button onclick="mudarAbaAdmin('aparencia')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-paintbrush text-amber-500"></i> Aparência da Loja</button>
+                            <button onclick="mudarAbaAdmin('logo')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><span class="font-black text-[10px]">TM</span> Logo</button>
+                            <button onclick="mudarAbaAdmin('banners')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-regular fa-image text-emerald-600"></i> Banners</button>
                         </div>
                     </div>
 
@@ -92,14 +97,14 @@
                 <button onclick="toggleConfigDropdown()" title="Configurações" class="w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-gear text-[11px]"></i></button>
                 <button onclick="sairAdmin()" title="Sair" class="w-7 h-7 rounded-full border border-white/50 hover:bg-red-500 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-[11px]"></i></button>
 
-                <!-- MENU DROPDOWN 2 COLUNAS (IGUAL À FOTO 1) -->
+                <!-- MENU DROPDOWN 2 COLUNAS -->
                 <div id="dropdown-config-menu" class="hidden absolute right-0 top-10 bg-white text-slate-700 rounded-lg shadow-2xl border border-slate-200 p-5 z-50 w-[340px] sm:w-[400px]">
                     <div class="grid grid-cols-2 gap-4 text-xs">
                         <div class="space-y-1.5">
                             <div class="font-bold text-slate-500 border-b pb-1 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-pen"></i> Personalização</div>
                             <button onclick="mudarAbaAdmin('aparencia'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-solid fa-paintbrush w-4 text-slate-500"></i> Aparência da Loja</button>
-                            <button onclick="abrirModalEmBreve('Logo')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><span class="w-4 font-black text-[10px]">TM</span> Logo</button>
-                            <button onclick="abrirModalEmBreve('Banners')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-image w-4 text-slate-500"></i> Banners</button>
+                            <button onclick="mudarAbaAdmin('logo'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><span class="w-4 font-black text-[10px]">TM</span> Logo</button>
+                            <button onclick="mudarAbaAdmin('banners'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-regular fa-image w-4 text-slate-500"></i> Banners</button>
                             <button onclick="abrirModalEmBreve('Códigos HTML')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-code w-4 text-slate-500"></i> Códigos HTML</button>
                             <button onclick="abrirModalEmBreve('Páginas Extras')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-file-lines w-4 text-slate-500"></i> Páginas Extras</button>
                             <button onclick="abrirModalEmBreve('Controle de mensagens')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-envelope w-4 text-slate-500"></i> Controle de mensagens</button>
@@ -126,7 +131,7 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
 
-        <!-- 1. DASHBOARD INÍCIO (IGUAL À FOTO 1) -->
+        <!-- 1. DASHBOARD INÍCIO -->
         <section id="secao-admin-inicio" class="space-y-4">
             <div class="border-b border-slate-200 pb-3">
                 <h1 class="text-2xl sm:text-3xl font-light text-slate-700 font-heading">Bem vindo ao <strong class="font-bold text-slate-800">Painel</strong> Administrador PHSUBLIME</h1>
@@ -141,7 +146,6 @@
                     </div>
                     <div class="bg-[#cde5f2] px-4 py-1.5 text-[11px] font-bold text-[#31708f] flex justify-between"><span>Detalhes</span><span>&gt;</span></div>
                 </div>
-
                 <div onclick="mudarAbaAdmin('pedidos')" class="bg-[#dff0d8] border border-[#d6e9c6] rounded shadow-sm cursor-pointer overflow-hidden">
                     <div class="p-4 flex items-center justify-between text-[#3c763d]">
                         <div><span class="text-xs font-semibold block">Pedidos</span><strong id="card-home-pedidos-qtd" class="text-2xl font-black">0</strong></div>
@@ -149,7 +153,6 @@
                     </div>
                     <div class="bg-[#d2e8c9] px-4 py-1.5 text-[11px] font-bold text-[#3c763d] flex justify-between"><span>Detalhes</span><span>&gt;</span></div>
                 </div>
-
                 <div onclick="mudarAbaAdmin('produtos')" class="bg-[#f2dede] border border-[#ebccd1] rounded shadow-sm cursor-pointer overflow-hidden">
                     <div class="p-4 flex items-center justify-between text-[#a94442]">
                         <div><span class="text-xs font-semibold block">Produtos</span><strong id="stat-total-produtos" class="text-2xl font-black">0</strong></div>
@@ -157,7 +160,6 @@
                     </div>
                     <div class="bg-[#ebd0d0] px-4 py-1.5 text-[11px] font-bold text-[#a94442] flex justify-between"><span>Detalhes</span><span>&gt;</span></div>
                 </div>
-
                 <div onclick="mudarAbaAdmin('relatorios')" class="bg-[#fcf8e3] border border-[#faebcc] rounded shadow-sm cursor-pointer overflow-hidden">
                     <div class="p-4 flex items-center justify-between text-[#8a6d3b]">
                         <div><span class="text-xs font-semibold block">Faturamento</span><strong id="card-home-faturamento-total" class="text-xl font-black">R$ 0,00</strong></div>
@@ -167,37 +169,25 @@
                 </div>
             </div>
 
-            <!-- FAIXAS INFORMATIVAS (IGUAL FOTO 1) -->
             <div class="bg-[#d9edf7] border border-[#bce8f1] p-3.5 rounded flex items-center justify-between gap-3 text-xs text-[#31708f]">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-gift text-3xl"></i>
-                    <div><strong class="block text-sm">Cupons de Desconto</strong><span>Crie cupons promocionais para presentear seus clientes na loja online.</span></div>
-                </div>
+                <div class="flex items-center gap-3"><i class="fa-solid fa-gift text-3xl"></i><div><strong class="block text-sm">Cupons de Desconto</strong><span>Crie cupons promocionais para presentear seus clientes na loja online.</span></div></div>
                 <button onclick="abrirModalCupons()" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-4 py-1.5 rounded">Criar</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div class="bg-[#f2dede] border border-[#ebccd1] p-3.5 rounded flex items-center justify-between gap-3 text-[#a94442]">
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-boxes-stacked text-3xl"></i>
-                        <div><strong class="block text-sm">Personalize sua Loja</strong><span>Configure as cores, menus, cards de produto e layout da sua vitrine.</span></div>
-                    </div>
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked text-3xl"></i><div><strong class="block text-sm">Personalize sua Loja</strong><span>Configure cores, logo, banners e layout da sua vitrine.</span></div></div>
                     <button onclick="mudarAbaAdmin('aparencia')" class="bg-[#9b1c5d] hover:opacity-90 text-white font-bold px-4 py-1.5 rounded">Gerenciar</button>
                 </div>
-
                 <div class="bg-[#fcf8e3] border border-[#faebcc] p-3.5 rounded flex items-center justify-between gap-3 text-[#8a6d3b]">
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-clipboard-check text-3xl"></i>
-                        <div><strong class="block text-sm">Central de Pedidos</strong><span>Veja os pedidos recebidos na loja e imprima as Ordens de Serviço.</span></div>
-                    </div>
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-clipboard-check text-3xl"></i><div><strong class="block text-sm">Central de Pedidos</strong><span>Veja os pedidos recebidos na loja e imprima as Ordens de Serviço.</span></div></div>
                     <button onclick="mudarAbaAdmin('pedidos')" class="bg-[#eab308] hover:opacity-90 text-white font-bold px-4 py-1.5 rounded">Ver</button>
                 </div>
             </div>
         </section>
 
-        <!-- 2. SEÇÃO APARÊNCIA DA LOJA (IGUAL ÀS FOTOS 2 A 7) -->
+        <!-- 2. SEÇÃO APARÊNCIA DA LOJA -->
         <section id="secao-admin-aparencia" class="hidden space-y-3">
-            <!-- BREADCRUMB -->
             <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
                 <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
                 <span><i class="fa-solid fa-shop"></i> Personalização</span> /
@@ -210,157 +200,247 @@
                 </div>
 
                 <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-                    <!-- COLUNA ESQUERDA: AS 6 SANFONAS -->
                     <div class="lg:col-span-5 border border-slate-200 rounded p-3 bg-white space-y-2.5 text-xs">
-
-                        <!-- 1. LOJA -->
                         <div class="border border-slate-200 rounded">
-                            <button type="button" onclick="toggleSanfona('loja')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
-                                <span><i class="fa-solid fa-house mr-1.5"></i> LOJA</span>
-                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                            </button>
+                            <button type="button" onclick="toggleSanfona('loja')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between"><span><i class="fa-solid fa-house mr-1.5"></i> LOJA</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
                             <div id="sanfona-loja" class="p-3 space-y-2.5 border-t border-slate-200">
-                                <!-- Seletor visual de Layout -->
                                 <div class="flex items-start justify-between gap-2 pb-2 border-b">
                                     <span class="font-semibold text-slate-600 pt-2">Layout:</span>
                                     <div class="grid grid-cols-3 gap-2 flex-1 max-w-[260px] text-center text-[10px]">
-                                        <div onclick="selecionarLayoutPreview('sem')" id="thumb-sem" class="layout-thumb border rounded p-1 cursor-pointer bg-slate-50">
-                                            <span class="block mb-1 font-semibold">Sem Sidebar</span>
-                                            <div class="h-9 bg-slate-200 border border-slate-300 grid grid-cols-3 gap-0.5 p-0.5"><div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div></div>
-                                        </div>
-                                        <div onclick="selecionarLayoutPreview('sidebar1')" id="thumb-sidebar1" class="layout-thumb selected border rounded p-1 cursor-pointer bg-slate-50">
-                                            <span class="block mb-1 font-semibold">Sidebar 1</span>
-                                            <div class="h-9 bg-slate-200 border border-slate-300 flex gap-0.5 p-0.5"><div class="w-1/4 bg-blue-300"></div><div class="flex-1 bg-white"></div></div>
-                                        </div>
-                                        <div onclick="selecionarLayoutPreview('sidebar2')" id="thumb-sidebar2" class="layout-thumb border rounded p-1 cursor-pointer bg-slate-50">
-                                            <span class="block mb-1 font-semibold">Sidebar 2</span>
-                                            <div class="h-9 bg-slate-200 border border-slate-300 flex gap-0.5 p-0.5"><div class="flex-1 bg-white"></div><div class="w-1/4 bg-blue-300"></div></div>
-                                        </div>
+                                        <div onclick="selecionarLayoutPreview('sem')" id="thumb-sem" class="layout-thumb border rounded p-1 cursor-pointer bg-slate-50"><span class="block mb-1 font-semibold">Sem Sidebar</span><div class="h-9 bg-slate-200 border grid grid-cols-3 gap-0.5 p-0.5"><div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div></div></div>
+                                        <div onclick="selecionarLayoutPreview('sidebar1')" id="thumb-sidebar1" class="layout-thumb selected border rounded p-1 cursor-pointer bg-slate-50"><span class="block mb-1 font-semibold">Sidebar 1</span><div class="h-9 bg-slate-200 border flex gap-0.5 p-0.5"><div class="w-1/4 bg-blue-300"></div><div class="flex-1 bg-white"></div></div></div>
+                                        <div onclick="selecionarLayoutPreview('sidebar2')" id="thumb-sidebar2" class="layout-thumb border rounded p-1 cursor-pointer bg-slate-50"><span class="block mb-1 font-semibold">Sidebar 2</span><div class="h-9 bg-slate-200 border flex gap-0.5 p-0.5"><div class="flex-1 bg-white"></div><div class="w-1/4 bg-blue-300"></div></div></div>
                                     </div>
                                 </div>
-
                                 <div id="campos-sanfona-loja" class="space-y-2"></div>
-
-                                <button type="button" onclick="salvarPersonalizacaoGrupo('loja')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
-                                    Salvar personalizações da loja
-                                </button>
+                                <button type="button" onclick="salvarPersonalizacaoGrupo('loja')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">Salvar personalizações da loja</button>
                             </div>
                         </div>
-
-                        <!-- 2. MENUS -->
-                        <div class="border border-slate-200 rounded">
-                            <button type="button" onclick="toggleSanfona('menus')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
-                                <span><i class="fa-solid fa-bars mr-1.5"></i> MENUS</span>
-                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                            </button>
-                            <div id="sanfona-menus" class="hidden p-3 space-y-2 border-t border-slate-200">
-                                <div id="campos-sanfona-menus" class="space-y-2"></div>
-                                <button type="button" onclick="salvarPersonalizacaoGrupo('menus')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
-                                    Salvar personalizações dos menus
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 3. CARD PRODUTO -->
-                        <div class="border border-slate-200 rounded">
-                            <button type="button" onclick="toggleSanfona('card')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
-                                <span><i class="fa-regular fa-file-lines mr-1.5"></i> CARD PRODUTO</span>
-                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                            </button>
-                            <div id="sanfona-card" class="hidden p-3 space-y-2 border-t border-slate-200">
-                                <div id="campos-sanfona-card" class="space-y-2"></div>
-                                <button type="button" onclick="salvarPersonalizacaoGrupo('card')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
-                                    Salvar personalizações do card
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 4. CARRINHO -->
-                        <div class="border border-slate-200 rounded">
-                            <button type="button" onclick="toggleSanfona('carrinho')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
-                                <span><i class="fa-solid fa-cart-shopping mr-1.5"></i> CARRINHO</span>
-                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                            </button>
-                            <div id="sanfona-carrinho" class="hidden p-3 space-y-2 border-t border-slate-200">
-                                <div id="campos-sanfona-carrinho" class="space-y-2"></div>
-                                <button type="button" onclick="salvarPersonalizacaoGrupo('carrinho')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
-                                    Salvar personalizações do carrinho
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 5. PAGAMENTO -->
-                        <div class="border border-slate-200 rounded">
-                            <button type="button" onclick="toggleSanfona('pagamento')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
-                                <span><i class="fa-regular fa-money-bill-1 mr-1.5"></i> PAGAMENTO</span>
-                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                            </button>
-                            <div id="sanfona-pagamento" class="hidden p-3 space-y-2 border-t border-slate-200">
-                                <div id="campos-sanfona-pagamento" class="space-y-2"></div>
-                                <button type="button" onclick="salvarPersonalizacaoGrupo('pagamento')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
-                                    Salvar personalizações do pagamento
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 6. PRODUTOS -->
-                        <div class="border border-slate-200 rounded">
-                            <button type="button" onclick="toggleSanfona('produtos')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
-                                <span><i class="fa-brands fa-product-hunt mr-1.5"></i> PRODUTOS</span>
-                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                            </button>
-                            <div id="sanfona-produtos" class="hidden p-3 space-y-2 border-t border-slate-200">
-                                <div id="campos-sanfona-produtos" class="space-y-2"></div>
-                                <button type="button" onclick="salvarPersonalizacaoGrupo('produtos')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
-                                    Salvar personalizações dos produtos
-                                </button>
-                            </div>
-                        </div>
-
+                        <div class="border border-slate-200 rounded"><button type="button" onclick="toggleSanfona('menus')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between"><span><i class="fa-solid fa-bars mr-1.5"></i> MENUS</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button><div id="sanfona-menus" class="hidden p-3 space-y-2 border-t"><div id="campos-sanfona-menus" class="space-y-2"></div><button type="button" onclick="salvarPersonalizacaoGrupo('menus')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">Salvar personalizações dos menus</button></div></div>
+                        <div class="border border-slate-200 rounded"><button type="button" onclick="toggleSanfona('card')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between"><span><i class="fa-regular fa-file-lines mr-1.5"></i> CARD PRODUTO</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button><div id="sanfona-card" class="hidden p-3 space-y-2 border-t"><div id="campos-sanfona-card" class="space-y-2"></div><button type="button" onclick="salvarPersonalizacaoGrupo('card')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">Salvar personalizações do card</button></div></div>
+                        <div class="border border-slate-200 rounded"><button type="button" onclick="toggleSanfona('carrinho')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between"><span><i class="fa-solid fa-cart-shopping mr-1.5"></i> CARRINHO</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button><div id="sanfona-carrinho" class="hidden p-3 space-y-2 border-t"><div id="campos-sanfona-carrinho" class="space-y-2"></div><button type="button" onclick="salvarPersonalizacaoGrupo('carrinho')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">Salvar personalizações do carrinho</button></div></div>
+                        <div class="border border-slate-200 rounded"><button type="button" onclick="toggleSanfona('pagamento')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between"><span><i class="fa-regular fa-money-bill-1 mr-1.5"></i> PAGAMENTO</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button><div id="sanfona-pagamento" class="hidden p-3 space-y-2 border-t"><div id="campos-sanfona-pagamento" class="space-y-2"></div><button type="button" onclick="salvarPersonalizacaoGrupo('pagamento')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">Salvar personalizações do pagamento</button></div></div>
+                        <div class="border border-slate-200 rounded"><button type="button" onclick="toggleSanfona('produtos')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between"><span><i class="fa-brands fa-product-hunt mr-1.5"></i> PRODUTOS</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button><div id="sanfona-produtos" class="hidden p-3 space-y-2 border-t"><div id="campos-sanfona-produtos" class="space-y-2"></div><button type="button" onclick="salvarPersonalizacaoGrupo('produtos')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">Salvar personalizações dos produtos</button></div></div>
                     </div>
 
-                    <!-- COLUNA DIREITA: PRÉVIA AO VIVO -->
                     <div class="lg:col-span-7 border border-slate-200 rounded p-3 bg-white min-h-[480px] flex flex-col">
-                        <div id="box-sem-previa" class="hidden flex-1 flex items-center justify-center text-slate-500 text-sm">
-                            Não há prévia de visualização para esta opção
-                        </div>
-
+                        <div id="box-sem-previa" class="hidden flex-1 flex items-center justify-center text-slate-500 text-sm">Não há prévia de visualização para esta opção</div>
                         <div id="box-previa-ao-vivo" class="w-full border border-slate-200 overflow-hidden text-[11px]" style="background:#F0EFED;">
-                            <!-- Cabeçalho Prévia -->
-                            <div id="prev-cabecalho" class="px-6 py-4 flex items-center justify-between gap-4" style="background:#075669; color:#FFFFFF;">
-                                <div class="w-1/2 h-6 bg-white rounded"></div>
-                                <span id="prev-login-txt" class="font-bold text-[10px]">TEXTO / LOGIN</span>
-                            </div>
-                            <!-- Menu Prévia -->
-                            <div id="prev-menu" class="px-6 py-2 flex items-center justify-center gap-6 font-semibold border-y" style="background:#48B156; color:#FFFFFF; border-color:#FFFFFF;">
-                                <span>Menu</span><span>Menu</span><span>Menu</span><span>Menu</span><span>Menu</span>
-                            </div>
-                            <!-- Corpo Prévia -->
+                            <div id="prev-cabecalho" class="px-6 py-4 flex items-center justify-between gap-4" style="background:#075669; color:#FFFFFF;"><div class="w-1/2 h-6 bg-white rounded"></div><span id="prev-login-txt" class="font-bold text-[10px]">TEXTO / LOGIN</span></div>
+                            <div id="prev-menu" class="px-6 py-2 flex items-center justify-center gap-6 font-semibold border-y" style="background:#48B156; color:#FFFFFF; border-color:#FFFFFF;"><span>Menu</span><span>Menu</span><span>Menu</span><span>Menu</span><span>Menu</span></div>
                             <div id="prev-container" class="mx-auto my-3 p-4 space-y-4" style="width:90%; background:#FFFFFF; color:#000000;">
                                 <div class="border border-slate-700 h-14 flex items-center justify-center text-slate-700 font-semibold text-xs">SLIDER</div>
                                 <div id="prev-corpo-flex" class="flex gap-4 items-start">
-                                    <!-- Sidebar Prévia -->
-                                    <div id="prev-sidebar" class="w-36 shrink-0 border" style="background:#C1DDE8; border-color:#FFFFFF;">
-                                        <div id="prev-sb-head" class="px-2 py-1 font-bold text-[10px]" style="background:#075669; color:#FFFFFF;">Categorias</div>
-                                        <ul id="prev-sb-body" class="p-2 space-y-1 text-[10px]" style="color:#075669;">
-                                            <li>Categoria A</li><li>Categoria B</li><li>Categoria C</li><li>Categoria D</li><li>Categoria E</li>
-                                        </ul>
-                                    </div>
-                                    <!-- Cards Prévia -->
-                                    <div class="flex-1 space-y-2">
-                                        <div id="prev-mais-vendidos-titulo" class="text-center font-semibold border-b pb-1 text-xs" style="color:#48B156; border-color:#48B156;">Mais vendidos</div>
-                                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="prev-cards-grid"></div>
-                                    </div>
+                                    <div id="prev-sidebar" class="w-36 shrink-0 border" style="background:#C1DDE8; border-color:#FFFFFF;"><div id="prev-sb-head" class="px-2 py-1 font-bold text-[10px]" style="background:#075669; color:#FFFFFF;">Categorias</div><ul id="prev-sb-body" class="p-2 space-y-1 text-[10px]" style="color:#075669;"><li>Categoria A</li><li>Categoria B</li><li>Categoria C</li><li>Categoria D</li><li>Categoria E</li></ul></div>
+                                    <div class="flex-1 space-y-2"><div id="prev-mais-vendidos-titulo" class="text-center font-semibold border-b pb-1 text-xs" style="color:#48B156; border-color:#48B156;">Mais vendidos</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="prev-cards-grid"></div></div>
                                 </div>
                             </div>
-                            <!-- Rodapé Prévia -->
                             <div id="prev-rodape" class="h-16" style="background:#075669;"></div>
                             <div id="prev-barra-rodape" class="h-6 mt-4" style="background:#48B156;"></div>
                         </div>
                     </div>
-
                 </div>
+            </div>
+        </section>
+
+        <!-- 2B. SEÇÃO PERSONALIZAR LOGO (IGUAL À FOTO 1 DO NOVO BLOCO) -->
+        <section id="secao-admin-logo" class="hidden space-y-3">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span><i class="fa-solid fa-pen"></i> Personalização</span> /
+                <span class="text-slate-700 font-semibold"><strong class="text-emerald-600 text-[10px]">TM</strong> Personalizar Logo</span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 flex items-center gap-2">
+                    <span class="text-emerald-600 font-black text-xs">TM</span> Personalizar Logo
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center text-xs">
+                        <!-- Logo do Sistema -->
+                        <div class="space-y-2">
+                            <label class="font-semibold text-slate-700 block">Logo do Sistema:</label>
+                            <div onclick="document.getElementById('file-logoSistema').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-emerald-500 rounded flex items-center justify-center cursor-pointer hover:bg-emerald-50 overflow-hidden bg-white p-1">
+                                <img id="img-prev-logoSistema" src="" class="max-w-full max-h-full object-contain hidden">
+                                <i id="ico-prev-logoSistema" class="fa-regular fa-image text-3xl text-slate-300"></i>
+                            </div>
+                            <input type="file" id="file-logoSistema" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadLogoArquivo('logoSistema', this)">
+                            <span class="text-[11px] text-slate-500 block">Tipo de arquivo suportado: <b>.png</b></span>
+                            <input type="text" id="url-logoSistema" oninput="atualizarLogoPorUrl('logoSistema', this.value)" placeholder="Ou cole URL da imagem" class="w-full px-2 py-1 border rounded text-[11px]">
+                        </div>
+
+                        <!-- Favicon -->
+                        <div class="space-y-2">
+                            <label class="font-semibold text-slate-700 block">Favicon:</label>
+                            <div onclick="document.getElementById('file-favicon').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-slate-300 rounded flex items-center justify-center cursor-pointer hover:bg-slate-50 overflow-hidden bg-white p-1">
+                                <img id="img-prev-favicon" src="" class="max-w-full max-h-full object-contain hidden">
+                                <i id="ico-prev-favicon" class="fa-regular fa-image text-3xl text-slate-300"></i>
+                            </div>
+                            <input type="file" id="file-favicon" accept=".ico,image/x-icon,image/png" class="hidden" onchange="uploadLogoArquivo('favicon', this)">
+                            <span class="text-[11px] text-slate-500 block leading-tight">O arquivo deve ser no formato <b>.ico</b> e resolução máx. 48x48.</span>
+                            <input type="text" id="url-favicon" oninput="atualizarLogoPorUrl('favicon', this.value)" placeholder="Ou cole URL do favicon" class="w-full px-2 py-1 border rounded text-[11px]">
+                        </div>
+
+                        <!-- Logo da Ordem de Serviço -->
+                        <div class="space-y-2">
+                            <label class="font-semibold text-slate-700 block">Logo da Ordem de Serviço:</label>
+                            <div onclick="document.getElementById('file-logoOS').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-emerald-500 rounded flex items-center justify-center cursor-pointer hover:bg-emerald-50 overflow-hidden bg-white p-1">
+                                <img id="img-prev-logoOS" src="" class="max-w-full max-h-full object-contain hidden">
+                                <i id="ico-prev-logoOS" class="fa-regular fa-image text-3xl text-slate-300"></i>
+                            </div>
+                            <input type="file" id="file-logoOS" accept="image/png,image/jpeg" class="hidden" onchange="uploadLogoArquivo('logoOS', this)">
+                            <span class="text-[11px] text-slate-500 block">Tipo de arquivo suportado: <b>.png</b></span>
+                            <input type="text" id="url-logoOS" oninput="atualizarLogoPorUrl('logoOS', this.value)" placeholder="Ou cole URL da imagem" class="w-full px-2 py-1 border rounded text-[11px]">
+                        </div>
+
+                        <!-- Imagem de compartilhamento -->
+                        <div class="space-y-2">
+                            <label class="font-semibold text-slate-700 block">Imagem de compartilhamento:</label>
+                            <div onclick="document.getElementById('file-imgCompartilhamento').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-emerald-500 rounded flex items-center justify-center cursor-pointer hover:bg-emerald-50 overflow-hidden bg-white p-1">
+                                <img id="img-prev-imgCompartilhamento" src="" class="max-w-full max-h-full object-contain hidden">
+                                <i id="ico-prev-imgCompartilhamento" class="fa-regular fa-image text-3xl text-slate-300"></i>
+                            </div>
+                            <input type="file" id="file-imgCompartilhamento" accept="image/jpeg,image/png" class="hidden" onchange="uploadLogoArquivo('imgCompartilhamento', this)">
+                            <span class="text-[11px] text-slate-500 block">Tipo de arquivo suportado: <b>.jpg</b></span>
+                            <input type="text" id="url-imgCompartilhamento" oninput="atualizarLogoPorUrl('imgCompartilhamento', this.value)" placeholder="Ou cole URL da imagem" class="w-full px-2 py-1 border rounded text-[11px]">
+                        </div>
+                    </div>
+
+                    <div class="border-t pt-4 flex justify-end">
+                        <button onclick="salvarLogosFirebase()" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold text-xs px-5 py-2 rounded shadow">Salvar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2C. SEÇÃO LISTAGEM DE BANNERS (IGUAL À FOTO 2) -->
+        <section id="secao-admin-banners" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span><i class="fa-solid fa-pen"></i> Personalização</span> /
+                <span class="text-slate-700 font-semibold"><i class="fa-regular fa-image"></i> Banners</span>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-lg font-light text-slate-700">Listagem de <strong class="font-bold text-slate-900">Banners</strong></h2>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center">
+                        <select id="filtro-tipo-banner" onchange="renderizarListaBanners()" class="px-3 py-1.5 border border-slate-300 rounded-l text-xs bg-white w-56">
+                            <option value="">Tipo de banner (Todos)</option>
+                            <option value="Animação">Animação</option>
+                            <option value="Mini banner">Mini banner</option>
+                        </select>
+                        <button onclick="renderizarListaBanners()" class="bg-[#2563eb] hover:bg-blue-700 text-white px-3 py-1.5 rounded-r text-xs"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs">
+                        <button onclick="abrirTelaOrdenarBanners()" class="bg-[#db2777] hover:bg-pink-700 text-white font-bold px-3.5 py-1.5 rounded shadow">Ordenar</button>
+                        <button onclick="abrirFormBanner()" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold px-3.5 py-1.5 rounded shadow">+ Criar banner</button>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b text-slate-700 font-bold">
+                                    <th class="py-2.5 px-4">Tipo</th>
+                                    <th class="py-2.5 px-4 text-center">Imagem</th>
+                                    <th class="py-2.5 px-4">Status / Criado em</th>
+                                    <th class="py-2.5 px-4 text-center w-36">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-banners-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <div class="px-4 py-2.5 border-t bg-slate-50 text-[11px] text-slate-500" id="txt-total-banners">Mostrando 0 registros</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2D. SEÇÃO ORDENAR BANNERS ARRASTANDO (IGUAL À FOTO 3) -->
+        <section id="secao-admin-banners-ordenar" class="hidden space-y-3">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span>Personalização</span> /
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('banners')" class="text-blue-600 hover:underline">Banners</a> /
+                <span class="text-slate-700 font-semibold"><i class="fa-solid fa-arrows-up-down-left-right"></i> Ordenar Banners</span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b px-4 py-2.5 text-xs font-semibold text-slate-700">
+                    Ordenar Banners <span class="font-normal text-slate-500">(Clique e arraste os campos abaixo para ordenar os banners.)</span>
+                </div>
+                <div class="p-4 space-y-4">
+                    <div class="flex justify-center gap-2 text-xs">
+                        <button onclick="salvarOrdemBannersFirebase()" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold px-4 py-1.5 rounded"><i class="fa-solid fa-check"></i> Salvar Ordem</button>
+                        <button onclick="mudarAbaAdmin('banners')" class="bg-[#db2777] hover:bg-pink-700 text-white font-bold px-4 py-1.5 rounded"><i class="fa-solid fa-xmark"></i> Voltar</button>
+                    </div>
+                    <div id="lista-banners-arrastar" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2E. SEÇÃO CRIAR / EDITAR BANNER (IGUAL À FOTO 4) -->
+        <section id="secao-admin-banners-form" class="hidden space-y-3">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span>Personalização</span> /
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('banners')" class="text-blue-600 hover:underline">Banners</a> /
+                <span id="txt-bread-banner-form" class="text-slate-700 font-semibold">+ Criar banner</span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                <div id="titulo-form-banner" class="bg-slate-50 border-b px-4 py-2.5 text-sm font-semibold text-slate-700">+ Criar banner</div>
+                <form onsubmit="salvarBannerFirebase(event)" class="p-4 space-y-4 text-xs">
+                    <input type="hidden" id="banner-edit-id">
+                    <div class="border rounded p-3 space-y-1.5">
+                        <label class="font-bold text-slate-700 block">Tipo de Banner:<span class="text-red-500">*</span></label>
+                        <select id="banner-tipo" required class="w-full max-w-xl p-2 border rounded bg-white">
+                            <option value="Animação">Animação (Banner Principal / GIF ou Imagem)</option>
+                            <option value="Mini banner">Mini banner</option>
+                        </select>
+                    </div>
+
+                    <div class="border rounded p-4 space-y-3">
+                        <div onclick="document.getElementById('file-banner-img').click()" class="w-48 h-28 border-2 border-dashed border-slate-300 rounded flex items-center justify-center cursor-pointer hover:bg-slate-50 overflow-hidden bg-white p-1">
+                            <img id="img-prev-banner" src="" class="max-w-full max-h-full object-contain hidden">
+                            <i id="ico-prev-banner" class="fa-regular fa-image text-4xl text-slate-300"></i>
+                        </div>
+                        <input type="file" id="file-banner-img" accept="image/*" class="hidden" onchange="uploadBannerArquivo(this)">
+
+                        <div class="max-w-xl space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-28 bg-slate-100 border px-2 py-1.5 rounded font-semibold text-slate-600">Imagem (URL):</span>
+                                <input type="text" id="banner-img-url" oninput="atualizarPreviewBannerUrl(this.value)" placeholder="Cole o link da imagem/GIF ou clique na caixa acima" class="flex-1 p-1.5 border rounded">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-28 bg-slate-100 border px-2 py-1.5 rounded font-semibold text-slate-600">Url (Destino):</span>
+                                <input type="text" id="banner-link-url" placeholder="Link opcional ao clicar no banner" class="flex-1 p-1.5 border rounded">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-28 bg-slate-100 border px-2 py-1.5 rounded font-semibold text-slate-600">Ao clicar no link:</span>
+                                <select id="banner-target" class="flex-1 p-1.5 border rounded bg-white">
+                                    <option value="_self">Abrir na mesma aba</option>
+                                    <option value="_blank">Abrir em nova aba</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border rounded p-3">
+                        <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="banner-ativo" checked class="accent-blue-600"> Ativo<span class="text-red-500">*</span>
+                        </label>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2 border-t">
+                        <button type="button" onclick="mudarAbaAdmin('banners')" class="bg-[#db2777] hover:bg-pink-700 text-white font-bold px-4 py-2 rounded"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+                        <button type="submit" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold px-5 py-2 rounded"><i class="fa-solid fa-check"></i> Salvar</button>
+                    </div>
+                </form>
             </div>
         </section>
 
@@ -373,11 +453,7 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100 border-b text-slate-600 font-bold uppercase text-[10px]">
-                                <th class="py-3 px-4">CÓDIGO</th><th class="py-3 px-4">CLIENTE / CONTATO</th><th class="py-3 px-4">ENDEREÇO</th><th class="py-3 px-4">PAGAMENTO</th><th class="py-3 px-4 text-center">TOTAL</th><th class="py-3 px-4 text-center">STATUS</th><th class="py-3 px-4 text-center">AÇÕES</th>
-                            </tr>
-                        </thead>
+                        <thead><tr class="bg-slate-100 border-b text-slate-600 font-bold uppercase text-[10px]"><th class="py-3 px-4">CÓDIGO</th><th class="py-3 px-4">CLIENTE / CONTATO</th><th class="py-3 px-4">ENDEREÇO</th><th class="py-3 px-4">PAGAMENTO</th><th class="py-3 px-4 text-center">TOTAL</th><th class="py-3 px-4 text-center">STATUS</th><th class="py-3 px-4 text-center">AÇÕES</th></tr></thead>
                         <tbody id="tabela-admin-pedidos-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
@@ -423,26 +499,17 @@
         </section>
     </main>
 
-    <!-- MODAIS AUXILIARES (PRODUTO, DADOS DA LOJA, FRETE, CUPONS, OS) -->
+    <!-- MODAIS AUXILIARES -->
     <div id="modal-form-produto" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
             <h3 id="titulo-modal-produto" class="text-base font-black text-[#075669] uppercase border-b pb-2">Cadastrar Novo Produto</h3>
             <form onsubmit="salvarProdutoFirebaseSubmit(event)" class="space-y-3">
                 <input type="hidden" id="prod-edit-id">
                 <div><label class="font-bold block mb-1">Nome do Produto *</label><input type="text" id="prod-nome" required class="w-full p-2 border rounded font-bold"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">Categoria *</label><input type="text" id="prod-categoria" required class="w-full p-2 border rounded"></div>
-                    <div><label class="font-bold block mb-1">Referência</label><input type="text" id="prod-ref" class="w-full p-2 border rounded"></div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">Preço (R$) *</label><input type="number" step="0.01" id="prod-preco" required class="w-full p-2 border rounded font-bold text-emerald-700"></div>
-                    <div><label class="font-bold block mb-1">URL da Imagem</label><input type="text" id="prod-imagem" placeholder="https://..." class="w-full p-2 border rounded"></div>
-                </div>
+                <div class="grid grid-cols-2 gap-3"><div><label class="font-bold block mb-1">Categoria *</label><input type="text" id="prod-categoria" required class="w-full p-2 border rounded"></div><div><label class="font-bold block mb-1">Referência</label><input type="text" id="prod-ref" class="w-full p-2 border rounded"></div></div>
+                <div class="grid grid-cols-2 gap-3"><div><label class="font-bold block mb-1">Preço (R$) *</label><input type="number" step="0.01" id="prod-preco" required class="w-full p-2 border rounded font-bold text-emerald-700"></div><div><label class="font-bold block mb-1">URL da Imagem</label><input type="text" id="prod-imagem" placeholder="https://..." class="w-full p-2 border rounded"></div></div>
                 <div><label class="font-bold block mb-1">Descrição</label><textarea id="prod-descricao" rows="2" class="w-full p-2 border rounded"></textarea></div>
-                <div class="flex justify-end gap-2 pt-2 border-t">
-                    <button type="button" onclick="fecharModal('modal-form-produto')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="px-6 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar Produto</button>
-                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="fecharModal('modal-form-produto')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button><button type="submit" class="px-6 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar Produto</button></div>
             </form>
         </div>
     </div>
@@ -452,20 +519,11 @@
             <h3 class="text-base font-black text-[#075669] uppercase border-b pb-2">Dados da Loja, PIX e Senha</h3>
             <form onsubmit="salvarConfigDados(event)" class="space-y-3">
                 <div><label class="font-bold block mb-1">Nome da Loja</label><input type="text" id="cfg-titulo" class="w-full p-2 border rounded font-bold"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">WhatsApp (com 55)</label><input type="text" id="cfg-wpp" class="w-full p-2 border rounded font-bold"></div>
-                    <div><label class="font-bold block mb-1">E-mail</label><input type="email" id="cfg-email" class="w-full p-2 border rounded"></div>
-                </div>
+                <div class="grid grid-cols-2 gap-3"><div><label class="font-bold block mb-1">WhatsApp (com 55)</label><input type="text" id="cfg-wpp" class="w-full p-2 border rounded font-bold"></div><div><label class="font-bold block mb-1">E-mail</label><input type="email" id="cfg-email" class="w-full p-2 border rounded"></div></div>
                 <div><label class="font-bold block mb-1">Endereço da Loja</label><input type="text" id="cfg-end" class="w-full p-2 border rounded"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">Chave PIX</label><input type="text" id="cfg-pix-chave" class="w-full p-2 border rounded font-mono"></div>
-                    <div><label class="font-bold block mb-1">Titular do PIX</label><input type="text" id="cfg-pix-titular" class="w-full p-2 border rounded"></div>
-                </div>
+                <div class="grid grid-cols-2 gap-3"><div><label class="font-bold block mb-1">Chave PIX</label><input type="text" id="cfg-pix-chave" class="w-full p-2 border rounded font-mono"></div><div><label class="font-bold block mb-1">Titular do PIX</label><input type="text" id="cfg-pix-titular" class="w-full p-2 border rounded"></div></div>
                 <div><label class="font-bold block mb-1 text-red-700">Senha do Painel Admin</label><input type="text" id="cfg-senha" class="w-full p-2 border border-red-200 rounded font-bold"></div>
-                <div class="flex justify-end gap-2 pt-2 border-t">
-                    <button type="button" onclick="fecharModal('modal-dados-loja')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar</button>
-                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="fecharModal('modal-dados-loja')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button><button type="submit" class="px-5 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar</button></div>
             </form>
         </div>
     </div>
@@ -477,10 +535,7 @@
                 <div><label class="font-bold block mb-1">Nome da Entrega</label><input type="text" id="cfg-frete-nome" class="w-full p-2 border rounded font-bold"></div>
                 <div><label class="font-bold block mb-1">Valor do Frete (R$)</label><input type="number" step="0.01" id="cfg-frete-valor" class="w-full p-2 border rounded font-bold text-emerald-700"></div>
                 <div><label class="font-bold block mb-1">Endereço do Balcão de Retirada</label><input type="text" id="cfg-balcao-end" class="w-full p-2 border rounded"></div>
-                <div class="flex justify-end gap-2 pt-2 border-t">
-                    <button type="button" onclick="fecharModal('modal-frete')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar Frete</button>
-                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="fecharModal('modal-frete')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button><button type="submit" class="px-5 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar Frete</button></div>
             </form>
         </div>
     </div>
@@ -500,11 +555,14 @@
 
     <div id="modal-admin-os-pedido" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl">
-            <div class="border-b pb-3 flex items-center justify-between">
-                <div>
-                    <h3 id="os-ped-codigo" class="text-base font-black text-[#075669] uppercase">OS</h3>
-                    <p id="os-ped-cliente" class="text-slate-700 font-bold mt-0.5"></p>
-                    <p id="os-ped-endereco" class="text-slate-500 mt-0.5"></p>
+            <div class="border-b pb-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <img id="os-logo-img" src="" class="h-10 object-contain hidden">
+                    <div>
+                        <h3 id="os-ped-codigo" class="text-base font-black text-[#075669] uppercase">OS</h3>
+                        <p id="os-ped-cliente" class="text-slate-700 font-bold mt-0.5"></p>
+                        <p id="os-ped-endereco" class="text-slate-500 mt-0.5"></p>
+                    </div>
                 </div>
                 <div class="flex gap-2 no-print">
                     <a id="btn-os-wpp" href="#" target="_blank" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Chamar</a>
@@ -513,10 +571,7 @@
             </div>
             <div id="os-ped-obs" class="hidden bg-amber-50 border border-amber-200 p-2.5 rounded text-amber-900 font-semibold"></div>
             <div id="container-itens-os-admin" class="space-y-2 max-h-60 overflow-y-auto"></div>
-            <div class="border-t pt-2 flex justify-between items-center font-black text-sm">
-                <span id="os-ped-pagamento" class="text-xs text-slate-600 font-semibold"></span>
-                <span id="os-ped-total" class="text-emerald-700"></span>
-            </div>
+            <div class="border-t pt-2 flex justify-between items-center font-black text-sm"><span id="os-ped-pagamento" class="text-xs text-slate-600 font-semibold"></span><span id="os-ped-total" class="text-emerald-700"></span></div>
             <div class="flex justify-end pt-2 border-t no-print"><button onclick="fecharModal('modal-admin-os-pedido')" class="px-5 py-2 bg-slate-200 rounded font-bold">Fechar</button></div>
         </div>
     </div>
@@ -533,244 +588,379 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // PADRÕES IGUAIS ÀS FOTOS DE APARÊNCIA DA LOJA
         let configLoja = {
             titulo: 'PHSUBLIME GRÁFICA DIGITAL', wpp: '5521986147221', email: 'phsublime5149@gmail.com',
             endereco: 'Rua Marcílio Dias, 24 - Campo Lindo - Seropédica / RJ',
             pixChave: '58658668000100', pixTitular: 'DANIEL HENRIQUE VIEIRA DE SOUSA',
             senhaAdmin: 'ph2026', freteNome: 'PH Entrega Expressa', freteValor: 7.90,
             balcaoEnd: 'Rua Marcílio Dias, nº 24 - Campo Lindo - Seropédica / RJ',
-            // LOJA
+            logoSistema: 'https://phsublime.sistograf.net/storage/logos/logosistema.png',
+            favicon: 'https://phsublime.sistograf.net/storage/logos/favicon.ico',
+            logoOS: 'https://phsublime.sistograf.net/storage/logos/logosistema.png',
+            imgCompartilhamento: '',
             layoutLoja: 'sidebar1', containerPct: 90, manterDestaque: false,
             corFundo: '#F0EFED', corCabecalho: '#075669', loginCabecalho: '#075669',
             corRodape: '#075669', corBarraRodape: '#48B156', corBotoes: '#C1DDE8',
             corContainer: '#FFFFFF', corTextoContainer: '#000000',
             posBanner: 'Sem Banner', posTarja1: 'Sem tarja', posTarja2: 'Sem tarja',
             expCorFundo: '#D60000', expCorTitulo: '#FFD706', expCorFundoTimer: '#FFFFFF', expCorTimer: '#624022', expCorLegenda: '#F2CF00',
-            // MENUS
             corFundoMenu: '#48B156', corTextoMenu: '#FFFFFF', corTextoCabecalhoMenu: '#FFFFFF', corBordaMenu: '#FFFFFF',
             corFundoHeadMenuLat: '#075669', corFundoBodyMenuLat: '#C1DDE8', corTitMenuLat: '#FFFFFF', corCorpoMenuLat: '#075669',
             corBordaMaisVend: '#FFFFFF', corFundoBodyMaisVend: '#C1DDE8', corTitMaisVend: '#FFFFFF', corCorpoMaisVend: '#075669', corFundoHeadMaisVend: '#075669',
-            // CARD PRODUTO
             cardFundo: '#FFFFFF', cardBordaEstilo: 'Solid', cardBordaEsp: 1, cardBordaCor: '#206C8E',
             cardFundoHover: '#FFFFFF', cardSombraHover: '#FFFFFF', cardBordaEstiloHover: 'Solid', cardBordaEspHover: 1, cardBordaCorHover: '#0C9E12',
             cardTextoDestaque: '#48B156', cardTituloCor: '#48B156', cardDetalhesCor: '#ADADAD', cardPrecoCor: '#48B156',
             cardTipo: 'Simples', cardExibirGabarito: 'Não', cardBotaoGabaritoCor: '#206C8E', cardBotaoTipo: 'Fixo', btnTexto: 'COMPRAR 🚀',
-            // CARRINHO
             cartHeadBg: '#1793B0', cartBodyBg: '#EEEEEE', cartHeadTxt: '#FFFFFF', cartBodyTxt: '#2980B9',
             cartSombraCor: '#ABA9A9', cartSombraEsp: 25, cartBordaCor: '#F3F0F0', cartBordaEstilo: 'Solid', cartBordaEsp: 3, cartTxtPaineis: '#2980B9', cartBgPaineis: '#F3F0F0',
-            // PAGAMENTO
             pagHeadBg: '#075669', pagBodyBg: '#FFFFFF', pagTxt: '#075669', pagBoletoBg: '#EDEDED', pagBancoHeadBg: '#EDEDED', pagBancoHeadTxt: '#E5E5E5', pagContaBg: '#FFFFFF', pagContaTxt: '#000000', pagBordaCaixa: '#EDEDED',
-            // PRODUTOS
             prodLayout: 'Instantâneo', prodOrdenacao: 'A-Z', prodDestaques: '', prodMaisVendidos: ''
         };
 
-        // DEFINIÇÃO DOS CAMPOS DAS 6 SANFONAS
         const CAMPOS_SANFONAS = {
             loja: [
                 { k: 'containerPct', l: 'Container (em porcentagem):', t: 'number' },
                 { k: 'manterDestaque', l: 'Produtos em destaque:', t: 'checkbox', checkLabel: 'Manter destaque' },
-                { k: 'corFundo', l: 'Cor do Fundo:', t: 'color' },
-                { k: 'corCabecalho', l: 'Cor cabeçalho:', t: 'color' },
-                { k: 'loginCabecalho', l: 'Login cabeçalho:', t: 'color' },
-                { k: 'corRodape', l: 'Cor rodapé:', t: 'color' },
-                { k: 'corBarraRodape', l: 'Cor barra de rodapé:', t: 'color' },
-                { k: 'corBotoes', l: 'Cor dos botões:', t: 'color' },
-                { k: 'corContainer', l: 'Cor do container:', t: 'color' },
-                { k: 'corTextoContainer', l: 'Cor texto container:', t: 'color' },
+                { k: 'corFundo', l: 'Cor do Fundo:', t: 'color' }, { k: 'corCabecalho', l: 'Cor cabeçalho:', t: 'color' },
+                { k: 'loginCabecalho', l: 'Login cabeçalho:', t: 'color' }, { k: 'corRodape', l: 'Cor rodapé:', t: 'color' },
+                { k: 'corBarraRodape', l: 'Cor barra de rodapé:', t: 'color' }, { k: 'corBotoes', l: 'Cor dos botões:', t: 'color' },
+                { k: 'corContainer', l: 'Cor do container:', t: 'color' }, { k: 'corTextoContainer', l: 'Cor texto container:', t: 'color' },
                 { k: 'posBanner', l: 'Posição do banner:', t: 'select', opts: ['Sem Banner', 'Acima do Conteúdo', 'Dentro do Container'] },
                 { k: 'posTarja1', l: 'Posição da primeira tarja:', t: 'select', opts: ['Sem tarja', 'Topo', 'Meio'] },
                 { k: 'posTarja2', l: 'Posição da segunda tarja:', t: 'select', opts: ['Sem tarja', 'Meio', 'Rodapé'] },
                 { t: 'titulo', l: 'Expiração de oferta' },
-                { k: 'expCorFundo', l: 'Cor de fundo:', t: 'color' },
-                { k: 'expCorTitulo', l: 'Cor do título:', t: 'color' },
-                { k: 'expCorFundoTimer', l: 'Cor de fundo do timer:', t: 'color' },
-                { k: 'expCorTimer', l: 'Cor do timer:', t: 'color' },
+                { k: 'expCorFundo', l: 'Cor de fundo:', t: 'color' }, { k: 'expCorTitulo', l: 'Cor do título:', t: 'color' },
+                { k: 'expCorFundoTimer', l: 'Cor de fundo do timer:', t: 'color' }, { k: 'expCorTimer', l: 'Cor do timer:', t: 'color' },
                 { k: 'expCorLegenda', l: 'Cor da legenda:', t: 'color' }
             ],
             menus: [
-                { k: 'corFundoMenu', l: 'Cor fundo menu:', t: 'color' },
-                { k: 'corTextoMenu', l: 'Cor texto menu:', t: 'color' },
-                { k: 'corTextoCabecalhoMenu', l: 'Cor texto cabeçalho:', t: 'color' },
-                { k: 'corBordaMenu', l: 'Cor borda menu:', t: 'color' },
-                { k: 'corFundoHeadMenuLat', l: 'Cor fundo cabeçalho menu lateral:', t: 'color' },
-                { k: 'corFundoBodyMenuLat', l: 'Cor fundo corpo menu lateral:', t: 'color' },
-                { k: 'corTitMenuLat', l: 'Cor título texto menu lateral:', t: 'color' },
-                { k: 'corCorpoMenuLat', l: 'Cor corpo texto menu lateral:', t: 'color' },
-                { k: 'corBordaMaisVend', l: 'Cor borda menu mais vendidos:', t: 'color' },
-                { k: 'corFundoBodyMaisVend', l: 'Cor fundo corpo menu mais vendidos:', t: 'color' },
-                { k: 'corTitMaisVend', l: 'Cor título texto menu mais vendidos:', t: 'color' },
-                { k: 'corCorpoMaisVend', l: 'Cor corpo texto menu mais vendidos:', t: 'color' },
+                { k: 'corFundoMenu', l: 'Cor fundo menu:', t: 'color' }, { k: 'corTextoMenu', l: 'Cor texto menu:', t: 'color' },
+                { k: 'corTextoCabecalhoMenu', l: 'Cor texto cabeçalho:', t: 'color' }, { k: 'corBordaMenu', l: 'Cor borda menu:', t: 'color' },
+                { k: 'corFundoHeadMenuLat', l: 'Cor fundo cabeçalho menu lateral:', t: 'color' }, { k: 'corFundoBodyMenuLat', l: 'Cor fundo corpo menu lateral:', t: 'color' },
+                { k: 'corTitMenuLat', l: 'Cor título texto menu lateral:', t: 'color' }, { k: 'corCorpoMenuLat', l: 'Cor corpo texto menu lateral:', t: 'color' },
+                { k: 'corBordaMaisVend', l: 'Cor borda menu mais vendidos:', t: 'color' }, { k: 'corFundoBodyMaisVend', l: 'Cor fundo corpo menu mais vendidos:', t: 'color' },
+                { k: 'corTitMaisVend', l: 'Cor título texto menu mais vendidos:', t: 'color' }, { k: 'corCorpoMaisVend', l: 'Cor corpo texto menu mais vendidos:', t: 'color' },
                 { k: 'corFundoHeadMaisVend', l: 'Cor fundo cabeçalho menu mais vendidos:', t: 'color' }
             ],
             card: [
-                { k: 'cardFundo', l: 'Cor fundo cards:', t: 'color' },
-                { k: 'cardBordaEstilo', l: 'Estilo borda cards:', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'] },
-                { k: 'cardBordaEsp', l: 'Espessura borda cards:', t: 'number' },
-                { k: 'cardBordaCor', l: 'Cor borda cards:', t: 'color' },
-                { k: 'cardFundoHover', l: 'Cor fundo cards(hover):', t: 'color', red: true },
-                { k: 'cardSombraHover', l: 'Cor sombra cards(hover):', t: 'color', red: true },
+                { k: 'cardFundo', l: 'Cor fundo cards:', t: 'color' }, { k: 'cardBordaEstilo', l: 'Estilo borda cards:', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'] },
+                { k: 'cardBordaEsp', l: 'Espessura borda cards:', t: 'number' }, { k: 'cardBordaCor', l: 'Cor borda cards:', t: 'color' },
+                { k: 'cardFundoHover', l: 'Cor fundo cards(hover):', t: 'color', red: true }, { k: 'cardSombraHover', l: 'Cor sombra cards(hover):', t: 'color', red: true },
                 { k: 'cardBordaEstiloHover', l: 'Estilo borda cards(hover):', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'], red: true },
-                { k: 'cardBordaEspHover', l: 'Espessura borda cards(hover):', t: 'number', red: true },
-                { k: 'cardBordaCorHover', l: 'Cor borda cards(hover):', t: 'color', red: true },
-                { k: 'cardTextoDestaque', l: 'Cor texto destaque:', t: 'color' },
-                { k: 'cardTituloCor', l: 'Cor título cards:', t: 'color' },
-                { k: 'cardDetalhesCor', l: 'Cor detalhes card produto:', t: 'color' },
-                { k: 'cardPrecoCor', l: 'Cor preço card produto:', t: 'color' },
-                { k: 'cardTipo', l: 'Tipo de card:', t: 'select', opts: ['Simples', 'Completo'] },
-                { k: 'cardExibirGabarito', l: 'Exibir Gabarito:', t: 'select', opts: ['Não', 'Sim'] },
-                { k: 'cardBotaoGabaritoCor', l: 'Cor botão gabarito:', t: 'color' },
-                { k: 'cardBotaoTipo', l: 'Botão do card:', t: 'select', opts: ['Fixo', 'Hover'] },
+                { k: 'cardBordaEspHover', l: 'Espessura borda cards(hover):', t: 'number', red: true }, { k: 'cardBordaCorHover', l: 'Cor borda cards(hover):', t: 'color', red: true },
+                { k: 'cardTextoDestaque', l: 'Cor texto destaque:', t: 'color' }, { k: 'cardTituloCor', l: 'Cor título cards:', t: 'color' },
+                { k: 'cardDetalhesCor', l: 'Cor detalhes card produto:', t: 'color' }, { k: 'cardPrecoCor', l: 'Cor preço card produto:', t: 'color' },
+                { k: 'cardTipo', l: 'Tipo de card:', t: 'select', opts: ['Simples', 'Completo'] }, { k: 'cardExibirGabarito', l: 'Exibir Gabarito:', t: 'select', opts: ['Não', 'Sim'] },
+                { k: 'cardBotaoGabaritoCor', l: 'Cor botão gabarito:', t: 'color' }, { k: 'cardBotaoTipo', l: 'Botão do card:', t: 'select', opts: ['Fixo', 'Hover'] },
                 { k: 'btnTexto', l: 'Texto do botão:', t: 'text' }
             ],
             carrinho: [
-                { k: 'cartHeadBg', l: 'Cor fundo cabeçalho tabela:', t: 'color' },
-                { k: 'cartBodyBg', l: 'Cor fundo corpo tabela:', t: 'color' },
-                { k: 'cartHeadTxt', l: 'Cor texto cabeçalho tabela:', t: 'color' },
-                { k: 'cartBodyTxt', l: 'Cor texto corpo tabela:', t: 'color' },
-                { k: 'cartSombraCor', l: 'Cor sombra paineis:', t: 'color' },
-                { k: 'cartSombraEsp', l: 'Espessura sombra paineis:', t: 'number' },
-                { k: 'cartBordaCor', l: 'Cor borda paineis:', t: 'color' },
-                { k: 'cartBordaEstilo', l: 'Estilo borda paineis:', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'] },
-                { k: 'cartBordaEsp', l: 'Espessura borda paineis:', t: 'number' },
-                { k: 'cartTxtPaineis', l: 'Cor texto paineis:', t: 'color' },
+                { k: 'cartHeadBg', l: 'Cor fundo cabeçalho tabela:', t: 'color' }, { k: 'cartBodyBg', l: 'Cor fundo corpo tabela:', t: 'color' },
+                { k: 'cartHeadTxt', l: 'Cor texto cabeçalho tabela:', t: 'color' }, { k: 'cartBodyTxt', l: 'Cor texto corpo tabela:', t: 'color' },
+                { k: 'cartSombraCor', l: 'Cor sombra paineis:', t: 'color' }, { k: 'cartSombraEsp', l: 'Espessura sombra paineis:', t: 'number' },
+                { k: 'cartBordaCor', l: 'Cor borda paineis:', t: 'color' }, { k: 'cartBordaEstilo', l: 'Estilo borda paineis:', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'] },
+                { k: 'cartBordaEsp', l: 'Espessura borda paineis:', t: 'number' }, { k: 'cartTxtPaineis', l: 'Cor texto paineis:', t: 'color' },
                 { k: 'cartBgPaineis', l: 'Cor fundo caixa paineis:', t: 'color' }
             ],
             pagamento: [
-                { k: 'pagHeadBg', l: 'Cor fundo cabeçalho confirmar pedido:', t: 'color' },
-                { k: 'pagBodyBg', l: 'Cor fundo corpo confirmar pedido:', t: 'color' },
-                { k: 'pagTxt', l: 'Cor texto confirmar pedido:', t: 'color' },
-                { k: 'pagBoletoBg', l: 'Cor fundo numero boleto:', t: 'color' },
-                { k: 'pagBancoHeadBg', l: 'Cor fundo título banco:', t: 'color' },
-                { k: 'pagBancoHeadTxt', l: 'Cor texto título banco:', t: 'color' },
-                { k: 'pagContaBg', l: 'Cor fundo dados conta:', t: 'color' },
-                { k: 'pagContaTxt', l: 'Cor texto dados conta:', t: 'color' },
+                { k: 'pagHeadBg', l: 'Cor fundo cabeçalho confirmar pedido:', t: 'color' }, { k: 'pagBodyBg', l: 'Cor fundo corpo confirmar pedido:', t: 'color' },
+                { k: 'pagTxt', l: 'Cor texto confirmar pedido:', t: 'color' }, { k: 'pagBoletoBg', l: 'Cor fundo numero boleto:', t: 'color' },
+                { k: 'pagBancoHeadBg', l: 'Cor fundo título banco:', t: 'color' }, { k: 'pagBancoHeadTxt', l: 'Cor texto título banco:', t: 'color' },
+                { k: 'pagContaBg', l: 'Cor fundo dados conta:', t: 'color' }, { k: 'pagContaTxt', l: 'Cor texto dados conta:', t: 'color' },
                 { k: 'pagBordaCaixa', l: 'Cor borda caixa:', t: 'color' }
             ],
             produtos: [
                 { k: 'prodLayout', l: 'Layout da página do produto:', t: 'select', opts: ['Instantâneo', 'Modal', 'Página Completa'], full: true },
                 { k: 'prodOrdenacao', l: 'Ordenação dos produtos:', t: 'select', opts: ['A-Z', 'Z-A', 'Menor Preço', 'Maior Preço', 'Mais Recentes'], full: true },
-                { k: 'prodDestaques', l: 'Produtos em destaque:', t: 'text', full: true },
-                { k: 'prodMaisVendidos', l: 'Produtos mais vendidos:', t: 'text', full: true }
+                { k: 'prodDestaques', l: 'Produtos em destaque:', t: 'text', full: true }, { k: 'prodMaisVendidos', l: 'Produtos mais vendidos:', t: 'text', full: true }
             ]
         };
 
         function renderizarCamposSanfonas() {
             Object.keys(CAMPOS_SANFONAS).forEach(grupo => {
-                const box = document.getElementById(`campos-sanfona-${grupo}`);
-                if (!box) return;
-                box.innerHTML = '';
-
+                const box = document.getElementById(`campos-sanfona-${grupo}`); if (!box) return; box.innerHTML = '';
                 CAMPOS_SANFONAS[grupo].forEach(c => {
-                    if (c.t === 'titulo') {
-                        box.innerHTML += `<div class="text-center text-blue-600 font-semibold pt-2">${c.l}</div>`;
-                        return;
-                    }
+                    if (c.t === 'titulo') { box.innerHTML += `<div class="text-center text-blue-600 font-semibold pt-2">${c.l}</div>`; return; }
                     const val = configLoja[c.k] ?? '';
                     if (c.full) {
-                        let ctrl = c.t === 'select'
-                            ? `<select onchange="atualizarCampoConfig('${c.k}', this.value)" class="w-full p-2 border border-slate-300 rounded">${c.opts.map(o => `<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`
-                            : `<input type="text" value="${val}" oninput="atualizarCampoConfig('${c.k}', this.value)" class="w-full p-2 border border-slate-300 rounded">`;
-                        box.innerHTML += `<div class="space-y-1"><label class="font-semibold text-slate-600 block">${c.l}</label>${ctrl}</div>`;
-                        return;
+                        let ctrl = c.t === 'select' ? `<select onchange="atualizarCampoConfig('${c.k}', this.value)" class="w-full p-2 border rounded">${c.opts.map(o => `<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>` : `<input type="text" value="${val}" oninput="atualizarCampoConfig('${c.k}', this.value)" class="w-full p-2 border rounded">`;
+                        box.innerHTML += `<div class="space-y-1"><label class="font-semibold text-slate-600 block">${c.l}</label>${ctrl}</div>`; return;
                     }
-
                     let inputHtml = '';
                     if (c.t === 'color') {
                         const hex = /^#[0-9A-F]{6}$/i.test(val) ? val : '#FFFFFF';
-                        inputHtml = `
-                            <div class="flex items-center gap-1 w-48">
-                                <input type="color" value="${hex}" oninput="atualizarCorDual('${c.k}', this.value, this.nextElementSibling)" class="w-8 h-7 p-0 border rounded cursor-pointer shrink-0">
-                                <input type="text" value="${hex.replace('#','')}" oninput="atualizarCorHex('${c.k}', this.value, this.previousElementSibling)" class="w-full px-2 py-1 border border-slate-300 rounded font-mono uppercase text-[11px]">
-                            </div>`;
+                        inputHtml = `<div class="flex items-center gap-1 w-48"><input type="color" value="${hex}" oninput="atualizarCorDual('${c.k}', this.value, this.nextElementSibling)" class="w-8 h-7 p-0 border rounded cursor-pointer shrink-0"><input type="text" value="${hex.replace('#','')}" oninput="atualizarCorHex('${c.k}', this.value, this.previousElementSibling)" class="w-full px-2 py-1 border rounded font-mono uppercase text-[11px]"></div>`;
                     } else if (c.t === 'select') {
-                        inputHtml = `<select onchange="atualizarCampoConfig('${c.k}', this.value)" class="w-48 px-2 py-1 border border-slate-300 rounded text-[11px]">${c.opts.map(o => `<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`;
+                        inputHtml = `<select onchange="atualizarCampoConfig('${c.k}', this.value)" class="w-48 px-2 py-1 border rounded text-[11px]">${c.opts.map(o => `<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`;
                     } else if (c.t === 'checkbox') {
                         inputHtml = `<label class="w-48 flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${val?'checked':''} onchange="atualizarCampoConfig('${c.k}', this.checked)"> ${c.checkLabel}</label>`;
                     } else {
-                        inputHtml = `<input type="${c.t}" value="${val}" oninput="atualizarCampoConfig('${c.k}', this.value)" class="w-48 px-2 py-1 border border-slate-300 rounded text-[11px]">`;
+                        inputHtml = `<input type="${c.t}" value="${val}" oninput="atualizarCampoConfig('${c.k}', this.value)" class="w-48 px-2 py-1 border rounded text-[11px]">`;
                     }
-
-                    box.innerHTML += `
-                        <div class="flex items-center justify-between gap-2">
-                            <label class="${c.red ? 'text-red-600' : 'text-slate-600'} text-[11px] font-medium">${c.l}</label>
-                            ${inputHtml}
-                        </div>`;
+                    box.innerHTML += `<div class="flex items-center justify-between gap-2"><label class="${c.red ? 'text-red-600' : 'text-slate-600'} text-[11px] font-medium">${c.l}</label>${inputHtml}</div>`;
                 });
             });
             atualizarPreviaAoVivo();
         }
-
         function atualizarCampoConfig(k, v) { configLoja[k] = v; atualizarPreviaAoVivo(); }
         function atualizarCorDual(k, hex, txtEl) { txtEl.value = hex.replace('#','').toUpperCase(); configLoja[k] = hex.toUpperCase(); atualizarPreviaAoVivo(); }
-        function atualizarCorHex(k, txt, colEl) {
-            const clean = txt.replace('#','').trim();
-            if (/^[0-9A-F]{6}$/i.test(clean)) { colEl.value = '#' + clean; configLoja[k] = ('#' + clean).toUpperCase(); atualizarPreviaAoVivo(); }
-        }
-
-        function selecionarLayoutPreview(layout) {
-            configLoja.layoutLoja = layout;
-            ['sem', 'sidebar1', 'sidebar2'].forEach(l => document.getElementById(`thumb-${l}`).classList.toggle('selected', l === layout));
-            atualizarPreviaAoVivo();
-        }
-
+        function atualizarCorHex(k, txt, colEl) { const clean = txt.replace('#','').trim(); if (/^[0-9A-F]{6}$/i.test(clean)) { colEl.value = '#' + clean; configLoja[k] = ('#' + clean).toUpperCase(); atualizarPreviaAoVivo(); } }
+        function selecionarLayoutPreview(layout) { configLoja.layoutLoja = layout; ['sem', 'sidebar1', 'sidebar2'].forEach(l => document.getElementById(`thumb-${l}`).classList.toggle('selected', l === layout)); atualizarPreviaAoVivo(); }
         function toggleSanfona(nome) {
-            ['loja', 'menus', 'card', 'carrinho', 'pagamento', 'produtos'].forEach(s => {
-                const el = document.getElementById(`sanfona-${s}`);
-                if (s === nome) el.classList.toggle('hidden');
-                else el.classList.add('hidden');
-            });
+            ['loja', 'menus', 'card', 'carrinho', 'pagamento', 'produtos'].forEach(s => { const el = document.getElementById(`sanfona-${s}`); if (s === nome) el.classList.toggle('hidden'); else el.classList.add('hidden'); });
             const semPrevia = ['carrinho', 'pagamento', 'produtos'].includes(nome);
             document.getElementById('box-sem-previa').classList.toggle('hidden', !semPrevia);
             document.getElementById('box-previa-ao-vivo').classList.toggle('hidden', semPrevia);
         }
-
         function atualizarPreviaAoVivo() {
-            const box = document.getElementById('box-previa-ao-vivo');
-            if (!box) return;
+            const box = document.getElementById('box-previa-ao-vivo'); if (!box) return;
             box.style.background = configLoja.corFundo;
             document.getElementById('prev-cabecalho').style.background = configLoja.corCabecalho;
             document.getElementById('prev-cabecalho').style.color = configLoja.corTextoCabecalhoMenu;
             document.getElementById('prev-menu').style.background = configLoja.corFundoMenu;
             document.getElementById('prev-menu').style.color = configLoja.corTextoMenu;
             document.getElementById('prev-menu').style.borderColor = configLoja.corBordaMenu;
-
-            const cont = document.getElementById('prev-container');
-            cont.style.width = `${Math.min(100, Math.max(50, configLoja.containerPct || 90))}%`;
-            cont.style.background = configLoja.corContainer;
-            cont.style.color = configLoja.corTextoContainer;
-
-            const sb = document.getElementById('prev-sidebar');
-            const flex = document.getElementById('prev-corpo-flex');
+            const cont = document.getElementById('prev-container'); cont.style.width = `${Math.min(100, Math.max(50, configLoja.containerPct || 90))}%`; cont.style.background = configLoja.corContainer; cont.style.color = configLoja.corTextoContainer;
+            const sb = document.getElementById('prev-sidebar'), flex = document.getElementById('prev-corpo-flex');
             sb.style.display = configLoja.layoutLoja === 'sem' ? 'none' : 'block';
             flex.style.flexDirection = configLoja.layoutLoja === 'sidebar2' ? 'row-reverse' : 'row';
-            sb.style.background = configLoja.corFundoBodyMenuLat;
-            sb.style.borderColor = configLoja.corBordaMenu;
-            document.getElementById('prev-sb-head').style.background = configLoja.corFundoHeadMenuLat;
-            document.getElementById('prev-sb-head').style.color = configLoja.corTitMenuLat;
-            document.getElementById('prev-sb-body').style.color = configLoja.corCorpoMenuLat;
+            sb.style.background = configLoja.corFundoBodyMenuLat; sb.style.borderColor = configLoja.corBordaMenu;
+            document.getElementById('prev-sb-head').style.background = configLoja.corFundoHeadMenuLat; document.getElementById('prev-sb-head').style.color = configLoja.corTitMenuLat; document.getElementById('prev-sb-body').style.color = configLoja.corCorpoMenuLat;
+            document.getElementById('prev-mais-vendidos-titulo').style.color = configLoja.cardTextoDestaque; document.getElementById('prev-mais-vendidos-titulo').style.borderColor = configLoja.cardTextoDestaque;
+            const grid = document.getElementById('prev-cards-grid'); grid.innerHTML = '';
+            for (let i = 0; i < 4; i++) grid.innerHTML += `<div class="p-1.5 text-center space-y-1" style="background:${configLoja.cardFundo}; border:${configLoja.cardBordaEsp}px ${configLoja.cardBordaEstilo.toLowerCase()} ${configLoja.cardBordaCor};"><div class="h-12 bg-slate-400 flex items-center justify-center text-slate-800 text-[10px]">Imagem</div><div class="font-semibold text-[10px]" style="color:${configLoja.cardTituloCor};">Título</div><div class="font-bold text-[10px]" style="color:${configLoja.cardPrecoCor};">R$ 100,00</div></div>`;
+            document.getElementById('prev-rodape').style.background = configLoja.corRodape; document.getElementById('prev-barra-rodape').style.background = configLoja.corBarraRodape;
+        }
+        async function salvarPersonalizacaoGrupo(grupo) { await db.collection("configuracoes").doc("loja").set(configLoja, { merge: true }); alert(`Personalizações de "${grupo.toUpperCase()}" salvas no Firebase!`); }
 
-            document.getElementById('prev-mais-vendidos-titulo').style.color = configLoja.cardTextoDestaque;
-            document.getElementById('prev-mais-vendidos-titulo').style.borderColor = configLoja.cardTextoDestaque;
+        // ============ TM LOGO ============
+        let logosTemp = { logoSistema: '', favicon: '', logoOS: '', imgCompartilhamento: '' };
 
-            const grid = document.getElementById('prev-cards-grid');
-            grid.innerHTML = '';
-            for (let i = 0; i < 4; i++) {
-                grid.innerHTML += `
-                    <div class="p-1.5 text-center space-y-1" style="background:${configLoja.cardFundo}; border:${configLoja.cardBordaEsp}px ${configLoja.cardBordaEstilo.toLowerCase()} ${configLoja.cardBordaCor};">
-                        <div class="h-12 bg-slate-400 flex items-center justify-center text-slate-800 text-[10px]">Imagem</div>
-                        <div class="font-semibold text-[10px]" style="color:${configLoja.cardTituloCor};">Título</div>
-                        <div class="font-bold text-[10px]" style="color:${configLoja.cardPrecoCor};">R$ 100,00</div>
-                    </div>`;
-            }
-
-            document.getElementById('prev-rodape').style.background = configLoja.corRodape;
-            document.getElementById('prev-barra-rodape').style.background = configLoja.corBarraRodape;
+        function preencherLogosNaTela() {
+            ['logoSistema', 'favicon', 'logoOS', 'imgCompartilhamento'].forEach(k => {
+                const val = configLoja[k] || '';
+                logosTemp[k] = val;
+                const urlEl = document.getElementById(`url-${k}`);
+                if (urlEl) urlEl.value = val.startsWith('data:') ? '(Imagem do computador)' : val;
+                mostrarPreviewImg(`img-prev-${k}`, `ico-prev-${k}`, val);
+            });
         }
 
-        async function salvarPersonalizacaoGrupo(grupo) {
-            await db.collection("configuracoes").doc("loja").set(configLoja, { merge: true });
-            alert(`Personalizações de "${grupo.toUpperCase()}" salvas no Firebase!`);
+        function mostrarPreviewImg(imgId, icoId, src) {
+            const img = document.getElementById(imgId), ico = document.getElementById(icoId);
+            if (!img || !ico) return;
+            if (src) { img.src = src; img.classList.remove('hidden'); ico.classList.add('hidden'); }
+            else { img.classList.add('hidden'); ico.classList.remove('hidden'); }
+        }
+
+        function atualizarLogoPorUrl(chave, url) {
+            logosTemp[chave] = url.trim();
+            mostrarPreviewImg(`img-prev-${chave}`, `ico-prev-${chave}`, logosTemp[chave]);
+        }
+
+        function comprimirOuLerArquivo(file, maxWidth, callback) {
+            if (file.type === 'image/gif' || file.name.toLowerCase().endsWith('.ico')) {
+                if (file.size > 800000) { alert("Para GIF/ICO, use um arquivo menor que 800KB ou cole a URL da imagem."); return; }
+                const reader = new FileReader();
+                reader.onload = e => callback(e.target.result);
+                reader.readAsDataURL(file);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxWidth / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                    callback(canvas.toDataURL(mime, 0.85));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function uploadLogoArquivo(chave, input) {
+            const file = input.files[0]; if (!file) return;
+            comprimirOuLerArquivo(file, 450, dataUrl => {
+                logosTemp[chave] = dataUrl;
+                document.getElementById(`url-${chave}`).value = file.name;
+                mostrarPreviewImg(`img-prev-${chave}`, `ico-prev-${chave}`, dataUrl);
+            });
+        }
+
+        async function salvarLogosFirebase() {
+            await db.collection("configuracoes").doc("loja").set({
+                logoSistema: logosTemp.logoSistema,
+                favicon: logosTemp.favicon,
+                logoOS: logosTemp.logoOS,
+                imgCompartilhamento: logosTemp.imgCompartilhamento
+            }, { merge: true });
+            alert("Logos salvos no Firebase!");
+        }
+
+        // ============ BANNERS (LISTAGEM, CRIAR, EDITAR, ORDENAR ARRASTANDO) ============
+        let listaBanners = [];
+        let bannerImgTemp = '';
+
+        db.collection("banners").onSnapshot(snap => {
+            listaBanners = [];
+            snap.forEach(doc => listaBanners.push({ id: doc.id, ...doc.data() }));
+            listaBanners.sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999));
+            renderizarListaBanners();
+        });
+
+        function renderizarListaBanners() {
+            const tbody = document.getElementById('tabela-banners-body');
+            const filtro = document.getElementById('filtro-tipo-banner')?.value || '';
+            if (!tbody) return;
+            const filtrados = listaBanners.filter(b => !filtro || b.tipo === filtro);
+            tbody.innerHTML = '';
+            if (filtrados.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">Nenhum banner cadastrado ainda. Clique em "+ Criar banner".</td></tr>`;
+            } else {
+                filtrados.forEach(b => {
+                    const dataTxt = b.criadoEmTexto || '---';
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-semibold">${b.tipo || 'Animação'}</td>
+                            <td class="py-3 px-4 text-center"><img src="${b.imagem || ''}" class="h-10 max-w-[180px] mx-auto object-contain rounded border bg-white"></td>
+                            <td class="py-3 px-4 text-slate-500">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${b.ativo !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${b.ativo !== false ? 'Ativo' : 'Inativo'}</span>
+                                <span class="block text-[10px] mt-1">${dataTxt}</span>
+                            </td>
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                <button onclick="abrirFormBanner('${b.id}')" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+                                <button onclick="excluirBanner('${b.id}')" class="text-red-500 hover:text-red-700 px-2 py-1 font-bold" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
+                            </td>
+                        </tr>`;
+                });
+            }
+            document.getElementById('txt-total-banners').innerText = `Mostrando ${filtrados.length} registro(s)`;
+        }
+
+        function abrirFormBanner(id = '') {
+            const b = id ? listaBanners.find(x => x.id === id) : null;
+            document.getElementById('titulo-form-banner').innerText = b ? 'Editar banner' : '+ Criar banner';
+            document.getElementById('txt-bread-banner-form').innerText = b ? 'Editar banner' : '+ Criar banner';
+            document.getElementById('banner-edit-id').value = b ? b.id : '';
+            document.getElementById('banner-tipo').value = b ? (b.tipo || 'Animação') : 'Animação';
+            bannerImgTemp = b ? (b.imagem || '') : '';
+            document.getElementById('banner-img-url').value = bannerImgTemp.startsWith('data:') ? '(Arquivo enviado)' : bannerImgTemp;
+            document.getElementById('banner-link-url').value = b ? (b.linkUrl || '') : '';
+            document.getElementById('banner-target').value = b ? (b.target || '_self') : '_self';
+            document.getElementById('banner-ativo').checked = b ? (b.ativo !== false) : true;
+            mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', bannerImgTemp);
+            mudarAbaAdmin('banners-form');
+        }
+
+        function uploadBannerArquivo(input) {
+            const file = input.files[0]; if (!file) return;
+            comprimirOuLerArquivo(file, 1200, dataUrl => {
+                bannerImgTemp = dataUrl;
+                document.getElementById('banner-img-url').value = file.name;
+                mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', dataUrl);
+            });
+        }
+
+        function atualizarPreviewBannerUrl(url) {
+            bannerImgTemp = url.trim();
+            mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', bannerImgTemp);
+        }
+
+        async function salvarBannerFirebase(e) {
+            e.preventDefault();
+            if (!bannerImgTemp) { alert("Escolha uma imagem/GIF ou cole a URL da imagem do banner!"); return; }
+            const editId = document.getElementById('banner-edit-id').value;
+            const agora = new Date();
+            const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR');
+            const dados = {
+                tipo: document.getElementById('banner-tipo').value,
+                imagem: bannerImgTemp,
+                linkUrl: document.getElementById('banner-link-url').value.trim(),
+                target: document.getElementById('banner-target').value,
+                ativo: document.getElementById('banner-ativo').checked
+            };
+            if (editId) {
+                await db.collection("banners").doc(editId).update(dados);
+            } else {
+                dados.ordem = listaBanners.length + 1;
+                dados.criadoEmTexto = dataFormatada;
+                await db.collection("banners").add(dados);
+            }
+            alert("Banner salvo com sucesso!");
+            mudarAbaAdmin('banners');
+        }
+
+        async function excluirBanner(id) {
+            if (confirm("Deseja apagar este banner?")) await db.collection("banners").doc(id).delete();
+        }
+
+        // ORDENAR BANNERS ARRASTANDO
+        let bannersParaOrdenar = [];
+        let dragIdxOrigem = null;
+
+        function abrirTelaOrdenarBanners() {
+            bannersParaOrdenar = [...listaBanners];
+            renderizarListaArrastar();
+            mudarAbaAdmin('banners-ordenar');
+        }
+
+        function renderizarListaArrastar() {
+            const box = document.getElementById('lista-banners-arrastar');
+            box.innerHTML = '';
+            if (bannersParaOrdenar.length === 0) {
+                box.innerHTML = `<p class="text-center text-slate-400 py-6 text-xs">Cadastre banners primeiro para ordenar.</p>`;
+                return;
+            }
+            bannersParaOrdenar.forEach((b, idx) => {
+                const div = document.createElement('div');
+                div.className = "drag-item bg-slate-200/80 border border-slate-300 rounded px-4 py-2 flex items-center justify-between gap-4";
+                div.draggable = true;
+                div.ondragstart = () => { dragIdxOrigem = idx; };
+                div.ondragover = e => { e.preventDefault(); div.classList.add('drag-over'); };
+                div.ondragleave = () => div.classList.remove('drag-over');
+                div.ondrop = e => {
+                    e.preventDefault(); div.classList.remove('drag-over');
+                    if (dragIdxOrigem === null || dragIdxOrigem === idx) return;
+                    const [movido] = bannersParaOrdenar.splice(dragIdxOrigem, 1);
+                    bannersParaOrdenar.splice(idx, 0, movido);
+                    dragIdxOrigem = null;
+                    renderizarListaArrastar();
+                };
+                div.innerHTML = `
+                    <div class="flex items-center gap-6">
+                        <span class="font-bold text-slate-700 w-6 text-center">${idx + 1}</span>
+                        <img src="${b.imagem || ''}" class="h-12 max-w-[180px] object-contain bg-white border rounded p-0.5">
+                        <span class="text-xs font-semibold text-slate-600">${b.tipo || 'Animação'}</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="moverOrdemBanner(${idx}, -1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↑</button>
+                        <button type="button" onclick="moverOrdemBanner(${idx}, 1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↓</button>
+                    </div>`;
+                box.appendChild(div);
+            });
+        }
+
+        function moverOrdemBanner(idx, dir) {
+            const novo = idx + dir;
+            if (novo < 0 || novo >= bannersParaOrdenar.length) return;
+            const [m] = bannersParaOrdenar.splice(idx, 1);
+            bannersParaOrdenar.splice(novo, 0, m);
+            renderizarListaArrastar();
+        }
+
+        async function salvarOrdemBannersFirebase() {
+            const batch = db.batch();
+            bannersParaOrdenar.forEach((b, i) => {
+                batch.update(db.collection("banners").doc(b.id), { ordem: i + 1 });
+            });
+            await batch.commit();
+            alert("Ordem dos banners salva!");
+            mudarAbaAdmin('banners');
         }
 
         // CARREGA CONFIG DO FIREBASE
@@ -779,6 +969,7 @@
             selecionarLayoutPreview(configLoja.layoutLoja || 'sidebar1');
             renderizarCamposSanfonas();
             preencherModaisDados();
+            preencherLogosNaTela();
         });
 
         function preencherModaisDados() {
@@ -794,14 +985,7 @@
             document.getElementById('cfg-balcao-end').value = configLoja.balcaoEnd || '';
         }
 
-        // SENHA & NAVEGAÇÃO
-        function verificarSenhaAdmin(e) {
-            e.preventDefault();
-            if (document.getElementById('input-senha-admin').value.trim() === (configLoja.senhaAdmin || 'ph2026')) {
-                sessionStorage.setItem('ph_admin_logado', '1');
-                document.getElementById('tela-login-admin').classList.add('hidden');
-            } else document.getElementById('msg-erro-login').classList.remove('hidden');
-        }
+        function verificarSenhaAdmin(e) { e.preventDefault(); if (document.getElementById('input-senha-admin').value.trim() === (configLoja.senhaAdmin || 'ph2026')) { sessionStorage.setItem('ph_admin_logado', '1'); document.getElementById('tela-login-admin').classList.add('hidden'); } else document.getElementById('msg-erro-login').classList.remove('hidden'); }
         function sairAdmin() { sessionStorage.removeItem('ph_admin_logado'); document.getElementById('input-senha-admin').value = ''; document.getElementById('tela-login-admin').classList.remove('hidden'); }
         if (sessionStorage.getItem('ph_admin_logado') === '1') document.getElementById('tela-login-admin').classList.add('hidden');
 
@@ -811,69 +995,37 @@
         function abrirModalEmBreve(nome) { fecharDropdown(); alert(`Mande a foto da tela "${nome}" quando quiser montar ela igualzinho!`); }
 
         function mudarAbaAdmin(aba) {
-            ['inicio', 'aparencia', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
-                document.getElementById(`secao-admin-${a}`).classList.add('hidden');
+            ['inicio', 'aparencia', 'logo', 'banners', 'banners-ordenar', 'banners-form', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
+                document.getElementById(`secao-admin-${a}`)?.classList.add('hidden');
             });
-            document.getElementById(`secao-admin-${aba}`).classList.remove('hidden');
+            document.getElementById(`secao-admin-${aba}`)?.classList.remove('hidden');
         }
 
         function abrirModalDadosLoja() { preencherModaisDados(); document.getElementById('modal-dados-loja').classList.remove('hidden'); }
         function abrirModalFrete() { preencherModaisDados(); document.getElementById('modal-frete').classList.remove('hidden'); }
         function abrirModalCupons() { document.getElementById('modal-cupons').classList.remove('hidden'); }
 
-        async function salvarConfigDados(e) {
-            e.preventDefault();
-            await db.collection("configuracoes").doc("loja").set({
-                titulo: document.getElementById('cfg-titulo').value.trim(),
-                wpp: document.getElementById('cfg-wpp').value.replace(/\D/g, ''),
-                email: document.getElementById('cfg-email').value.trim(),
-                endereco: document.getElementById('cfg-end').value.trim(),
-                pixChave: document.getElementById('cfg-pix-chave').value.trim(),
-                pixTitular: document.getElementById('cfg-pix-titular').value.trim(),
-                senhaAdmin: document.getElementById('cfg-senha').value.trim() || 'ph2026'
-            }, { merge: true });
-            fecharModal('modal-dados-loja'); alert("Dados salvos!");
-        }
-
-        async function salvarConfigFrete(e) {
-            e.preventDefault();
-            await db.collection("configuracoes").doc("loja").set({
-                freteNome: document.getElementById('cfg-frete-nome').value.trim(),
-                freteValor: parseFloat(document.getElementById('cfg-frete-valor').value || 0),
-                balcaoEnd: document.getElementById('cfg-balcao-end').value.trim()
-            }, { merge: true });
-            fecharModal('modal-frete'); alert("Frete salvo!");
-        }
+        async function salvarConfigDados(e) { e.preventDefault(); await db.collection("configuracoes").doc("loja").set({ titulo: document.getElementById('cfg-titulo').value.trim(), wpp: document.getElementById('cfg-wpp').value.replace(/\D/g, ''), email: document.getElementById('cfg-email').value.trim(), endereco: document.getElementById('cfg-end').value.trim(), pixChave: document.getElementById('cfg-pix-chave').value.trim(), pixTitular: document.getElementById('cfg-pix-titular').value.trim(), senhaAdmin: document.getElementById('cfg-senha').value.trim() || 'ph2026' }, { merge: true }); fecharModal('modal-dados-loja'); alert("Dados salvos!"); }
+        async function salvarConfigFrete(e) { e.preventDefault(); await db.collection("configuracoes").doc("loja").set({ freteNome: document.getElementById('cfg-frete-nome').value.trim(), freteValor: parseFloat(document.getElementById('cfg-frete-valor').value || 0), balcaoEnd: document.getElementById('cfg-balcao-end').value.trim() }, { merge: true }); fecharModal('modal-frete'); alert("Frete salvo!"); }
 
         // CUPONS
         db.collection("cupons").onSnapshot(snap => {
-            const box = document.getElementById('lista-cupons-admin');
-            box.innerHTML = snap.empty ? '<p class="text-slate-400 text-center py-2">Nenhum cupom cadastrado.</p>' : '';
-            snap.forEach(doc => {
-                const c = doc.data();
-                box.innerHTML += `<div class="flex items-center justify-between bg-slate-50 border p-2 rounded"><div><strong class="text-blue-900">${c.codigo}</strong> (${c.desconto}% OFF)</div><button onclick="db.collection('cupons').doc('${doc.id}').delete()" class="text-red-500 font-bold"><i class="fa-solid fa-trash-can"></i></button></div>`;
-            });
+            const box = document.getElementById('lista-cupons-admin'); box.innerHTML = snap.empty ? '<p class="text-slate-400 text-center py-2">Nenhum cupom cadastrado.</p>' : '';
+            snap.forEach(doc => { const c = doc.data(); box.innerHTML += `<div class="flex items-center justify-between bg-slate-50 border p-2 rounded"><div><strong class="text-blue-900">${c.codigo}</strong> (${c.desconto}% OFF)</div><button onclick="db.collection('cupons').doc('${doc.id}').delete()" class="text-red-500 font-bold"><i class="fa-solid fa-trash-can"></i></button></div>`; });
         });
-        async function salvarCupomFirebase(e) {
-            e.preventDefault();
-            const codigo = document.getElementById('cupom-codigo').value.trim().toUpperCase();
-            const desconto = parseInt(document.getElementById('cupom-porcentagem').value || 0);
-            if (codigo && desconto > 0) { await db.collection("cupons").doc(codigo).set({ codigo, desconto }); e.target.reset(); }
-        }
+        async function salvarCupomFirebase(e) { e.preventDefault(); const codigo = document.getElementById('cupom-codigo').value.trim().toUpperCase(); const desconto = parseInt(document.getElementById('cupom-porcentagem').value || 0); if (codigo && desconto > 0) { await db.collection("cupons").doc(codigo).set({ codigo, desconto }); e.target.reset(); } }
 
         // PEDIDOS
         let adminPedidos = [];
         db.collection("pedidos").orderBy("criadoEm", "desc").onSnapshot(snapshot => {
-            const tbody = document.getElementById('tabela-admin-pedidos-body');
-            tbody.innerHTML = ''; adminPedidos = [];
+            const tbody = document.getElementById('tabela-admin-pedidos-body'); tbody.innerHTML = ''; adminPedidos = [];
             let totalFat = 0, qAg=0,qAn=0,qPr=0,qTr=0,qCo=0, vAg=0,vAn=0,vPr=0,vTr=0,vCo=0;
             document.getElementById('card-home-pedidos-qtd').innerText = snapshot.size;
             document.getElementById('txt-count-pedidos-tabela').innerText = `${snapshot.size} Pedidos`;
             if (snapshot.empty) tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-bold">Nenhum pedido recebido ainda.</td></tr>`;
             snapshot.forEach(doc => {
                 const p = doc.data(); const id = doc.id; adminPedidos.push({ id, ...p });
-                const valor = parseFloat(p.valor_total || 0); totalFat += valor;
-                const st = p.status || 'Aguardando Pagamento';
+                const valor = parseFloat(p.valor_total || 0); totalFat += valor; const st = p.status || 'Aguardando Pagamento';
                 if (st==='Aguardando Pagamento'){qAg++;vAg+=valor;} else if(st==='Em Análise'){qAn++;vAn+=valor;} else if(st==='Em Produção'){qPr++;vPr+=valor;} else if(st==='Em Transporte'){qTr++;vTr+=valor;} else if(st==='Concluído'){qCo++;vCo+=valor;}
                 tbody.innerHTML += `<tr class="hover:bg-slate-50 border-b"><td class="py-3 px-4 font-black text-blue-900">#${p.codigo||'---'}</td><td class="py-3 px-4"><strong class="block">${p.cliente_nome||'Visitante'}</strong><span class="text-[10px] text-slate-400">${p.cliente_doc||''} | ${p.cliente_wpp||''}</span></td><td class="py-3 px-4 text-[11px] max-w-xs truncate">${p.endereco||'Retirada'}</td><td class="py-3 px-4"><span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[10px]">${p.forma_pagamento||'PIX'}</span></td><td class="py-3 px-4 text-center font-black text-emerald-700">R$ ${valor.toFixed(2)}</td><td class="py-3 px-4 text-center"><select onchange="db.collection('pedidos').doc('${id}').update({status:this.value})" class="p-1 border rounded font-bold text-[10px]"><option ${st==='Aguardando Pagamento'?'selected':''}>Aguardando Pagamento</option><option ${st==='Em Análise'?'selected':''}>Em Análise</option><option ${st==='Em Produção'?'selected':''}>Em Produção</option><option ${st==='Em Transporte'?'selected':''}>Em Transporte</option><option ${st==='Concluído'?'selected':''}>Concluído</option></select></td><td class="py-3 px-4 text-center whitespace-nowrap"><button onclick="abrirOSPedido('${id}')" class="bg-[#075669] text-white text-[11px] px-2.5 py-1 rounded font-bold">Ver OS</button> <button onclick="if(confirm('Apagar?'))db.collection('pedidos').doc('${id}').delete()" class="text-red-500 px-2"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
             });
@@ -887,6 +1039,8 @@
 
         function abrirOSPedido(id) {
             const p = adminPedidos.find(x => x.id === id); if (!p) return;
+            const osLogo = document.getElementById('os-logo-img');
+            if (configLoja.logoOS) { osLogo.src = configLoja.logoOS; osLogo.classList.remove('hidden'); } else osLogo.classList.add('hidden');
             document.getElementById('os-ped-codigo').innerText = `ORDEM DE SERVIÇO #${p.codigo||'---'}`;
             document.getElementById('os-ped-cliente').innerText = `Cliente: ${p.cliente_nome} | Doc: ${p.cliente_doc||'-'} | Tel: ${p.cliente_wpp||'-'}`;
             document.getElementById('os-ped-endereco').innerText = `Entrega: ${p.endereco||'Retirada'}`;
