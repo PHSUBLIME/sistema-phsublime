@@ -22,6 +22,11 @@
         .drag-item { cursor: grab; transition: background 0.15s; }
         .drag-item:active { cursor: grabbing; }
         .drag-over { border: 2px dashed #075669 !important; background: #e0f2fe !important; }
+        .editor-btn { padding: 4px 7px; border-radius: 3px; color: #334155; font-size: 12px; }
+        .editor-btn:hover { background: #e2e8f0; }
+        #editor-visual-pagina ul { list-style-type: disc; padding-left: 1.5rem; }
+        #editor-visual-pagina ol { list-style-type: decimal; padding-left: 1.5rem; }
+        #editor-visual-pagina a { color: #2563eb; text-decoration: underline; }
         @media print { header, .no-print { display: none !important; } }
     </style>
 </head>
@@ -77,11 +82,12 @@
 
                     <div class="relative group">
                         <button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-bullhorn text-[10px]"></i> Outros <i class="fa-solid fa-caret-down text-[9px]"></i></button>
-                        <div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-44 z-50 space-y-1">
+                        <div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-48 z-50 space-y-1">
                             <button onclick="abrirModalCupons()" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-ticket text-purple-600"></i> Cupons</button>
                             <button onclick="mudarAbaAdmin('aparencia')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-paintbrush text-amber-500"></i> Aparência da Loja</button>
                             <button onclick="mudarAbaAdmin('logo')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><span class="font-black text-[10px]">TM</span> Logo</button>
                             <button onclick="mudarAbaAdmin('banners')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-regular fa-image text-emerald-600"></i> Banners</button>
+                            <button onclick="mudarAbaAdmin('paginas-extras')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-regular fa-file-lines text-blue-600"></i> Páginas Extras</button>
                         </div>
                     </div>
 
@@ -106,7 +112,7 @@
                             <button onclick="mudarAbaAdmin('logo'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><span class="w-4 font-black text-[10px]">TM</span> Logo</button>
                             <button onclick="mudarAbaAdmin('banners'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-regular fa-image w-4 text-slate-500"></i> Banners</button>
                             <button onclick="abrirModalEmBreve('Códigos HTML')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-code w-4 text-slate-500"></i> Códigos HTML</button>
-                            <button onclick="abrirModalEmBreve('Páginas Extras')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-file-lines w-4 text-slate-500"></i> Páginas Extras</button>
+                            <button onclick="mudarAbaAdmin('paginas-extras'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-regular fa-file-lines w-4 text-slate-500"></i> Páginas Extras</button>
                             <button onclick="abrirModalEmBreve('Controle de mensagens')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-envelope w-4 text-slate-500"></i> Controle de mensagens</button>
                             <button onclick="abrirModalEmBreve('Mensagens Whatsapp')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-brands fa-whatsapp w-4 text-emerald-600"></i> Mensagens Whatsapp</button>
                             <button onclick="abrirModalCupons(); fecharDropdown();" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-ticket w-4 text-slate-500"></i> Campanhas / Cupons</button>
@@ -176,7 +182,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div class="bg-[#f2dede] border border-[#ebccd1] p-3.5 rounded flex items-center justify-between gap-3 text-[#a94442]">
-                    <div class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked text-3xl"></i><div><strong class="block text-sm">Personalize sua Loja</strong><span>Configure cores, logo, banners e layout da sua vitrine.</span></div></div>
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked text-3xl"></i><div><strong class="block text-sm">Personalize sua Loja</strong><span>Configure cores, logo, banners, páginas extras e layout da sua vitrine.</span></div></div>
                     <button onclick="mudarAbaAdmin('aparencia')" class="bg-[#9b1c5d] hover:opacity-90 text-white font-bold px-4 py-1.5 rounded">Gerenciar</button>
                 </div>
                 <div class="bg-[#fcf8e3] border border-[#faebcc] p-3.5 rounded flex items-center justify-between gap-3 text-[#8a6d3b]">
@@ -243,7 +249,7 @@
             </div>
         </section>
 
-        <!-- 2B. SEÇÃO PERSONALIZAR LOGO (IGUAL À FOTO 1 DO NOVO BLOCO) -->
+        <!-- 2B. SEÇÃO PERSONALIZAR LOGO -->
         <section id="secao-admin-logo" class="hidden space-y-3">
             <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
                 <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
@@ -258,7 +264,6 @@
 
                 <div class="p-6 space-y-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center text-xs">
-                        <!-- Logo do Sistema -->
                         <div class="space-y-2">
                             <label class="font-semibold text-slate-700 block">Logo do Sistema:</label>
                             <div onclick="document.getElementById('file-logoSistema').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-emerald-500 rounded flex items-center justify-center cursor-pointer hover:bg-emerald-50 overflow-hidden bg-white p-1">
@@ -270,7 +275,6 @@
                             <input type="text" id="url-logoSistema" oninput="atualizarLogoPorUrl('logoSistema', this.value)" placeholder="Ou cole URL da imagem" class="w-full px-2 py-1 border rounded text-[11px]">
                         </div>
 
-                        <!-- Favicon -->
                         <div class="space-y-2">
                             <label class="font-semibold text-slate-700 block">Favicon:</label>
                             <div onclick="document.getElementById('file-favicon').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-slate-300 rounded flex items-center justify-center cursor-pointer hover:bg-slate-50 overflow-hidden bg-white p-1">
@@ -282,7 +286,6 @@
                             <input type="text" id="url-favicon" oninput="atualizarLogoPorUrl('favicon', this.value)" placeholder="Ou cole URL do favicon" class="w-full px-2 py-1 border rounded text-[11px]">
                         </div>
 
-                        <!-- Logo da Ordem de Serviço -->
                         <div class="space-y-2">
                             <label class="font-semibold text-slate-700 block">Logo da Ordem de Serviço:</label>
                             <div onclick="document.getElementById('file-logoOS').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-emerald-500 rounded flex items-center justify-center cursor-pointer hover:bg-emerald-50 overflow-hidden bg-white p-1">
@@ -294,7 +297,6 @@
                             <input type="text" id="url-logoOS" oninput="atualizarLogoPorUrl('logoOS', this.value)" placeholder="Ou cole URL da imagem" class="w-full px-2 py-1 border rounded text-[11px]">
                         </div>
 
-                        <!-- Imagem de compartilhamento -->
                         <div class="space-y-2">
                             <label class="font-semibold text-slate-700 block">Imagem de compartilhamento:</label>
                             <div onclick="document.getElementById('file-imgCompartilhamento').click()" class="w-28 h-24 mx-auto border-2 border-dashed border-emerald-500 rounded flex items-center justify-center cursor-pointer hover:bg-emerald-50 overflow-hidden bg-white p-1">
@@ -314,7 +316,7 @@
             </div>
         </section>
 
-        <!-- 2C. SEÇÃO LISTAGEM DE BANNERS (IGUAL À FOTO 2) -->
+        <!-- 2C. SEÇÃO LISTAGEM DE BANNERS -->
         <section id="secao-admin-banners" class="hidden space-y-4">
             <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
                 <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
@@ -360,7 +362,7 @@
             </div>
         </section>
 
-        <!-- 2D. SEÇÃO ORDENAR BANNERS ARRASTANDO (IGUAL À FOTO 3) -->
+        <!-- 2D. SEÇÃO ORDENAR BANNERS ARRASTANDO -->
         <section id="secao-admin-banners-ordenar" class="hidden space-y-3">
             <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
                 <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
@@ -383,7 +385,7 @@
             </div>
         </section>
 
-        <!-- 2E. SEÇÃO CRIAR / EDITAR BANNER (IGUAL À FOTO 4) -->
+        <!-- 2E. SEÇÃO CRIAR / EDITAR BANNER -->
         <section id="secao-admin-banners-form" class="hidden space-y-3">
             <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
                 <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
@@ -442,6 +444,205 @@
                     </div>
                 </form>
             </div>
+        </section>
+
+        <!-- 2F. SEÇÃO LISTAGEM DE PÁGINAS EXTRAS (FOTO 1) -->
+        <section id="secao-admin-paginas-extras" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span><i class="fa-solid fa-pen"></i> Personalização</span> /
+                <span class="text-slate-700 font-semibold"><i class="fa-regular fa-file-lines"></i> Páginas Extras</span>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-lg font-light text-slate-700">Listagem de <strong class="font-bold text-slate-900">Páginas Extras</strong></h2>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center">
+                        <input type="text" id="busca-pagina-extra" oninput="paginaAtualExtra=1; renderizarListaPaginasExtras()" placeholder="Busca Avançada" class="px-3 py-1.5 border border-slate-300 rounded-l text-xs bg-white w-64 focus:outline-none focus:border-blue-500">
+                        <button onclick="paginaAtualExtra=1; renderizarListaPaginasExtras()" class="bg-[#2563eb] hover:bg-blue-700 text-white px-3 py-1.5 rounded-r text-xs"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs">
+                        <button onclick="abrirFormPaginaExtra()" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold px-3.5 py-1.5 rounded shadow">+ Criar página</button>
+                        <button onclick="abrirTelaReordenarPaginas()" class="bg-[#db2777] hover:bg-pink-700 text-white font-bold px-3.5 py-1.5 rounded shadow"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i> Reordenar</button>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                    <div class="px-4 py-2.5 border-b bg-white flex items-center justify-between text-xs text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <select id="qtd-por-pagina-extra" onchange="paginaAtualExtra=1; renderizarListaPaginasExtras()" class="px-2 py-1 border rounded bg-white">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                            <span>resultados por página</span>
+                        </div>
+                        <button id="btn-excluir-selecionadas-pag" onclick="excluirPaginasSelecionadas()" class="hidden bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fa-solid fa-trash-can mr-1"></i> Excluir selecionadas</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b text-slate-700 font-bold">
+                                    <th class="py-2.5 px-4 w-10 text-center"><input type="checkbox" id="check-todas-paginas" onchange="toggleTodasPaginasExtra(this.checked)"></th>
+                                    <th class="py-2.5 px-4">Título</th>
+                                    <th class="py-2.5 px-4">Url</th>
+                                    <th class="py-2.5 px-4 text-center w-36">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-paginas-extras-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="px-4 py-3 border-t bg-white flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                        <span id="txt-info-pag-extra">Mostrando 0 registros</span>
+                        <div id="paginacao-pag-extra" class="inline-flex border rounded overflow-hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2G. SEÇÃO REORDENAR PÁGINAS EXTRAS -->
+        <section id="secao-admin-paginas-reordenar" class="hidden space-y-3">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span>Personalização</span> /
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('paginas-extras')" class="text-blue-600 hover:underline">Páginas Extras</a> /
+                <span class="text-slate-700 font-semibold"><i class="fa-solid fa-arrows-up-down-left-right"></i> Reordenar Páginas</span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b px-4 py-2.5 text-xs font-semibold text-slate-700">
+                    Reordenar Páginas Extras <span class="font-normal text-slate-500">(Clique e arraste os campos abaixo para ordenar as páginas.)</span>
+                </div>
+                <div class="p-4 space-y-4">
+                    <div class="flex justify-center gap-2 text-xs">
+                        <button onclick="salvarOrdemPaginasFirebase()" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold px-4 py-1.5 rounded"><i class="fa-solid fa-check"></i> Salvar Ordem</button>
+                        <button onclick="mudarAbaAdmin('paginas-extras')" class="bg-[#db2777] hover:bg-pink-700 text-white font-bold px-4 py-1.5 rounded"><i class="fa-solid fa-xmark"></i> Voltar</button>
+                    </div>
+                    <div id="lista-paginas-arrastar" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2H. SEÇÃO CRIAR / EDITAR PÁGINA EXTRA (FOTO 2) -->
+        <section id="secao-admin-paginas-form" class="hidden space-y-3">
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span>Personalização</span> /
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('paginas-extras')" class="text-blue-600 hover:underline">Páginas Extras</a> /
+                <span id="txt-bread-pag-form" class="text-slate-700 font-semibold">+ Nova página</span>
+            </div>
+
+            <form onsubmit="salvarPaginaExtraFirebase(event)" class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden text-xs">
+                <input type="hidden" id="pag-edit-id">
+
+                <!-- TÍTULO E URL -->
+                <div class="p-4 border-b grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-semibold text-slate-700">Título da Página:<span class="text-red-500">*</span></label>
+                            <span class="text-[11px] text-slate-500">Caracteres restantes: <b id="cont-titulo-pag">50</b></span>
+                        </div>
+                        <input type="text" id="pag-titulo" required maxlength="50" oninput="aoDigitarTituloPagina(this.value)" placeholder="Título da Página" class="w-full p-2 border border-slate-300 rounded focus:outline-none focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">URL:<span class="text-red-500">*</span></label>
+                        <div class="flex items-center border border-slate-300 rounded overflow-hidden">
+                            <span class="bg-slate-100 text-slate-600 px-2.5 py-2 border-r text-[11px] whitespace-nowrap">loja.html?pagina=</span>
+                            <input type="text" id="pag-slug" required oninput="slugEditadoManual=true; this.value=gerarSlugPagina(this.value)" placeholder="url-da-pagina" class="flex-1 p-2 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTEÚDO DA PÁGINA (EDITOR RICO) -->
+                <div class="p-4 border-b space-y-2">
+                    <label class="font-semibold text-slate-700 block">Conteúdo da Página:<span class="text-red-500">*</span></label>
+                    <div class="border border-slate-300 rounded overflow-hidden">
+                        <!-- BARRA DE FERRAMENTAS -->
+                        <div class="bg-slate-100 border-b border-slate-300 p-1.5 flex flex-wrap items-center gap-1">
+                            <button type="button" onclick="alternarModoCodigoFonte()" id="btn-modo-codigo" class="editor-btn border bg-white px-2 font-semibold flex items-center gap-1"><i class="fa-solid fa-code"></i> Código-Fonte</button>
+                            <span class="border-r h-4 mx-1 border-slate-300"></span>
+                            <button type="button" onclick="execEditor('bold')" title="Negrito" class="editor-btn font-bold">B</button>
+                            <button type="button" onclick="execEditor('italic')" title="Itálico" class="editor-btn italic">I</button>
+                            <button type="button" onclick="execEditor('underline')" title="Sublinhado" class="editor-btn underline">U</button>
+                            <button type="button" onclick="execEditor('strikeThrough')" title="Tachado" class="editor-btn line-through">S</button>
+                            <button type="button" onclick="execEditor('removeFormat')" title="Limpar formatação" class="editor-btn"><i class="fa-solid fa-eraser"></i></button>
+                            <span class="border-r h-4 mx-1 border-slate-300"></span>
+                            <button type="button" onclick="execEditor('insertOrderedList')" title="Lista numerada" class="editor-btn"><i class="fa-solid fa-list-ol"></i></button>
+                            <button type="button" onclick="execEditor('insertUnorderedList')" title="Lista com marcadores" class="editor-btn"><i class="fa-solid fa-list-ul"></i></button>
+                            <span class="border-r h-4 mx-1 border-slate-300"></span>
+                            <button type="button" onclick="execEditor('justifyLeft')" title="Alinhar à esquerda" class="editor-btn"><i class="fa-solid fa-align-left"></i></button>
+                            <button type="button" onclick="execEditor('justifyCenter')" title="Centralizar" class="editor-btn"><i class="fa-solid fa-align-center"></i></button>
+                            <button type="button" onclick="execEditor('justifyRight')" title="Alinhar à direita" class="editor-btn"><i class="fa-solid fa-align-right"></i></button>
+                            <button type="button" onclick="execEditor('justifyFull')" title="Justificar" class="editor-btn"><i class="fa-solid fa-align-justify"></i></button>
+                            <span class="border-r h-4 mx-1 border-slate-300"></span>
+                            <button type="button" onclick="inserirLinkEditor()" title="Inserir Link" class="editor-btn"><i class="fa-solid fa-link"></i></button>
+                            <button type="button" onclick="inserirImagemEditor()" title="Inserir Imagem por URL" class="editor-btn"><i class="fa-regular fa-image"></i></button>
+                            <select onchange="if(this.value){execEditor('formatBlock', this.value); this.value='';}" class="px-1.5 py-0.5 border rounded bg-white text-[11px] ml-1">
+                                <option value="">Estilo</option>
+                                <option value="p">Normal</option>
+                                <option value="h1">Título 1</option>
+                                <option value="h2">Título 2</option>
+                                <option value="h3">Título 3</option>
+                            </select>
+                            <input type="color" title="Cor do texto" onchange="execEditor('foreColor', this.value)" class="w-6 h-6 p-0 border rounded cursor-pointer ml-1">
+                        </div>
+
+                        <!-- ÁREA VISUAL E CÓDIGO FONTE -->
+                        <div id="editor-visual-pagina" contenteditable="true" oninput="atualizarContadorPalavrasEditor()" class="min-h-[240px] max-h-[420px] overflow-y-auto p-4 bg-white focus:outline-none text-sm leading-relaxed"></div>
+                        <textarea id="editor-html-pagina" oninput="atualizarContadorPalavrasEditor()" class="hidden w-full min-h-[240px] p-4 font-mono text-xs bg-slate-900 text-emerald-300 focus:outline-none" placeholder="Escreva ou cole o HTML aqui..."></textarea>
+
+                        <!-- RODAPÉ CONTADOR -->
+                        <div class="bg-slate-50 border-t border-slate-200 px-3 py-1 text-right text-[11px] text-slate-500" id="txt-palavras-editor">
+                            Parágrafos: 0, Contagem de palavras: 0
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEO -->
+                <div class="p-4 border-b">
+                    <div class="border border-slate-200 rounded overflow-hidden">
+                        <button type="button" onclick="document.getElementById('seo-corpo-pagina').classList.toggle('hidden')" class="w-full bg-slate-50 hover:bg-slate-100 px-4 py-2.5 font-semibold text-slate-700 flex items-center justify-between text-sm">
+                            <span><i class="fa-brands fa-chrome mr-1.5"></i> Otimização para Buscadores (SEO)</span>
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                        <div id="seo-corpo-pagina" class="p-4 space-y-3 border-t border-slate-200">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="font-semibold text-slate-700 block mb-1">Meta Título:</label>
+                                    <input type="text" id="pag-meta-titulo" placeholder="Título da página" class="w-full p-2 border border-slate-300 rounded">
+                                </div>
+                                <div>
+                                    <label class="font-semibold text-slate-700 block mb-1">Meta Palavra-Chave:</label>
+                                    <input type="text" id="pag-meta-keywords" placeholder="keyword1, keyword2, keyword3" class="w-full p-2 border border-slate-300 rounded">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="font-semibold text-slate-700 block mb-1">Meta Tag Descrição:</label>
+                                <textarea id="pag-meta-desc" maxlength="160" rows="3" oninput="document.getElementById('cont-meta-desc').innerText = 160 - this.value.length" placeholder="Descrição da Página" class="w-full p-2 border border-slate-300 rounded"></textarea>
+                                <span class="text-[11px] text-slate-500 block mt-1">Caracteres restantes: <b id="cont-meta-desc">160</b></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ATIVO -->
+                <div class="p-4 border-b">
+                    <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="pag-ativo" checked class="accent-blue-600"> Ativo<span class="text-red-500">*</span>
+                    </label>
+                </div>
+
+                <!-- SALVAR -->
+                <div class="p-4 bg-slate-50 flex justify-end gap-2">
+                    <button type="button" onclick="mudarAbaAdmin('paginas-extras')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded">Voltar</button>
+                    <button type="submit" class="bg-[#48B156] hover:bg-emerald-600 text-white font-bold px-5 py-2 rounded shadow"><i class="fa-solid fa-check mr-1"></i> Salvar</button>
+                </div>
+            </form>
         </section>
 
         <!-- 3. PEDIDOS -->
@@ -735,36 +936,25 @@
 
         // ============ TM LOGO ============
         let logosTemp = { logoSistema: '', favicon: '', logoOS: '', imgCompartilhamento: '' };
-
         function preencherLogosNaTela() {
             ['logoSistema', 'favicon', 'logoOS', 'imgCompartilhamento'].forEach(k => {
-                const val = configLoja[k] || '';
-                logosTemp[k] = val;
+                const val = configLoja[k] || ''; logosTemp[k] = val;
                 const urlEl = document.getElementById(`url-${k}`);
                 if (urlEl) urlEl.value = val.startsWith('data:') ? '(Imagem do computador)' : val;
                 mostrarPreviewImg(`img-prev-${k}`, `ico-prev-${k}`, val);
             });
         }
-
         function mostrarPreviewImg(imgId, icoId, src) {
             const img = document.getElementById(imgId), ico = document.getElementById(icoId);
             if (!img || !ico) return;
             if (src) { img.src = src; img.classList.remove('hidden'); ico.classList.add('hidden'); }
             else { img.classList.add('hidden'); ico.classList.remove('hidden'); }
         }
-
-        function atualizarLogoPorUrl(chave, url) {
-            logosTemp[chave] = url.trim();
-            mostrarPreviewImg(`img-prev-${chave}`, `ico-prev-${chave}`, logosTemp[chave]);
-        }
-
+        function atualizarLogoPorUrl(chave, url) { logosTemp[chave] = url.trim(); mostrarPreviewImg(`img-prev-${chave}`, `ico-prev-${chave}`, logosTemp[chave]); }
         function comprimirOuLerArquivo(file, maxWidth, callback) {
             if (file.type === 'image/gif' || file.name.toLowerCase().endsWith('.ico')) {
                 if (file.size > 800000) { alert("Para GIF/ICO, use um arquivo menor que 800KB ou cole a URL da imagem."); return; }
-                const reader = new FileReader();
-                reader.onload = e => callback(e.target.result);
-                reader.readAsDataURL(file);
-                return;
+                const reader = new FileReader(); reader.onload = e => callback(e.target.result); reader.readAsDataURL(file); return;
             }
             const reader = new FileReader();
             reader.onload = e => {
@@ -772,76 +962,39 @@
                 img.onload = () => {
                     const scale = Math.min(1, maxWidth / img.width);
                     const canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
+                    canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
                     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-                    callback(canvas.toDataURL(mime, 0.85));
+                    callback(canvas.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85));
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
-
         function uploadLogoArquivo(chave, input) {
             const file = input.files[0]; if (!file) return;
-            comprimirOuLerArquivo(file, 450, dataUrl => {
-                logosTemp[chave] = dataUrl;
-                document.getElementById(`url-${chave}`).value = file.name;
-                mostrarPreviewImg(`img-prev-${chave}`, `ico-prev-${chave}`, dataUrl);
-            });
+            comprimirOuLerArquivo(file, 450, dataUrl => { logosTemp[chave] = dataUrl; document.getElementById(`url-${chave}`).value = file.name; mostrarPreviewImg(`img-prev-${chave}`, `ico-prev-${chave}`, dataUrl); });
         }
-
         async function salvarLogosFirebase() {
-            await db.collection("configuracoes").doc("loja").set({
-                logoSistema: logosTemp.logoSistema,
-                favicon: logosTemp.favicon,
-                logoOS: logosTemp.logoOS,
-                imgCompartilhamento: logosTemp.imgCompartilhamento
-            }, { merge: true });
+            await db.collection("configuracoes").doc("loja").set({ logoSistema: logosTemp.logoSistema, favicon: logosTemp.favicon, logoOS: logosTemp.logoOS, imgCompartilhamento: logosTemp.imgCompartilhamento }, { merge: true });
             alert("Logos salvos no Firebase!");
         }
 
-        // ============ BANNERS (LISTAGEM, CRIAR, EDITAR, ORDENAR ARRASTANDO) ============
-        let listaBanners = [];
-        let bannerImgTemp = '';
-
+        // ============ BANNERS ============
+        let listaBanners = []; let bannerImgTemp = '';
         db.collection("banners").onSnapshot(snap => {
-            listaBanners = [];
-            snap.forEach(doc => listaBanners.push({ id: doc.id, ...doc.data() }));
-            listaBanners.sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999));
-            renderizarListaBanners();
+            listaBanners = []; snap.forEach(doc => listaBanners.push({ id: doc.id, ...doc.data() }));
+            listaBanners.sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999)); renderizarListaBanners();
         });
-
         function renderizarListaBanners() {
-            const tbody = document.getElementById('tabela-banners-body');
-            const filtro = document.getElementById('filtro-tipo-banner')?.value || '';
+            const tbody = document.getElementById('tabela-banners-body'), filtro = document.getElementById('filtro-tipo-banner')?.value || '';
             if (!tbody) return;
-            const filtrados = listaBanners.filter(b => !filtro || b.tipo === filtro);
-            tbody.innerHTML = '';
-            if (filtrados.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">Nenhum banner cadastrado ainda. Clique em "+ Criar banner".</td></tr>`;
-            } else {
-                filtrados.forEach(b => {
-                    const dataTxt = b.criadoEmTexto || '---';
-                    tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-4 font-semibold">${b.tipo || 'Animação'}</td>
-                            <td class="py-3 px-4 text-center"><img src="${b.imagem || ''}" class="h-10 max-w-[180px] mx-auto object-contain rounded border bg-white"></td>
-                            <td class="py-3 px-4 text-slate-500">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${b.ativo !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${b.ativo !== false ? 'Ativo' : 'Inativo'}</span>
-                                <span class="block text-[10px] mt-1">${dataTxt}</span>
-                            </td>
-                            <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <button onclick="abrirFormBanner('${b.id}')" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
-                                <button onclick="excluirBanner('${b.id}')" class="text-red-500 hover:text-red-700 px-2 py-1 font-bold" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
-                            </td>
-                        </tr>`;
-                });
-            }
+            const filtrados = listaBanners.filter(b => !filtro || b.tipo === filtro); tbody.innerHTML = '';
+            if (filtrados.length === 0) tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">Nenhum banner cadastrado ainda.</td></tr>`;
+            else filtrados.forEach(b => {
+                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-semibold">${b.tipo||'Animação'}</td><td class="py-3 px-4 text-center"><img src="${b.imagem||''}" class="h-10 max-w-[180px] mx-auto object-contain rounded border bg-white"></td><td class="py-3 px-4 text-slate-500"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${b.ativo!==false?'bg-emerald-100 text-emerald-700':'bg-slate-200 text-slate-600'}">${b.ativo!==false?'Ativo':'Inativo'}</span><span class="block text-[10px] mt-1">${b.criadoEmTexto||'---'}</span></td><td class="py-3 px-4 text-center whitespace-nowrap"><button onclick="abrirFormBanner('${b.id}')" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fa-solid fa-pen-to-square"></i> Editar</button> <button onclick="excluirBanner('${b.id}')" class="text-red-500 hover:text-red-700 px-2 py-1 font-bold"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+            });
             document.getElementById('txt-total-banners').innerText = `Mostrando ${filtrados.length} registro(s)`;
         }
-
         function abrirFormBanner(id = '') {
             const b = id ? listaBanners.find(x => x.id === id) : null;
             document.getElementById('titulo-form-banner').innerText = b ? 'Editar banner' : '+ Criar banner';
@@ -853,115 +1006,276 @@
             document.getElementById('banner-link-url').value = b ? (b.linkUrl || '') : '';
             document.getElementById('banner-target').value = b ? (b.target || '_self') : '_self';
             document.getElementById('banner-ativo').checked = b ? (b.ativo !== false) : true;
-            mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', bannerImgTemp);
-            mudarAbaAdmin('banners-form');
+            mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', bannerImgTemp); mudarAbaAdmin('banners-form');
         }
-
-        function uploadBannerArquivo(input) {
-            const file = input.files[0]; if (!file) return;
-            comprimirOuLerArquivo(file, 1200, dataUrl => {
-                bannerImgTemp = dataUrl;
-                document.getElementById('banner-img-url').value = file.name;
-                mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', dataUrl);
-            });
-        }
-
-        function atualizarPreviewBannerUrl(url) {
-            bannerImgTemp = url.trim();
-            mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', bannerImgTemp);
-        }
-
+        function uploadBannerArquivo(input) { const f = input.files[0]; if (!f) return; comprimirOuLerArquivo(f, 1200, d => { bannerImgTemp = d; document.getElementById('banner-img-url').value = f.name; mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', d); }); }
+        function atualizarPreviewBannerUrl(u) { bannerImgTemp = u.trim(); mostrarPreviewImg('img-prev-banner', 'ico-prev-banner', bannerImgTemp); }
         async function salvarBannerFirebase(e) {
-            e.preventDefault();
-            if (!bannerImgTemp) { alert("Escolha uma imagem/GIF ou cole a URL da imagem do banner!"); return; }
-            const editId = document.getElementById('banner-edit-id').value;
-            const agora = new Date();
-            const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR');
-            const dados = {
-                tipo: document.getElementById('banner-tipo').value,
-                imagem: bannerImgTemp,
-                linkUrl: document.getElementById('banner-link-url').value.trim(),
-                target: document.getElementById('banner-target').value,
-                ativo: document.getElementById('banner-ativo').checked
-            };
-            if (editId) {
-                await db.collection("banners").doc(editId).update(dados);
-            } else {
-                dados.ordem = listaBanners.length + 1;
-                dados.criadoEmTexto = dataFormatada;
-                await db.collection("banners").add(dados);
-            }
-            alert("Banner salvo com sucesso!");
-            mudarAbaAdmin('banners');
+            e.preventDefault(); if (!bannerImgTemp) { alert("Escolha uma imagem/GIF ou cole a URL!"); return; }
+            const editId = document.getElementById('banner-edit-id').value, agora = new Date();
+            const dados = { tipo: document.getElementById('banner-tipo').value, imagem: bannerImgTemp, linkUrl: document.getElementById('banner-link-url').value.trim(), target: document.getElementById('banner-target').value, ativo: document.getElementById('banner-ativo').checked };
+            if (editId) await db.collection("banners").doc(editId).update(dados);
+            else { dados.ordem = listaBanners.length + 1; dados.criadoEmTexto = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR'); await db.collection("banners").add(dados); }
+            alert("Banner salvo com sucesso!"); mudarAbaAdmin('banners');
         }
-
-        async function excluirBanner(id) {
-            if (confirm("Deseja apagar este banner?")) await db.collection("banners").doc(id).delete();
-        }
-
-        // ORDENAR BANNERS ARRASTANDO
-        let bannersParaOrdenar = [];
-        let dragIdxOrigem = null;
-
-        function abrirTelaOrdenarBanners() {
-            bannersParaOrdenar = [...listaBanners];
-            renderizarListaArrastar();
-            mudarAbaAdmin('banners-ordenar');
-        }
-
+        async function excluirBanner(id) { if (confirm("Deseja apagar este banner?")) await db.collection("banners").doc(id).delete(); }
+        let bannersParaOrdenar = [], dragIdxOrigem = null;
+        function abrirTelaOrdenarBanners() { bannersParaOrdenar = [...listaBanners]; renderizarListaArrastar(); mudarAbaAdmin('banners-ordenar'); }
         function renderizarListaArrastar() {
-            const box = document.getElementById('lista-banners-arrastar');
-            box.innerHTML = '';
-            if (bannersParaOrdenar.length === 0) {
-                box.innerHTML = `<p class="text-center text-slate-400 py-6 text-xs">Cadastre banners primeiro para ordenar.</p>`;
-                return;
-            }
+            const box = document.getElementById('lista-banners-arrastar'); box.innerHTML = '';
+            if (bannersParaOrdenar.length === 0) { box.innerHTML = `<p class="text-center text-slate-400 py-6 text-xs">Cadastre banners primeiro.</p>`; return; }
             bannersParaOrdenar.forEach((b, idx) => {
                 const div = document.createElement('div');
                 div.className = "drag-item bg-slate-200/80 border border-slate-300 rounded px-4 py-2 flex items-center justify-between gap-4";
+                div.draggable = true; div.ondragstart = () => { dragIdxOrigem = idx; };
+                div.ondragover = e => { e.preventDefault(); div.classList.add('drag-over'); }; div.ondragleave = () => div.classList.remove('drag-over');
+                div.ondrop = e => { e.preventDefault(); div.classList.remove('drag-over'); if (dragIdxOrigem === null || dragIdxOrigem === idx) return; const [m] = bannersParaOrdenar.splice(dragIdxOrigem, 1); bannersParaOrdenar.splice(idx, 0, m); dragIdxOrigem = null; renderizarListaArrastar(); };
+                div.innerHTML = `<div class="flex items-center gap-6"><span class="font-bold text-slate-700 w-6 text-center">${idx+1}</span><img src="${b.imagem||''}" class="h-12 max-w-[180px] object-contain bg-white border rounded p-0.5"><span class="text-xs font-semibold text-slate-600">${b.tipo||'Animação'}</span></div><div class="flex items-center gap-1"><button type="button" onclick="moverOrdemBanner(${idx}, -1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↑</button><button type="button" onclick="moverOrdemBanner(${idx}, 1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↓</button></div>`;
+                box.appendChild(div);
+            });
+        }
+        function moverOrdemBanner(idx, dir) { const n = idx + dir; if (n < 0 || n >= bannersParaOrdenar.length) return; const [m] = bannersParaOrdenar.splice(idx, 1); bannersParaOrdenar.splice(n, 0, m); renderizarListaArrastar(); }
+        async function salvarOrdemBannersFirebase() { const batch = db.batch(); bannersParaOrdenar.forEach((b, i) => batch.update(db.collection("banners").doc(b.id), { ordem: i + 1 })); await batch.commit(); alert("Ordem dos banners salva!"); mudarAbaAdmin('banners'); }
+
+        // ============ PÁGINAS EXTRAS (LISTAR, CRIAR, EDITAR, REORDENAR) ============
+        let listaPaginasExtras = [];
+        let paginaAtualExtra = 1;
+        let slugEditadoManual = false;
+        let modoCodigoFonte = false;
+        let paginasSelecionadas = new Set();
+
+        db.collection("paginas_extras").onSnapshot(snap => {
+            listaPaginasExtras = [];
+            snap.forEach(doc => listaPaginasExtras.push({ id: doc.id, ...doc.data() }));
+            listaPaginasExtras.sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999));
+            renderizarListaPaginasExtras();
+        });
+
+        function gerarSlugPagina(txt) {
+            return (txt || '').toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9\s-]/g, '')
+                .trim().replace(/\s+/g, '-').replace(/-+/g, '-');
+        }
+
+        function aoDigitarTituloPagina(val) {
+            document.getElementById('cont-titulo-pag').innerText = 50 - val.length;
+            if (!slugEditadoManual) document.getElementById('pag-slug').value = gerarSlugPagina(val);
+        }
+
+        function renderizarListaPaginasExtras() {
+            const tbody = document.getElementById('tabela-paginas-extras-body');
+            if (!tbody) return;
+            const busca = (document.getElementById('busca-pagina-extra')?.value || '').trim().toLowerCase();
+            const porPag = parseInt(document.getElementById('qtd-por-pagina-extra')?.value || 10);
+
+            const filtradas = listaPaginasExtras.filter(p =>
+                !busca || (p.titulo || '').toLowerCase().includes(busca) || (p.slug || '').toLowerCase().includes(busca)
+            );
+
+            const total = filtradas.length;
+            const totalPags = Math.max(1, Math.ceil(total / porPag));
+            if (paginaAtualExtra > totalPags) paginaAtualExtra = totalPags;
+            const ini = (paginaAtualExtra - 1) * porPag;
+            const fatia = filtradas.slice(ini, ini + porPag);
+
+            tbody.innerHTML = '';
+            if (fatia.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">Nenhuma página extra cadastrada ainda. Clique em "+ Criar página".</td></tr>`;
+            } else {
+                const baseLojaUrl = window.location.href.replace(/[^/]*$/, '') + 'loja.html?pagina=';
+                fatia.forEach(p => {
+                    const ativo = p.ativo !== false;
+                    const checked = paginasSelecionadas.has(p.id) ? 'checked' : '';
+                    const urlCompleta = baseLojaUrl + (p.slug || '');
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 text-center"><input type="checkbox" ${checked} onchange="toggleSelectPagina('${p.id}', this.checked)"></td>
+                            <td class="py-3 px-4 font-semibold ${ativo ? 'text-slate-700' : 'text-red-600'}">${p.titulo || 'Sem título'}</td>
+                            <td class="py-3 px-4">
+                                <a href="${urlCompleta}" target="_blank" class="text-blue-600 hover:underline ${ativo ? '' : 'opacity-40'}">${urlCompleta}</a>
+                            </td>
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                <button onclick="abrirFormPaginaExtra('${p.id}')" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] ${ativo ? '' : 'opacity-60'}"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+                                <button onclick="excluirPaginaExtra('${p.id}')" class="text-red-500 hover:text-red-700 px-2 py-1" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
+                            </td>
+                        </tr>`;
+                });
+            }
+
+            const mostrandoDe = total === 0 ? 0 : ini + 1;
+            const mostrandoAte = Math.min(ini + porPag, total);
+            document.getElementById('txt-info-pag-extra').innerText = `Mostrando de ${mostrandoDe} até ${mostrandoAte} de ${total} registros`;
+            document.getElementById('btn-excluir-selecionadas-pag').classList.toggle('hidden', paginasSelecionadas.size === 0);
+
+            const pagBox = document.getElementById('paginacao-pag-extra');
+            pagBox.innerHTML = `<button onclick="irPagExtra(${paginaAtualExtra-1})" ${paginaAtualExtra<=1?'disabled':''} class="px-3 py-1 bg-white hover:bg-slate-100 border-r disabled:opacity-40">Anterior</button>`;
+            for (let i = 1; i <= totalPags; i++) {
+                pagBox.innerHTML += `<button onclick="irPagExtra(${i})" class="px-3 py-1 border-r ${i===paginaAtualExtra?'bg-[#075669] text-white font-bold':'bg-white hover:bg-slate-100'}">${i}</button>`;
+            }
+            pagBox.innerHTML += `<button onclick="irPagExtra(${paginaAtualExtra+1})" ${paginaAtualExtra>=totalPags?'disabled':''} class="px-3 py-1 bg-white hover:bg-slate-100 disabled:opacity-40">Próximo</button>`;
+        }
+
+        function irPagExtra(n) { paginaAtualExtra = Math.max(1, n); renderizarListaPaginasExtras(); }
+        function toggleSelectPagina(id, chk) { if (chk) paginasSelecionadas.add(id); else paginasSelecionadas.delete(id); document.getElementById('btn-excluir-selecionadas-pag').classList.toggle('hidden', paginasSelecionadas.size === 0); }
+        function toggleTodasPaginasExtra(chk) {
+            paginasSelecionadas.clear();
+            if (chk) listaPaginasExtras.forEach(p => paginasSelecionadas.add(p.id));
+            renderizarListaPaginasExtras();
+        }
+        async function excluirPaginasSelecionadas() {
+            if (!confirm(`Deseja apagar ${paginasSelecionadas.size} página(s) selecionada(s)?`)) return;
+            const batch = db.batch();
+            paginasSelecionadas.forEach(id => batch.delete(db.collection("paginas_extras").doc(id)));
+            await batch.commit();
+            paginasSelecionadas.clear();
+            document.getElementById('check-todas-paginas').checked = false;
+        }
+        async function excluirPaginaExtra(id) {
+            if (confirm("Deseja apagar esta página extra?")) await db.collection("paginas_extras").doc(id).delete();
+        }
+
+        // EDITOR RICO DE PÁGINAS EXTRAS
+        function execEditor(cmd, val = null) {
+            if (modoCodigoFonte) return;
+            document.getElementById('editor-visual-pagina').focus();
+            document.execCommand(cmd, false, val);
+            atualizarContadorPalavrasEditor();
+        }
+        function inserirLinkEditor() {
+            const url = prompt("Digite a URL do link (ex: https://...):");
+            if (url) execEditor('createLink', url);
+        }
+        function inserirImagemEditor() {
+            const url = prompt("Cole a URL da imagem:");
+            if (url) execEditor('insertImage', url);
+        }
+        function alternarModoCodigoFonte() {
+            const vis = document.getElementById('editor-visual-pagina');
+            const html = document.getElementById('editor-html-pagina');
+            const btn = document.getElementById('btn-modo-codigo');
+            modoCodigoFonte = !modoCodigoFonte;
+            if (modoCodigoFonte) {
+                html.value = vis.innerHTML;
+                vis.classList.add('hidden');
+                html.classList.remove('hidden');
+                btn.classList.add('bg-slate-800', 'text-white');
+            } else {
+                vis.innerHTML = html.value;
+                html.classList.add('hidden');
+                vis.classList.remove('hidden');
+                btn.classList.remove('bg-slate-800', 'text-white');
+            }
+            atualizarContadorPalavrasEditor();
+        }
+        function atualizarContadorPalavrasEditor() {
+            const vis = document.getElementById('editor-visual-pagina');
+            const html = document.getElementById('editor-html-pagina');
+            let texto = '';
+            if (modoCodigoFonte) {
+                const tmp = document.createElement('div'); tmp.innerHTML = html.value; texto = tmp.innerText || '';
+            } else {
+                texto = vis.innerText || '';
+            }
+            const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
+            const paragrafos = texto.trim() ? texto.trim().split(/\n+/).filter(Boolean).length : 0;
+            document.getElementById('txt-palavras-editor').innerText = `Parágrafos: ${paragrafos}, Contagem de palavras: ${palavras}`;
+        }
+
+        function abrirFormPaginaExtra(id = '') {
+            const p = id ? listaPaginasExtras.find(x => x.id === id) : null;
+            document.getElementById('txt-bread-pag-form').innerText = p ? `Editar: ${p.titulo}` : '+ Nova página';
+            document.getElementById('pag-edit-id').value = p ? p.id : '';
+            document.getElementById('pag-titulo').value = p ? (p.titulo || '') : '';
+            document.getElementById('cont-titulo-pag').innerText = 50 - (p ? (p.titulo || '').length : 0);
+            document.getElementById('pag-slug').value = p ? (p.slug || '') : '';
+            slugEditadoManual = !!p;
+
+            if (modoCodigoFonte) alternarModoCodigoFonte();
+            document.getElementById('editor-visual-pagina').innerHTML = p ? (p.conteudo || '') : '';
+            document.getElementById('editor-html-pagina').value = p ? (p.conteudo || '') : '';
+
+            document.getElementById('pag-meta-titulo').value = p ? (p.metaTitulo || '') : '';
+            document.getElementById('pag-meta-keywords').value = p ? (p.metaKeywords || '') : '';
+            document.getElementById('pag-meta-desc').value = p ? (p.metaDescricao || '') : '';
+            document.getElementById('cont-meta-desc').innerText = 160 - (p ? (p.metaDescricao || '').length : 0);
+            document.getElementById('pag-ativo').checked = p ? (p.ativo !== false) : true;
+
+            atualizarContadorPalavrasEditor();
+            mudarAbaAdmin('paginas-form');
+        }
+
+        async function salvarPaginaExtraFirebase(e) {
+            e.preventDefault();
+            const editId = document.getElementById('pag-edit-id').value;
+            const titulo = document.getElementById('pag-titulo').value.trim();
+            const slug = gerarSlugPagina(document.getElementById('pag-slug').value || titulo);
+            const conteudo = modoCodigoFonte
+                ? document.getElementById('editor-html-pagina').value
+                : document.getElementById('editor-visual-pagina').innerHTML;
+
+            if (!titulo || !slug) { alert("Preencha o Título e a URL da página!"); return; }
+
+            const dados = {
+                titulo,
+                slug,
+                conteudo,
+                metaTitulo: document.getElementById('pag-meta-titulo').value.trim(),
+                metaKeywords: document.getElementById('pag-meta-keywords').value.trim(),
+                metaDescricao: document.getElementById('pag-meta-desc').value.trim(),
+                ativo: document.getElementById('pag-ativo').checked
+            };
+
+            if (editId) {
+                await db.collection("paginas_extras").doc(editId).update(dados);
+            } else {
+                dados.ordem = listaPaginasExtras.length + 1;
+                await db.collection("paginas_extras").add(dados);
+            }
+            alert("Página extra salva com sucesso!");
+            mudarAbaAdmin('paginas-extras');
+        }
+
+        // REORDENAR PÁGINAS EXTRAS
+        let paginasParaOrdenar = [], dragIdxPagOrigem = null;
+        function abrirTelaReordenarPaginas() {
+            paginasParaOrdenar = [...listaPaginasExtras];
+            renderizarListaPaginasArrastar();
+            mudarAbaAdmin('paginas-reordenar');
+        }
+        function renderizarListaPaginasArrastar() {
+            const box = document.getElementById('lista-paginas-arrastar'); box.innerHTML = '';
+            if (paginasParaOrdenar.length === 0) { box.innerHTML = `<p class="text-center text-slate-400 py-6 text-xs">Cadastre páginas primeiro.</p>`; return; }
+            paginasParaOrdenar.forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.className = "drag-item bg-slate-200/80 border border-slate-300 rounded px-4 py-2.5 flex items-center justify-between gap-4";
                 div.draggable = true;
-                div.ondragstart = () => { dragIdxOrigem = idx; };
+                div.ondragstart = () => { dragIdxPagOrigem = idx; };
                 div.ondragover = e => { e.preventDefault(); div.classList.add('drag-over'); };
                 div.ondragleave = () => div.classList.remove('drag-over');
                 div.ondrop = e => {
                     e.preventDefault(); div.classList.remove('drag-over');
-                    if (dragIdxOrigem === null || dragIdxOrigem === idx) return;
-                    const [movido] = bannersParaOrdenar.splice(dragIdxOrigem, 1);
-                    bannersParaOrdenar.splice(idx, 0, movido);
-                    dragIdxOrigem = null;
-                    renderizarListaArrastar();
+                    if (dragIdxPagOrigem === null || dragIdxPagOrigem === idx) return;
+                    const [m] = paginasParaOrdenar.splice(dragIdxPagOrigem, 1);
+                    paginasParaOrdenar.splice(idx, 0, m);
+                    dragIdxPagOrigem = null;
+                    renderizarListaPaginasArrastar();
                 };
                 div.innerHTML = `
-                    <div class="flex items-center gap-6">
-                        <span class="font-bold text-slate-700 w-6 text-center">${idx + 1}</span>
-                        <img src="${b.imagem || ''}" class="h-12 max-w-[180px] object-contain bg-white border rounded p-0.5">
-                        <span class="text-xs font-semibold text-slate-600">${b.tipo || 'Animação'}</span>
+                    <div class="flex items-center gap-4">
+                        <span class="font-bold text-slate-700 w-6 text-center">${idx+1}</span>
+                        <span class="font-bold text-slate-800 text-xs">${p.titulo}</span>
+                        <span class="text-[11px] text-blue-600 font-mono">?pagina=${p.slug}</span>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button type="button" onclick="moverOrdemBanner(${idx}, -1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↑</button>
-                        <button type="button" onclick="moverOrdemBanner(${idx}, 1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↓</button>
+                        <button type="button" onclick="moverOrdemPagina(${idx}, -1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↑</button>
+                        <button type="button" onclick="moverOrdemPagina(${idx}, 1)" class="px-2 py-1 bg-white border rounded hover:bg-slate-100 text-xs">↓</button>
                     </div>`;
                 box.appendChild(div);
             });
         }
-
-        function moverOrdemBanner(idx, dir) {
-            const novo = idx + dir;
-            if (novo < 0 || novo >= bannersParaOrdenar.length) return;
-            const [m] = bannersParaOrdenar.splice(idx, 1);
-            bannersParaOrdenar.splice(novo, 0, m);
-            renderizarListaArrastar();
-        }
-
-        async function salvarOrdemBannersFirebase() {
-            const batch = db.batch();
-            bannersParaOrdenar.forEach((b, i) => {
-                batch.update(db.collection("banners").doc(b.id), { ordem: i + 1 });
-            });
-            await batch.commit();
-            alert("Ordem dos banners salva!");
-            mudarAbaAdmin('banners');
-        }
+        function moverOrdemPagina(idx, dir) { const n = idx + dir; if (n < 0 || n >= paginasParaOrdenar.length) return; const [m] = paginasParaOrdenar.splice(idx, 1); paginasParaOrdenar.splice(n, 0, m); renderizarListaPaginasArrastar(); }
+        async function salvarOrdemPaginasFirebase() { const batch = db.batch(); paginasParaOrdenar.forEach((p, i) => batch.update(db.collection("paginas_extras").doc(p.id), { ordem: i + 1 })); await batch.commit(); alert("Ordem das páginas salva!"); mudarAbaAdmin('paginas-extras'); }
 
         // CARREGA CONFIG DO FIREBASE
         db.collection("configuracoes").doc("loja").onSnapshot(doc => {
@@ -995,7 +1309,7 @@
         function abrirModalEmBreve(nome) { fecharDropdown(); alert(`Mande a foto da tela "${nome}" quando quiser montar ela igualzinho!`); }
 
         function mudarAbaAdmin(aba) {
-            ['inicio', 'aparencia', 'logo', 'banners', 'banners-ordenar', 'banners-form', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
+            ['inicio', 'aparencia', 'logo', 'banners', 'banners-ordenar', 'banners-form', 'paginas-extras', 'paginas-reordenar', 'paginas-form', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
                 document.getElementById(`secao-admin-${a}`)?.classList.add('hidden');
             });
             document.getElementById(`secao-admin-${aba}`)?.classList.remove('hidden');
