@@ -281,89 +281,70 @@
         <section id="secao-admin-variacoes" class="hidden space-y-4"><div class="flex justify-end"><button onclick="abrirFormVariacao()" class="bg-[#48B156] text-white font-bold px-3 py-1.5 rounded text-xs">+ Adicionar Variação</button></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Nome</th><th class="p-3">Tipos</th><th class="p-3 text-center">Ações</th></tr></thead><tbody id="tabela-variacoes-body" class="divide-y"></tbody></table></div></section>
         <section id="secao-admin-variacoes-form" class="hidden space-y-3"><form onsubmit="salvarVariacaoFirebase(event)" class="bg-white border rounded p-4 space-y-3 text-xs"><input type="hidden" id="var-edit-id"><input type="text" id="var-nome" required placeholder="Nome *" class="w-full p-2 border rounded"><div id="container-tipos-variacao" class="space-y-2"></div><button type="button" onclick="adicionarTipoVariacaoRow()" class="bg-[#48B156] text-white px-3 py-1 rounded">+ Adicionar tipo</button><div class="flex justify-end gap-2"><button type="submit" class="bg-[#48B156] text-white font-bold px-5 py-2 rounded">Salvar</button><button type="button" onclick="mudarAbaAdmin('variacoes')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button></div></form></section>
 
-        <!-- VENDAS: PEDIDOS, CLIENTES -->
-        <section id="secao-admin-pedidos" class="hidden space-y-4"><div class="flex flex-wrap justify-between gap-3"><input type="text" id="busca-pedido" oninput="renderizarTabelaPedidos()" placeholder="Busca Avançada" class="px-3 py-1.5 border rounded text-xs w-64"><div class="flex gap-2 text-xs relative"><button onclick="abrirTelaAddPedido()" class="bg-[#2563eb] text-white font-bold px-3.5 py-1.5 rounded">+ Adicionar Pedido</button><div class="relative"><button onclick="document.getElementById('drop-imprimir-ped').classList.toggle('hidden')" class="bg-[#0c4a6e] text-white font-bold px-3.5 py-1.5 rounded">Imprimir ▾</button><div id="drop-imprimir-ped" class="hidden absolute right-0 top-full mt-1 bg-white border rounded shadow-lg w-44 py-1 z-30"><button onclick="if(adminPedidos[0])abrirOSPedido(adminPedidos[0].id)" class="w-full text-left px-3 py-1.5 hover:bg-slate-100">Ordem de serviço</button><button onclick="exportarCsvPedidos()" class="w-full text-left px-3 py-1.5 hover:bg-slate-100">Exportar nota Fiscal</button></div></div></div></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Pedido</th><th class="p-3">Cliente</th><th class="p-3">Pagamento</th><th class="p-3">Movimentação</th><th class="p-3">Entrega</th><th class="p-3">Total</th><th class="p-3 text-center">Ações</th></tr></thead><tbody id="tabela-admin-pedidos-body" class="divide-y"></tbody></table></div></section>
+        <!-- VENDAS: PEDIDOS -->
+        <section id="secao-admin-pedidos" class="hidden space-y-4">
+            <div class="flex flex-wrap justify-between gap-3">
+                <input type="text" id="busca-pedido" oninput="renderizarTabelaPedidos()" placeholder="Busca Avançada" class="px-3 py-1.5 border rounded text-xs w-64">
+                <div class="flex gap-2 text-xs relative">
+                    <button onclick="abrirTelaAddPedido()" class="bg-[#2563eb] text-white font-bold px-3.5 py-1.5 rounded">+ Adicionar Pedido</button>
+                    <div class="relative">
+                        <button onclick="document.getElementById('drop-imprimir-ped').classList.toggle('hidden')" class="bg-[#0c4a6e] text-white font-bold px-3.5 py-1.5 rounded">Imprimir ▾</button>
+                        <div id="drop-imprimir-ped" class="hidden absolute right-0 top-full mt-1 bg-white border rounded shadow-lg w-44 py-1 z-30">
+                            <button onclick="if(adminPedidos[0])abrirOSPedido(adminPedidos[0].id)" class="w-full text-left px-3 py-1.5 hover:bg-slate-100">Ordem de serviço</button>
+                            <button onclick="exportarCsvPedidos()" class="w-full text-left px-3 py-1.5 hover:bg-slate-100">Exportar nota Fiscal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Pedido</th><th class="p-3">Cliente</th><th class="p-3">Pagamento</th><th class="p-3">Movimentação</th><th class="p-3">Entrega</th><th class="p-3">Total</th><th class="p-3 text-center">Ações</th></tr></thead><tbody id="tabela-admin-pedidos-body" class="divide-y"></tbody></table></div>
+        </section>
+
+        <!-- ADICIONAR PEDIDO MANUAL -->
         <section id="secao-admin-pedido-add" class="hidden space-y-3">
-            <div class="bg-white border px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2"><a href="javascript:void(0)" onclick="mudarAbaAdmin('pedidos')" class="text-blue-600 hover:underline">Pedidos</a> / <span class="font-semibold">+ Adicionar Pedido</span></div>
-            <form onsubmit="salvarPedidoManualFirebase(event)" class="bg-white border rounded p-5 space-y-4 text-xs shadow-sm">
-                <strong class="block text-sm border-b pb-2 text-[#075669]">+ Adicionar Pedido Manual</strong>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div><label class="font-semibold block mb-1">Cliente:</label><select id="mp-cliente" onchange="aoSelecionarClienteMP(this.value)" class="w-full p-2 border rounded bg-white"></select></div>
-                    <div><label class="font-semibold block mb-1">Tipo:</label><input type="text" id="mp-tipo-cli" readonly placeholder="Cliente Balcão / PF" class="w-full p-2 border rounded bg-slate-100"></div>
-                    <div><label class="font-semibold block mb-1">Crédito disponível:</label><input type="text" id="mp-credito-cli" readonly placeholder="R$ 0,00" class="w-full p-2 border rounded bg-slate-100"></div>
+            <div class="bg-white border px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2"><a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline">Painel Administrador</a> / <a href="javascript:void(0)" onclick="mudarAbaAdmin('pedidos')" class="text-blue-600 hover:underline">Pedidos</a> / <span class="font-semibold">+ Adicionar Pedido Manual</span></div>
+            <form onsubmit="salvarPedidoManualFirebase(event)" class="bg-white border rounded shadow-sm p-5 space-y-4 text-xs">
+                <div class="border-b pb-2 flex justify-between items-center"><strong class="text-sm text-[#075669]">+ Adicionar Pedido Manual</strong><button type="button" onclick="mudarAbaAdmin('pedidos')" class="text-slate-500 hover:text-slate-800 font-bold">Voltar</button></div>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                    <div class="md:col-span-2"><label class="font-semibold block mb-1">Cliente Cadastrado:</label><select id="mp-cliente" onchange="aoSelecionarClienteMP(this.value)" class="w-full p-2 border rounded bg-white"></select></div>
+                    <div><label class="font-semibold block mb-1">Nome do Cliente:</label><input type="text" id="mp-cliente-nome" placeholder="Nome ou Balcão" class="w-full p-2 border rounded"></div>
+                    <div><label class="font-semibold block mb-1">WhatsApp:</label><input type="text" id="mp-cliente-wpp" placeholder="(21) 99999-9999" class="w-full p-2 border rounded"></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="font-semibold block mb-1">Tipo:</label><input type="text" id="mp-tipo-cli" readonly class="w-full p-2 border rounded bg-slate-100"></div>
+                        <div><label class="font-semibold block mb-1">Crédito:</label><input type="text" id="mp-credito-cli" readonly class="w-full p-2 border rounded bg-slate-100"></div>
+                    </div>
                 </div>
-
                 <div class="border rounded p-3 bg-slate-50 space-y-3">
-                    <div class="font-bold text-slate-700">Adicionar Item ao Pedido</div>
-                    <div>
-                        <label class="font-semibold block mb-1 text-[11px] text-slate-500">Puxar do catálogo (opcional):</label>
-                        <select id="mp-prod-sel" onchange="aoSelecionarProdMP(this.value)" class="w-full p-2 border rounded bg-white"></select>
-                    </div>
+                    <strong class="block text-slate-700">Inserir Itens no Pedido (selecione um cadastrado ou digite manualmente)</strong>
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-                        <div class="md:col-span-6"><label class="font-semibold block mb-1">Descrição / Nome do Produto:*</label><input type="text" id="mp-item-nome" placeholder="Ex: Caneca Personalizada, Banner 1x1m..." class="w-full p-2 border rounded bg-white"></div>
-                        <div class="md:col-span-3"><label class="font-semibold block mb-1">Valor Unitário (R$):*</label><input type="number" step="0.01" min="0" id="mp-item-valor" placeholder="0.00" class="w-full p-2 border rounded bg-white font-bold text-emerald-700"></div>
+                        <div class="md:col-span-4"><label class="font-semibold block mb-1">Produto Cadastrado:</label><select id="mp-prod-sel" onchange="aoSelecionarProdMP(this.value)" class="w-full p-2 border rounded bg-white"></select></div>
+                        <div class="md:col-span-4"><label class="font-semibold block mb-1">Descrição do Item:*</label><input type="text" id="mp-item-nome" placeholder="Ex: 1000 Cartões de Visita" class="w-full p-2 border rounded bg-white"></div>
                         <div class="md:col-span-1"><label class="font-semibold block mb-1">Qtd:</label><input type="number" id="mp-prod-qtd" value="1" min="1" class="w-full p-2 border rounded bg-white"></div>
-                        <div class="md:col-span-2"><button type="button" onclick="adicionarItemPedidoManual()" class="w-full bg-[#2563eb] hover:bg-blue-700 text-white py-2 rounded font-bold">+ Inserir Item</button></div>
+                        <div class="md:col-span-2"><label class="font-semibold block mb-1">Valor Unit. R$:</label><input type="number" step="0.01" id="mp-item-valor" value="0.00" class="w-full p-2 border rounded bg-white font-bold text-emerald-700"></div>
+                        <div class="md:col-span-1"><button type="button" onclick="adicionarItemPedidoManual()" class="w-full bg-[#2563eb] hover:bg-blue-700 text-white py-2 px-2 rounded font-bold">+ Inserir</button></div>
                     </div>
-                    <div id="mp-itens-lista" class="space-y-1.5 pt-1"></div>
+                    <div id="mp-itens-lista" class="space-y-1.5"></div>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t">
-                    <div><label class="font-semibold block mb-1">Forma de Pagamento:</label><select id="mp-forma-pag" class="w-full p-2 border rounded bg-white"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option><option>Cartão de Débito</option><option>Transferência</option><option>Crédito Cliente</option></select></div>
-                    <div><label class="font-semibold block mb-1">Entrega:</label><select id="mp-entrega" class="w-full p-2 border rounded bg-white"><option>Balcão de Retirada</option><option>Entrega / Motoboy</option><option>Correios</option></select></div>
-                    <div><label class="font-semibold block mb-1">Frete (R$):</label><input type="number" step="0.01" min="0" id="mp-frete" value="0.00" oninput="recalcularTotalMP()" class="w-full p-2 border rounded"></div>
-                    <div><label class="font-semibold block mb-1">Status Inicial:</label><select id="mp-status" class="w-full p-2 border rounded bg-white"><option>Aguardando Pagamento</option><option>Em Análise</option><option>Em Produção</option><option>Concluído</option></select></div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div><label class="font-semibold block mb-1">Forma de Pagamento:</label><select id="mp-pagamento" class="w-full p-2 border rounded bg-white"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option><option>Cartão de Débito</option><option>Transferência / Depósito</option><option>Crédito em Conta</option><option>A Combinar</option></select></div>
+                    <div><label class="font-semibold block mb-1">Forma de Entrega:</label><select id="mp-entrega" class="w-full p-2 border rounded bg-white"><option>Retirada no Balcão</option><option>Entrega Motoboy</option><option>Correios / Transportadora</option></select></div>
+                    <div><label class="font-semibold block mb-1">Valor Frete R$:</label><input type="number" step="0.01" id="mp-frete" value="0.00" oninput="renderizarItensPedidoManual()" class="w-full p-2 border rounded"></div>
+                    <div><label class="font-semibold block mb-1">Situação Inicial:</label><select id="mp-status" class="w-full p-2 border rounded bg-white"><option>Aguardando Pagamento</option><option>Em Análise</option><option>Em Produção</option><option>Concluído</option></select></div>
                 </div>
-
-                <div><label class="font-semibold block mb-1">Observações:</label><input type="text" id="mp-obs" placeholder="Detalhes da arte, prazo combinado, etc." class="w-full p-2 border rounded"></div>
-
-                <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t">
-                    <div class="text-sm font-bold">Total do Pedido: <span id="mp-total-txt" class="text-emerald-700 text-base">R$ 0,00</span></div>
-                    <button type="button" onclick="mudarAbaAdmin('pedidos')" class="bg-[#db2777] text-white px-4 py-2 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="bg-[#48B156] hover:bg-emerald-600 text-white px-5 py-2 rounded font-bold">Finalizar Pedido</button>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="font-semibold block mb-1">Endereço / Local de Entrega:</label><input type="text" id="mp-endereco" placeholder="Opcional se for retirada no balcão" class="w-full p-2 border rounded"></div>
+                    <div><label class="font-semibold block mb-1">Observação do Pedido:</label><input type="text" id="mp-obs" placeholder="Detalhes da arte, prazo ou acabamento..." class="w-full p-2 border rounded"></div>
+                </div>
+                <div class="border-t pt-3 flex flex-wrap justify-between items-center gap-3">
+                    <button type="button" onclick="mudarAbaAdmin('pedidos')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm font-bold">Total: <strong id="mp-total-txt" class="text-lg text-emerald-700">R$ 0,00</strong></span>
+                        <button type="submit" class="bg-[#48B156] hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded">Finalizar Pedido</button>
+                    </div>
                 </div>
             </form>
         </section>
-            <div class="bg-white border px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2"><a href="javascript:void(0)" onclick="mudarAbaAdmin('pedidos')" class="text-blue-600 hover:underline">Pedidos</a> / <span class="font-semibold">+ Adicionar Pedido</span></div>
-            <form onsubmit="salvarPedidoManualFirebase(event)" class="bg-white border rounded p-5 space-y-4 text-xs shadow-sm">
-                <strong class="block text-sm border-b pb-2 text-[#075669]">+ Adicionar Pedido Manual</strong>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div><label class="font-semibold block mb-1">Cliente:</label><select id="mp-cliente" onchange="aoSelecionarClienteMP(this.value)" class="w-full p-2 border rounded bg-white"></select></div>
-                    <div><label class="font-semibold block mb-1">Tipo:</label><input type="text" id="mp-tipo-cli" readonly placeholder="Cliente Balcão / PF" class="w-full p-2 border rounded bg-slate-100"></div>
-                    <div><label class="font-semibold block mb-1">Crédito disponível:</label><input type="text" id="mp-credito-cli" readonly placeholder="R$ 0,00" class="w-full p-2 border rounded bg-slate-100"></div>
-                </div>
 
-                <div class="border rounded p-3 bg-slate-50 space-y-3">
-                    <div class="font-bold text-slate-700">Adicionar Item ao Pedido</div>
-                    <div>
-                        <label class="font-semibold block mb-1 text-[11px] text-slate-500">Puxar do catálogo (opcional):</label>
-                        <select id="mp-prod-sel" onchange="aoSelecionarProdMP(this.value)" class="w-full p-2 border rounded bg-white"></select>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-                        <div class="md:col-span-6"><label class="font-semibold block mb-1">Descrição / Nome do Produto:*</label><input type="text" id="mp-item-nome" placeholder="Ex: Caneca Personalizada, Banner 1x1m..." class="w-full p-2 border rounded bg-white"></div>
-                        <div class="md:col-span-3"><label class="font-semibold block mb-1">Valor Unitário (R$):*</label><input type="number" step="0.01" min="0" id="mp-item-valor" placeholder="0.00" class="w-full p-2 border rounded bg-white font-bold text-emerald-700"></div>
-                        <div class="md:col-span-1"><label class="font-semibold block mb-1">Qtd:</label><input type="number" id="mp-prod-qtd" value="1" min="1" class="w-full p-2 border rounded bg-white"></div>
-                        <div class="md:col-span-2"><button type="button" onclick="adicionarItemPedidoManual()" class="w-full bg-[#2563eb] hover:bg-blue-700 text-white py-2 rounded font-bold">+ Inserir Item</button></div>
-                    </div>
-                    <div id="mp-itens-lista" class="space-y-1.5 pt-1"></div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t">
-                    <div><label class="font-semibold block mb-1">Forma de Pagamento:</label><select id="mp-forma-pag" class="w-full p-2 border rounded bg-white"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option><option>Cartão de Débito</option><option>Transferência</option><option>Crédito Cliente</option></select></div>
-                    <div><label class="font-semibold block mb-1">Entrega:</label><select id="mp-entrega" class="w-full p-2 border rounded bg-white"><option>Balcão de Retirada</option><option>Entrega / Motoboy</option><option>Correios</option></select></div>
-                    <div><label class="font-semibold block mb-1">Frete (R$):</label><input type="number" step="0.01" min="0" id="mp-frete" value="0.00" oninput="recalcularTotalMP()" class="w-full p-2 border rounded"></div>
-                    <div><label class="font-semibold block mb-1">Status Inicial:</label><select id="mp-status" class="w-full p-2 border rounded bg-white"><option>Aguardando Pagamento</option><option>Em Análise</option><option>Em Produção</option><option>Concluído</option></select></div>
-                </div>
-
-                <div><label class="font-semibold block mb-1">Observações:</label><input type="text" id="mp-obs" placeholder="Detalhes da arte, prazo combinado, etc." class="w-full p-2 border rounded"></div>
-
-                <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t">
-                    <div class="text-sm font-bold">Total do Pedido: <span id="mp-total-txt" class="text-emerald-700 text-base">R$ 0,00</span></div>
-                    <button type="button" onclick="mudarAbaAdmin('pedidos')" class="bg-[#db2777] text-white px-4 py-2 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="bg-[#48B156] hover:bg-emerald-600 text-white px-5 py-2 rounded font-bold">Finalizar Pedido</button>
-                </div>
-            </form>
-        </section>
+        <!-- CLIENTES -->
         <section id="secao-admin-clientes" class="hidden space-y-4"><div class="flex flex-wrap justify-between gap-3"><input type="text" id="busca-cliente" oninput="renderizarTabelaClientes()" placeholder="Busca Avançada" class="px-3 py-1.5 border rounded text-xs w-64"><div class="flex flex-wrap gap-1.5 text-xs"><button onclick="document.getElementById('modal-indicador').classList.remove('hidden')" class="bg-[#eab308] text-white font-bold px-3 py-1.5 rounded">$ Indicador</button><button onclick="document.getElementById('modal-revendedor').classList.remove('hidden')" class="bg-[#9d174d] text-white font-bold px-3 py-1.5 rounded">$ Revendedor</button><button onclick="exportarCsvClientes()" class="bg-[#48B156] text-white font-bold px-3 py-1.5 rounded">Exportar</button><button onclick="abrirFormCliente()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">+ Adicionar</button></div></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Tipo</th><th class="p-3">Nome</th><th class="p-3">Telefone</th><th class="p-3">E-mail</th><th class="p-3">Cidade/UF</th><th class="p-3">Créditos</th><th class="p-3 text-center">Ação</th></tr></thead><tbody id="tabela-admin-clientes-body" class="divide-y"></tbody></table></div></section>
         <section id="secao-admin-cliente-form" class="hidden space-y-3"><form onsubmit="salvarClienteFirebase(event)" class="bg-white border rounded p-5 space-y-4 text-xs"><input type="hidden" id="cli-edit-id"><div class="flex gap-6 font-bold bg-slate-100 p-3 rounded"><label><input type="radio" name="cli-tipo" value="Pessoa Física" checked onchange="alternarTipoClienteForm()"> Pessoa Física</label><label><input type="radio" name="cli-tipo" value="Pessoa Jurídica" onchange="alternarTipoClienteForm()"> Pessoa Jurídica</label></div><div id="campos-cli-pf" class="grid grid-cols-1 md:grid-cols-3 gap-3"><input type="text" id="cli-nome" placeholder="Nome *" class="p-2 border rounded"><input type="email" id="cli-email-pf" placeholder="Email *" class="p-2 border rounded"><input type="text" id="cli-cpf" placeholder="CPF *" class="p-2 border rounded"></div><div id="campos-cli-pj" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3"><input type="text" id="cli-razao" placeholder="Razão Social *" class="p-2 border rounded"><input type="text" id="cli-fantasia" placeholder="Nome Fantasia *" class="p-2 border rounded"><input type="text" id="cli-cnpj" placeholder="CNPJ *" class="p-2 border rounded"></div><div class="grid grid-cols-1 md:grid-cols-4 gap-3"><input type="text" id="cli-wpp" required placeholder="WhatsApp *" class="p-2 border rounded"><input type="text" id="cli-cep" onblur="buscarCepCliente(this.value)" placeholder="CEP" class="p-2 border rounded"><input type="text" id="cli-logradouro" placeholder="Logradouro" class="p-2 border rounded"><input type="text" id="cli-cidade" placeholder="Cidade" class="p-2 border rounded"></div><div class="flex justify-end gap-2"><button type="submit" class="bg-[#2563eb] text-white font-bold px-5 py-2 rounded">Salvar</button><button type="button" onclick="mudarAbaAdmin('clientes')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button></div></form></section>
 
@@ -436,7 +417,8 @@
             </div>
         </section>
     </main>
-  <!-- MODAIS -->
+
+    <!-- MODAIS -->
     <div id="modal-indicador" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-lg max-w-md w-full p-5 space-y-3 text-xs"><h3 class="font-bold border-b pb-2">Indicador</h3><div id="lista-indicadores-box" class="space-y-1"></div><div class="flex gap-2"><input id="novo-indicador-nome" placeholder="Nome" class="flex-1 p-2 border rounded"><button onclick="adicionarIndicador()" class="bg-[#2563eb] text-white px-3 rounded font-bold">+ Adicionar</button></div><div class="flex justify-end gap-2"><button onclick="salvarIndicadoresFirebase()" class="bg-[#48B156] text-white px-4 py-1.5 rounded font-bold">Salvar</button><button onclick="fecharModal('modal-indicador')" class="bg-[#db2777] text-white px-4 py-1.5 rounded">Fechar</button></div></div></div>
     <div id="modal-revendedor" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-lg max-w-xl w-full p-5 space-y-3 text-xs"><h3 class="font-bold border-b pb-2">Cadastro de Revendedor</h3><div id="box-niveis-revendedor" class="space-y-2"></div><div class="flex justify-end gap-2"><button onclick="salvarRevendedoresFirebase()" class="bg-[#2563eb] text-white px-4 py-1.5 rounded font-bold">Salvar</button><button onclick="fecharModal('modal-revendedor')" class="bg-[#db2777] text-white px-4 py-1.5 rounded">Fechar</button></div></div></div>
     <div id="modal-hist-credito" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-lg max-w-3xl w-full p-5 space-y-3 text-xs"><div class="flex justify-between border-b pb-2"><b>Histórico (<span id="hist-saldo-total">R$ 0,00</span>)</b><button onclick="fecharModal('modal-hist-credito')">&times;</button></div><table class="w-full text-left"><thead><tr class="border-b font-bold"><th class="p-2">Data</th><th class="p-2">Cliente</th><th class="p-2">Descrição</th><th class="p-2">Valor</th><th class="p-2">Saldo</th></tr></thead><tbody id="tbody-hist-credito"></tbody></table></div></div>
@@ -610,26 +592,33 @@
         let adminPedidos=[],mpItens=[];
         db.collection("pedidos").orderBy("criadoEm","desc").onSnapshot(snap=>{adminPedidos=snap.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('card-home-pedidos-qtd').innerText=adminPedidos.length;let fat=0,qAg=0,qAn=0,qPr=0,qCo=0,vAg=0,vAn=0,vPr=0,vCo=0;adminPedidos.forEach(p=>{const v=parseFloat(p.valor_total||0);fat+=v;const s=p.status||'Aguardando Pagamento';if(s==='Aguardando Pagamento'){qAg++;vAg+=v;}else if(s==='Em Análise'){qAn++;vAn+=v;}else if(s==='Em Produção'){qPr++;vPr+=v;}else if(s==='Concluído'){qCo++;vCo+=v;}});document.getElementById('card-home-faturamento-total').innerText=`R$ ${fat.toFixed(2)}`;document.getElementById('ind-qtd-concluido').innerText=qCo;document.getElementById('ind-val-concluido').innerText=`R$ ${vCo.toFixed(2)}`;document.getElementById('ind-qtd-aguardando').innerText=qAg;document.getElementById('ind-val-aguardando').innerText=`R$ ${vAg.toFixed(2)}`;document.getElementById('ind-qtd-producao').innerText=qPr;document.getElementById('ind-val-producao').innerText=`R$ ${vPr.toFixed(2)}`;document.getElementById('ind-qtd-analise').innerText=qAn;document.getElementById('ind-val-analise').innerText=`R$ ${vAn.toFixed(2)}`;document.getElementById('ind-qtd-transporte').innerText=adminPedidos.length;document.getElementById('ind-val-transporte').innerText=`R$ ${fat.toFixed(2)}`;renderizarTabelaPedidos();renderizarRelatorioVendas();});
         function renderizarTabelaPedidos(){const tb=document.getElementById('tabela-admin-pedidos-body');if(!tb)return;const q=(document.getElementById('busca-pedido')?.value||'').toLowerCase(),f=adminPedidos.filter(p=>!q||(p.codigo||'').toLowerCase().includes(q)||(p.cliente_nome||'').toLowerCase().includes(q));tb.innerHTML=f.map(p=>{const st=p.status||'Aguardando Pagamento',bg=st==='Concluído'||st==='Em Produção'?'bg-[#e6f4ea]':st==='Em Análise'?'bg-[#fef7e0]':'bg-[#fce8e6]';return`<tr class="${bg} border-b"><td class="p-3 font-bold">#${p.codigo||'---'}<span class="block text-[10px] font-normal">${p.dataTexto||''}</span></td><td class="p-3"><b>${p.cliente_nome||'Visitante'}</b><span class="block text-amber-400 text-[10px]">★★★★★</span></td><td class="p-3">${p.forma_pagamento||'PIX'}</td><td class="p-3"><select onchange="db.collection('pedidos').doc('${p.id}').update({status:this.value})" class="p-1 border rounded bg-white text-[10px] font-bold"><option ${st==='Aguardando Pagamento'?'selected':''}>Aguardando Pagamento</option><option ${st==='Em Análise'?'selected':''}>Em Análise</option><option ${st==='Em Produção'?'selected':''}>Em Produção</option><option ${st==='Em Transporte'?'selected':''}>Em Transporte</option><option ${st==='Concluído'?'selected':''}>Concluído</option></select></td><td class="p-3 text-[11px]">${p.endereco||'Balcão'}</td><td class="p-3 font-bold">R$ ${parseFloat(p.valor_total||0).toFixed(2)}</td><td class="p-3 text-center"><button onclick="abrirOSPedido('${p.id}')" class="border bg-white px-2 py-1 rounded"><i class="fa-solid fa-eye"></i></button> <button onclick="if(confirm('Apagar?'))db.collection('pedidos').doc('${p.id}').delete()" class="border bg-white px-2 py-1 rounded text-red-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;}).join('');}
-        function abrirOSPedido(id){const p=adminPedidos.find(x=>x.id===id);if(!p)return;document.getElementById('os-ped-codigo').innerText=`ORDEM DE SERVIÇO #${p.codigo}`;document.getElementById('os-ped-cliente').innerText=`Cliente: ${p.cliente_nome} | Tel: ${p.cliente_wpp||'-'}`;document.getElementById('os-ped-endereco').innerText=`Entrega: ${p.endereco||'Retirada'}`;document.getElementById('os-ped-pagamento').innerText=`Pagamento: ${p.forma_pagamento||'PIX'}`;document.getElementById('os-ped-total').innerText=`TOTAL: R$ ${parseFloat(p.valor_total||0).toFixed(2)}`;document.getElementById('btn-os-wpp').href=`https://wa.me/55${(p.cliente_wpp||'').replace(/\D/g,'')}`;document.getElementById('container-itens-os-admin').innerHTML=(p.itens||[]).map(it=>`<div class="p-2 bg-slate-50 border rounded flex justify-between"><span><b>${it.nome}</b> (${it.qtd}x)</span><b>R$ ${(it.preco*it.qtd).toFixed(2)}</b></div>`).join('');document.getElementById('modal-admin-os-pedido').classList.remove('hidden');}
+        function abrirOSPedido(id){const p=adminPedidos.find(x=>x.id===id);if(!p)return;document.getElementById('os-ped-codigo').innerText=`ORDEM DE SERVIÇO #${p.codigo}`;document.getElementById('os-ped-cliente').innerText=`Cliente: ${p.cliente_nome} | Tel: ${p.cliente_wpp||'-'}`;document.getElementById('os-ped-endereco').innerText=`Entrega: ${p.endereco||'Retirada'}`;document.getElementById('os-ped-pagamento').innerText=`Pagamento: ${p.forma_pagamento||'PIX'}`;document.getElementById('os-ped-total').innerText=`TOTAL: R$ ${parseFloat(p.valor_total||0).toFixed(2)}`;document.getElementById('btn-os-wpp').href=`https://wa.me/55${(p.cliente_wpp||'').replace(/\D/g,'')}`;document.getElementById('container-itens-os-admin').innerHTML=(p.itens||[]).map(it=>`<div class="p-2 bg-slate-50 border rounded flex justify-between"><span><b>${it.nome}</b> (${it.qtd}x)</span><b>R$ ${(it.preco*it.qtd).toFixed(2)}</b></div>`).join('')+(p.observacao?`<div class="p-2 bg-amber-50 border border-amber-200 rounded"><b>Observação:</b> ${p.observacao}</div>`:'');document.getElementById('modal-admin-os-pedido').classList.remove('hidden');}
         function exportarCsvPedidos(){baixarCsv("pedidos.csv","Codigo;Cliente;Total;Status\n"+adminPedidos.map(p=>`${p.codigo};${p.cliente_nome};${p.valor_total};${p.status}`).join("\n"));}
-      function abrirTelaAddPedido(){
+
+        function abrirTelaAddPedido(){
             mpItens=[];
-            document.getElementById('mp-cliente').innerHTML='<option value="">Cliente Avulso / Balcão</option>'+listaClientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
-            document.getElementById('mp-prod-sel').innerHTML='<option value="">-- Digitar item manual abaixo --</option>'+adminProdutos.map(p=>`<option value="${p.id}">${p.nome} - R$ ${parseFloat(p.preco||0).toFixed(2)}</option>`).join('');
-            document.getElementById('mp-tipo-cli').value='Avulso / Balcão';
+            document.getElementById('mp-cliente').innerHTML='<option value="">-- Cliente Avulso / Balcão --</option>'+listaClientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+            document.getElementById('mp-cliente-nome').value='';
+            document.getElementById('mp-cliente-wpp').value='';
+            document.getElementById('mp-tipo-cli').value='Avulso';
             document.getElementById('mp-credito-cli').value='R$ 0,00';
+            document.getElementById('mp-prod-sel').innerHTML='<option value="">-- Digitar item manualmente --</option>'+adminProdutos.map(p=>`<option value="${p.id}">${p.nome} - R$ ${parseFloat(p.preco||0).toFixed(2)}</option>`).join('');
             document.getElementById('mp-item-nome').value='';
-            document.getElementById('mp-item-valor').value='';
             document.getElementById('mp-prod-qtd').value=1;
+            document.getElementById('mp-item-valor').value='0.00';
             document.getElementById('mp-frete').value='0.00';
+            document.getElementById('mp-endereco').value='';
             document.getElementById('mp-obs').value='';
-            recalcularTotalMP();
+            renderizarItensPedidoManual();
             mudarAbaAdmin('pedido-add');
         }
         function aoSelecionarClienteMP(cid){
             const c=listaClientes.find(x=>x.id===cid);
-            document.getElementById('mp-tipo-cli').value=c?(c.tipo||'Pessoa Física'):'Avulso / Balcão';
+            document.getElementById('mp-cliente-nome').value=c?(c.nome||''):'';
+            document.getElementById('mp-cliente-wpp').value=c?(c.whatsapp||''):'';
+            document.getElementById('mp-tipo-cli').value=c?(c.tipo||'Pessoa Física'):'Avulso';
             document.getElementById('mp-credito-cli').value=c?`R$ ${parseFloat(c.creditos||0).toFixed(2)}`:'R$ 0,00';
+            if(c&&c.logradouro)document.getElementById('mp-endereco').value=`${c.logradouro}${c.cidade?', '+c.cidade:''}`;
         }
         function aoSelecionarProdMP(pid){
             const p=adminProdutos.find(x=>x.id===pid);
@@ -640,53 +629,54 @@
         }
         function adicionarItemPedidoManual(){
             const nome=document.getElementById('mp-item-nome').value.trim();
-            const preco=parseFloat(document.getElementById('mp-item-valor').value||0);
             const qtd=parseInt(document.getElementById('mp-prod-qtd').value||1);
-            if(!nome){alert("Digite o nome do produto ou serviço!");return;}
-            if(isNaN(preco)||preco<=0){alert("Digite um valor maior que R$ 0,00!");return;}
+            const preco=parseFloat(document.getElementById('mp-item-valor').value||0);
+            if(!nome){alert('Informe o nome do item ou selecione um produto cadastrado!');return;}
+            if(qtd<=0||isNaN(preco)||preco<0){alert('Quantidade ou valor inválido!');return;}
             mpItens.push({nome,preco,qtd});
-            document.getElementById('mp-item-nome').value='';
-            document.getElementById('mp-item-valor').value='';
-            document.getElementById('mp-prod-qtd').value=1;
             document.getElementById('mp-prod-sel').value='';
-            recalcularTotalMP();
+            document.getElementById('mp-item-nome').value='';
+            document.getElementById('mp-prod-qtd').value=1;
+            document.getElementById('mp-item-valor').value='0.00';
+            renderizarItensPedidoManual();
         }
-        function recalcularTotalMP(){
+        function renderizarItensPedidoManual(){
+            const lista=document.getElementById('mp-itens-lista');
             let sub=0;
-            document.getElementById('mp-itens-lista').innerHTML=mpItens.map((it,i)=>{
-                sub+=it.preco*it.qtd;
-                return `<div class="p-2 bg-white border rounded flex justify-between items-center"><span><b>${it.nome}</b> (${it.qtd}x R$ ${it.preco.toFixed(2)})</span><div class="flex items-center gap-3"><b>R$ ${(it.preco*it.qtd).toFixed(2)}</b><button type="button" onclick="mpItens.splice(${i},1);recalcularTotalMP()" class="text-red-500 font-bold">✕</button></div></div>`;
+            lista.innerHTML=mpItens.length===0?'<div class="text-slate-400 italic p-2 border rounded bg-white">Nenhum item inserido ainda.</div>':mpItens.map((it,i)=>{
+                const st=it.preco*it.qtd;sub+=st;
+                return `<div class="p-2 bg-white border rounded flex justify-between items-center"><span><b>${it.nome}</b> (${it.qtd}x R$ ${it.preco.toFixed(2)})</span><div class="flex items-center gap-3"><b>R$ ${st.toFixed(2)}</b><button type="button" onclick="mpItens.splice(${i},1);renderizarItensPedidoManual()" class="text-red-500 font-bold px-1">✕</button></div></div>`;
             }).join('');
             const frete=parseFloat(document.getElementById('mp-frete')?.value||0);
             document.getElementById('mp-total-txt').innerText=`R$ ${(sub+frete).toFixed(2)}`;
         }
         async function salvarPedidoManualFirebase(e){
             e.preventDefault();
-            const nomeAvulso=document.getElementById('mp-item-nome').value.trim();
-            const valAvulso=parseFloat(document.getElementById('mp-item-valor').value||0);
-            if(mpItens.length===0 && nomeAvulso && valAvulso>0){
-                mpItens.push({nome:nomeAvulso,preco:valAvulso,qtd:parseInt(document.getElementById('mp-prod-qtd').value||1)});
-            }
-            if(mpItens.length===0){alert("Adicione ao menos 1 item com nome e valor!");return;}
-            const c=listaClientes.find(x=>x.id===document.getElementById('mp-cliente').value);
+            if(mpItens.length===0){alert('Adicione pelo menos 1 item ao pedido!');return;}
+            const cid=document.getElementById('mp-cliente').value;
+            const c=listaClientes.find(x=>x.id===cid);
+            const cliNome=document.getElementById('mp-cliente-nome').value.trim()||(c?c.nome:'Balcão');
+            const cliWpp=document.getElementById('mp-cliente-wpp').value.trim()||(c?c.whatsapp:'');
             const frete=parseFloat(document.getElementById('mp-frete').value||0);
-            const t=mpItens.reduce((s,x)=>s+x.preco*x.qtd,0)+frete;
+            const total=mpItens.reduce((s,x)=>s+x.preco*x.qtd,0)+frete;
+            const entregaTipo=document.getElementById('mp-entrega').value;
+            const endTxt=document.getElementById('mp-endereco').value.trim();
             await db.collection("pedidos").add({
                 codigo:Math.random().toString(36).substring(2,8).toUpperCase(),
-                cliente_nome:c?c.nome:'Cliente Balcão',
-                cliente_doc:c?(c.documento||''):'',
-                cliente_wpp:c?(c.whatsapp||''):'',
-                endereco:document.getElementById('mp-entrega').value,
-                forma_pagamento:document.getElementById('mp-forma-pag').value,
-                status:document.getElementById('mp-status').value,
-                obs:document.getElementById('mp-obs').value.trim(),
-                frete:frete,
-                valor_total:t,
+                cliente_id:cid||'',
+                cliente_nome:cliNome,
+                cliente_wpp:cliWpp,
+                valor_frete:frete,
+                valor_total:total,
                 itens:mpItens,
+                status:document.getElementById('mp-status').value,
+                forma_pagamento:document.getElementById('mp-pagamento').value,
+                endereco:endTxt?`${entregaTipo} - ${endTxt}`:entregaTipo,
+                observacao:document.getElementById('mp-obs').value.trim(),
                 criadoEm:firebase.firestore.FieldValue.serverTimestamp(),
                 dataTexto:new Date().toLocaleDateString('pt-BR')
             });
-            alert("Pedido lançado com sucesso!");
+            alert('Pedido lançado com sucesso!');
             mudarAbaAdmin('pedidos');
         }
 
@@ -751,6 +741,7 @@
 
         // OUTROS & PRODUTOS COMPLETO
         let listaCategorias=[],listaAcabamentos=[],listaNewsletter=[],popupsNews=[],listaCompreJunto=[],listaCupons=[],adminProdutos=[],pfImagensTemp=['','','',''],pfGabaritos={cdr:'',psd:'',ai:''},listaSrvAdicionais=[],listaVariacoes=[],tiposVarTemp=[];
+      let listaCategorias=[],listaAcabamentos=[],listaNewsletter=[],popupsNews=[],listaCompreJunto=[],listaCupons=[],adminProdutos=[],pfImagensTemp=['','','',''],pfGabaritos={cdr:'',psd:'',ai:''},listaSrvAdicionais=[],listaVariacoes=[],tiposVarTemp=[];
         db.collection("categorias").onSnapshot(s=>{listaCategorias=s.docs.map(d=>({id:d.id,...d.data()}));const dl=document.getElementById('datalist-categorias');if(dl)dl.innerHTML=listaCategorias.map(c=>`<option value="${c.nome}">`).join('');renderizarTabelaCategorias();});
         function renderizarTabelaCategorias(){const tb=document.getElementById('tabela-categorias-body'),q=(document.getElementById('busca-cat')?.value||'').toLowerCase();if(tb)tb.innerHTML=listaCategorias.filter(c=>!q||c.nome.toLowerCase().includes(q)).map(c=>`<tr><td class="p-3 font-bold">${c.nome}</td><td class="p-3">${c.pai||'-'}</td><td class="p-3 text-center"><button onclick="abrirFormCategoria('${c.id}')" class="border px-2 py-1 rounded text-blue-600">Editar</button></td></tr>`).join('');}
         function abrirFormCategoria(id=''){const c=id?listaCategorias.find(x=>x.id===id):null;document.getElementById('cat-edit-id').value=c?c.id:'';document.getElementById('cat-nome').value=c?c.nome:'';document.getElementById('cat-pai').value=c?(c.pai||''):'';document.getElementById('cat-slug').value=c?(c.slug||''):'';mudarAbaAdmin('categoria-form');}
@@ -891,4 +882,3 @@
     </script>
 </body>
 </html>
-
