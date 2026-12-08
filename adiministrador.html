@@ -7,27 +7,28 @@
     <link rel="icon" type="image/x-icon" href="https://phsublime.sistograf.net/storage/logos/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <style>
-        body { font-family: 'Open Sans', sans-serif; background-color: #f4f6f9; color: #1e293b; }
+        body { font-family: 'Open Sans', sans-serif; background-color: #f4f6f9; color: #334155; }
         h1, h2, h3, h4, .font-heading { font-family: 'Roboto', sans-serif; }
         .circulo-indicador {
             width: 115px; height: 115px; border-radius: 50%;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             border: 8px solid; background: #fff; margin: 0 auto;
         }
+        .layout-thumb.selected { border: 2px solid #dc2626 !important; box-shadow: 0 0 0 2px rgba(220,38,38,0.2); }
         @media print { header, .no-print { display: none !important; } }
     </style>
 </head>
 <body class="bg-[#f4f6f9] min-h-screen flex flex-col justify-between">
 
-    <!-- TELA DE SENHA (SENHA PADRÃO: ph2026) -->
-    <div id="tela-login-admin" class="fixed inset-0 bg-[#003859] z-[2000] flex items-center justify-center p-4">
+    <!-- TELA DE SENHA (SENHA: ph2026) -->
+    <div id="tela-login-admin" class="fixed inset-0 bg-[#075669] z-[2000] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center">
-            <div class="w-14 h-14 mx-auto bg-blue-50 rounded-2xl flex items-center justify-center border border-blue-200">
-                <i class="fa-solid fa-lock text-2xl text-[#003859]"></i>
+            <div class="w-14 h-14 mx-auto bg-cyan-50 rounded-2xl flex items-center justify-center border border-cyan-200">
+                <i class="fa-solid fa-lock text-2xl text-[#075669]"></i>
             </div>
             <div>
                 <h2 class="text-lg font-black text-slate-900 font-heading uppercase">Acesso Restrito</h2>
@@ -36,128 +37,345 @@
             <form onsubmit="verificarSenhaAdmin(event)" class="space-y-3 text-left">
                 <div>
                     <label class="text-xs font-bold text-slate-700 block mb-1">Senha de Acesso</label>
-                    <input type="password" id="input-senha-admin" required placeholder="Digite a senha..." class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-blue-600">
+                    <input type="password" id="input-senha-admin" required placeholder="Digite a senha..." class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-[#075669]">
                 </div>
                 <p id="msg-erro-login" class="hidden text-xs text-red-600 font-bold text-center">Senha incorreta!</p>
-                <button type="submit" class="w-full bg-[#003859] hover:bg-blue-900 text-white font-black py-3 rounded-xl text-xs uppercase shadow-lg">ENTRAR NO PAINEL</button>
+                <button type="submit" class="w-full bg-[#075669] hover:opacity-90 text-white font-black py-3 rounded-xl text-xs uppercase shadow-lg">ENTRAR NO PAINEL</button>
             </form>
         </div>
     </div>
 
-    <!-- CABEÇALHO -->
-    <header class="bg-[#003859] text-white text-xs shadow-md sticky top-0 z-40 border-b border-blue-900">
-        <div class="max-w-[1536px] mx-auto px-4 py-2.5 flex items-center justify-between">
+    <!-- CABEÇALHO ESTILO SISTOGRAF -->
+    <header class="bg-[#075669] text-white text-xs shadow-md sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-4 py-2 flex items-center justify-between">
             <div class="flex items-center gap-6">
-                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="flex items-center gap-2 font-black tracking-wider text-sm">
-                    <i class="fa-solid fa-circle-user text-amber-400 text-base"></i>
-                    <span>Painel Admin PHSUBLIME</span>
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="flex items-center gap-2 font-bold text-sm hover:opacity-90">
+                    <i class="fa-solid fa-circle-user text-base"></i>
+                    <span>Painel Administrador</span>
                 </a>
-                <nav class="hidden md:flex items-center gap-4 font-bold text-slate-100">
-                    <button onclick="mudarAbaAdmin('inicio')" class="hover:text-amber-300">Início</button>
-                    <button onclick="mudarAbaAdmin('pedidos')" class="hover:text-amber-300">Pedidos</button>
-                    <button onclick="mudarAbaAdmin('produtos')" class="hover:text-amber-300">Produtos</button>
-                    <button onclick="mudarAbaAdmin('clientes')" class="hover:text-amber-300">Clientes</button>
-                    <button onclick="mudarAbaAdmin('relatorios')" class="hover:text-amber-300">Relatórios</button>
-                    <button onclick="abrirModalCupons()" class="hover:text-amber-300">Cupons</button>
+
+                <nav class="hidden md:flex items-center gap-5 font-semibold text-slate-100">
+                    <div class="relative group">
+                        <button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-dollar-sign text-[10px]"></i> Vendas <i class="fa-solid fa-caret-down text-[9px]"></i></button>
+                        <div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-44 z-50 space-y-1">
+                            <button onclick="mudarAbaAdmin('pedidos')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-receipt text-amber-500"></i> Pedidos</button>
+                            <button onclick="mudarAbaAdmin('clientes')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-address-book text-blue-600"></i> Clientes</button>
+                            <button onclick="mudarAbaAdmin('relatorios')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-chart-line text-purple-600"></i> Relatórios</button>
+                        </div>
+                    </div>
+
+                    <div class="relative group">
+                        <button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-basket-shopping text-[10px]"></i> Produtos <i class="fa-solid fa-caret-down text-[9px]"></i></button>
+                        <div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-44 z-50 space-y-1">
+                            <button onclick="mudarAbaAdmin('produtos')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-list text-blue-600"></i> Listar Produtos</button>
+                            <button onclick="abrirModalFormProduto()" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-plus text-emerald-600"></i> Criar Produto</button>
+                        </div>
+                    </div>
+
+                    <div class="relative group">
+                        <button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-bullhorn text-[10px]"></i> Outros <i class="fa-solid fa-caret-down text-[9px]"></i></button>
+                        <div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-44 z-50 space-y-1">
+                            <button onclick="abrirModalCupons()" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-ticket text-purple-600"></i> Cupons</button>
+                            <button onclick="mudarAbaAdmin('aparencia')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-paintbrush text-amber-500"></i> Aparência da Loja</button>
+                        </div>
+                    </div>
+
+                    <a href="loja.html" target="_blank" class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-store text-[10px]"></i> Ver Loja Online</a>
                 </nav>
             </div>
 
+            <!-- ÍCONES DA DIREITA -->
             <div class="flex items-center gap-2 relative">
-                <a href="loja.html" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">
-                    <i class="fa-solid fa-store"></i> Ver Loja Online
-                </a>
-                <button onclick="toggleConfigDropdown()" title="Configurações" class="w-8 h-8 rounded-full bg-blue-900 hover:bg-amber-400 hover:text-blue-950 flex items-center justify-center border border-blue-700">
-                    <i class="fa-solid fa-gear"></i>
-                </button>
-                <button onclick="sairAdmin()" title="Bloquear Painel" class="w-8 h-8 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                </button>
+                <span class="hidden sm:inline text-xs font-semibold text-slate-100 mr-1">PHSUBLIME</span>
+                <button onclick="mudarAbaAdmin('relatorios')" title="Financeiro" class="w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-dollar-sign text-[11px]"></i></button>
+                <button onclick="mudarAbaAdmin('pedidos')" title="Mensagens / Pedidos" class="w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-comments text-[11px]"></i></button>
+                <button onclick="toggleConfigDropdown()" title="Configurações" class="w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-gear text-[11px]"></i></button>
+                <button onclick="sairAdmin()" title="Sair" class="w-7 h-7 rounded-full border border-white/50 hover:bg-red-500 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-[11px]"></i></button>
 
-                <!-- MENU DA ENGRENAGEM -->
-                <div id="dropdown-config-menu" class="hidden absolute right-0 top-11 bg-white text-slate-800 rounded-2xl shadow-2xl border p-4 z-50 w-72 space-y-2 font-semibold">
-                    <span class="font-black text-slate-400 text-[10px] uppercase block border-b pb-1">Configurações da Loja</span>
-                    <button onclick="abrirModalDadosLoja()" class="w-full text-left hover:bg-slate-100 p-2 rounded flex items-center gap-2 text-blue-900 font-bold"><i class="fa-solid fa-store text-amber-500"></i> Dados da Loja, PIX e Senha</button>
-                    <button onclick="abrirModalAparencia()" class="w-full text-left hover:bg-slate-100 p-2 rounded flex items-center gap-2"><i class="fa-solid fa-paintbrush text-purple-600"></i> Cores e Aparência</button>
-                    <button onclick="abrirModalFrete()" class="w-full text-left hover:bg-slate-100 p-2 rounded flex items-center gap-2"><i class="fa-solid fa-truck text-cyan-600"></i> Frete e Balcão de Retirada</button>
-                    <button onclick="abrirModalCupons(); fecharDropdown();" class="w-full text-left hover:bg-slate-100 p-2 rounded flex items-center gap-2"><i class="fa-solid fa-ticket text-emerald-600"></i> Gerenciar Cupons</button>
-                    <a href="loja.html" target="_blank" class="w-full text-left hover:bg-emerald-50 p-2 rounded flex items-center gap-2 text-emerald-700 font-bold border-t pt-2"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Loja Online</a>
+                <!-- MENU DROPDOWN 2 COLUNAS (IGUAL À FOTO 1) -->
+                <div id="dropdown-config-menu" class="hidden absolute right-0 top-10 bg-white text-slate-700 rounded-lg shadow-2xl border border-slate-200 p-5 z-50 w-[340px] sm:w-[400px]">
+                    <div class="grid grid-cols-2 gap-4 text-xs">
+                        <div class="space-y-1.5">
+                            <div class="font-bold text-slate-500 border-b pb-1 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-pen"></i> Personalização</div>
+                            <button onclick="mudarAbaAdmin('aparencia'); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-solid fa-paintbrush w-4 text-slate-500"></i> Aparência da Loja</button>
+                            <button onclick="abrirModalEmBreve('Logo')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><span class="w-4 font-black text-[10px]">TM</span> Logo</button>
+                            <button onclick="abrirModalEmBreve('Banners')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-image w-4 text-slate-500"></i> Banners</button>
+                            <button onclick="abrirModalEmBreve('Códigos HTML')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-code w-4 text-slate-500"></i> Códigos HTML</button>
+                            <button onclick="abrirModalEmBreve('Páginas Extras')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-file-lines w-4 text-slate-500"></i> Páginas Extras</button>
+                            <button onclick="abrirModalEmBreve('Controle de mensagens')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-envelope w-4 text-slate-500"></i> Controle de mensagens</button>
+                            <button onclick="abrirModalEmBreve('Mensagens Whatsapp')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-brands fa-whatsapp w-4 text-emerald-600"></i> Mensagens Whatsapp</button>
+                            <button onclick="abrirModalCupons(); fecharDropdown();" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-ticket w-4 text-slate-500"></i> Campanhas / Cupons</button>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="font-bold text-slate-500 border-b pb-1 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-gears"></i> Configurações</div>
+                            <button onclick="abrirModalDadosLoja(); fecharDropdown();" class="w-full text-left hover:text-[#075669] hover:font-bold py-0.5 flex items-center gap-2"><i class="fa-solid fa-desktop w-4 text-slate-500"></i> Dados da Loja</button>
+                            <button onclick="abrirModalEmBreve('Gerais')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-globe w-4 text-slate-500"></i> Gerais</button>
+                            <button onclick="abrirModalDadosLoja(); fecharDropdown();" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-cart-shopping w-4 text-slate-500"></i> Formas de pagamento</button>
+                            <button onclick="abrirModalFrete(); fecharDropdown();" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-paper-plane w-4 text-slate-500"></i> Formas de envio</button>
+                            <button onclick="abrirModalEmBreve('Funcionários')" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-regular fa-id-card w-4 text-slate-500"></i> Funcionários</button>
+                            <button onclick="abrirModalFrete(); fecharDropdown();" class="w-full text-left hover:text-[#075669] py-0.5 flex items-center gap-2"><i class="fa-solid fa-store w-4 text-slate-500"></i> Balcões de Retirada</button>
+                            <a href="loja.html" target="_blank" class="w-full text-left text-emerald-700 font-bold hover:underline py-1 flex items-center gap-2 border-t mt-2 pt-2"><i class="fa-solid fa-arrow-up-right-from-square w-4"></i> Ver Loja Online</a>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <!-- MENU MOBILE -->
-        <div class="md:hidden flex items-center gap-2 px-4 py-2 bg-blue-950/60 border-t border-blue-900 overflow-x-auto whitespace-nowrap text-[11px] font-bold">
-            <button onclick="mudarAbaAdmin('inicio')" class="px-2.5 py-1 rounded bg-white/10">Início</button>
-            <button onclick="mudarAbaAdmin('pedidos')" class="px-2.5 py-1 rounded bg-white/10">Pedidos</button>
-            <button onclick="mudarAbaAdmin('produtos')" class="px-2.5 py-1 rounded bg-white/10">Produtos</button>
-            <button onclick="mudarAbaAdmin('clientes')" class="px-2.5 py-1 rounded bg-white/10">Clientes</button>
-            <button onclick="mudarAbaAdmin('relatorios')" class="px-2.5 py-1 rounded bg-white/10">Relatórios</button>
         </div>
     </header>
 
-    <!-- CORPO -->
-    <main class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6">
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
 
-        <!-- INÍCIO -->
-        <section id="secao-admin-inicio" class="space-y-6">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-light text-slate-700 font-heading">Bem-vindo ao <strong class="font-black text-slate-900">Painel PHSUBLIME</strong></h1>
-                <p class="text-xs text-slate-500 mt-1">Acompanhe pedidos, produtos e configurações em tempo real.</p>
+        <!-- 1. DASHBOARD INÍCIO (IGUAL À FOTO 1) -->
+        <section id="secao-admin-inicio" class="space-y-4">
+            <div class="border-b border-slate-200 pb-3">
+                <h1 class="text-2xl sm:text-3xl font-light text-slate-700 font-heading">Bem vindo ao <strong class="font-bold text-slate-800">Painel</strong> Administrador PHSUBLIME</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Veja abaixo as novidades sobre seu sistema.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div onclick="mudarAbaAdmin('pedidos')" class="bg-[#e2f0d9] border border-[#c5e0b4] p-4 rounded-xl shadow-sm cursor-pointer flex items-center justify-between">
-                    <div><span class="text-xs font-bold text-[#385723] block">Pedidos na Loja</span><strong id="card-home-pedidos-qtd" class="text-2xl font-black text-[#274015]">0</strong></div>
-                    <i class="fa-solid fa-cart-flatbed text-3xl text-[#548235]"></i>
+                <div onclick="mudarAbaAdmin('clientes')" class="bg-[#d9edf7] border border-[#bce8f1] rounded shadow-sm cursor-pointer overflow-hidden">
+                    <div class="p-4 flex items-center justify-between text-[#31708f]">
+                        <div><span class="text-xs font-semibold block">Clientes Cadastrados</span><strong id="card-home-clientes-qtd" class="text-2xl font-black">0</strong></div>
+                        <i class="fa-solid fa-comments text-4xl opacity-80"></i>
+                    </div>
+                    <div class="bg-[#cde5f2] px-4 py-1.5 text-[11px] font-bold text-[#31708f] flex justify-between"><span>Detalhes</span><span>&gt;</span></div>
                 </div>
-                <div onclick="mudarAbaAdmin('produtos')" class="bg-[#fce4e4] border border-[#f8cbad] p-4 rounded-xl shadow-sm cursor-pointer flex items-center justify-between">
-                    <div><span class="text-xs font-bold text-[#801313] block">Produtos no Firebase</span><strong id="stat-total-produtos" class="text-2xl font-black text-[#520909]">0</strong></div>
-                    <i class="fa-solid fa-box-archive text-3xl text-[#c00000]"></i>
+
+                <div onclick="mudarAbaAdmin('pedidos')" class="bg-[#dff0d8] border border-[#d6e9c6] rounded shadow-sm cursor-pointer overflow-hidden">
+                    <div class="p-4 flex items-center justify-between text-[#3c763d]">
+                        <div><span class="text-xs font-semibold block">Pedidos</span><strong id="card-home-pedidos-qtd" class="text-2xl font-black">0</strong></div>
+                        <i class="fa-solid fa-cart-shopping text-4xl opacity-80"></i>
+                    </div>
+                    <div class="bg-[#d2e8c9] px-4 py-1.5 text-[11px] font-bold text-[#3c763d] flex justify-between"><span>Detalhes</span><span>&gt;</span></div>
                 </div>
-                <div onclick="mudarAbaAdmin('clientes')" class="bg-[#dbefe8] border border-[#bcdbc7] p-4 rounded-xl shadow-sm cursor-pointer flex items-center justify-between">
-                    <div><span class="text-xs font-bold text-[#2e6854] block">Clientes da Loja</span><strong id="card-home-clientes-qtd" class="text-2xl font-black text-[#1b4334]">0</strong></div>
-                    <i class="fa-solid fa-users text-3xl text-[#3b7b68]"></i>
+
+                <div onclick="mudarAbaAdmin('produtos')" class="bg-[#f2dede] border border-[#ebccd1] rounded shadow-sm cursor-pointer overflow-hidden">
+                    <div class="p-4 flex items-center justify-between text-[#a94442]">
+                        <div><span class="text-xs font-semibold block">Produtos</span><strong id="stat-total-produtos" class="text-2xl font-black">0</strong></div>
+                        <i class="fa-solid fa-briefcase text-4xl opacity-80"></i>
+                    </div>
+                    <div class="bg-[#ebd0d0] px-4 py-1.5 text-[11px] font-bold text-[#a94442] flex justify-between"><span>Detalhes</span><span>&gt;</span></div>
                 </div>
-                <div onclick="mudarAbaAdmin('relatorios')" class="bg-[#fff2cc] border border-[#ffe699] p-4 rounded-xl shadow-sm cursor-pointer flex items-center justify-between">
-                    <div><span class="text-xs font-bold text-[#7f6000] block">Faturamento Loja</span><strong id="card-home-faturamento-total" class="text-xl font-black text-[#543f00]">R$ 0,00</strong></div>
-                    <i class="fa-solid fa-chart-line text-3xl text-[#bf9000]"></i>
+
+                <div onclick="mudarAbaAdmin('relatorios')" class="bg-[#fcf8e3] border border-[#faebcc] rounded shadow-sm cursor-pointer overflow-hidden">
+                    <div class="p-4 flex items-center justify-between text-[#8a6d3b]">
+                        <div><span class="text-xs font-semibold block">Faturamento</span><strong id="card-home-faturamento-total" class="text-xl font-black">R$ 0,00</strong></div>
+                        <i class="fa-solid fa-chart-line text-4xl opacity-80"></i>
+                    </div>
+                    <div class="bg-[#f7f1d4] px-4 py-1.5 text-[11px] font-bold text-[#8a6d3b] flex justify-between"><span>Detalhes</span><span>&gt;</span></div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                <button onclick="abrirModalFormProduto()" class="bg-white border p-4 rounded-xl shadow-sm hover:border-blue-500 flex items-center gap-3 text-left">
-                    <div class="w-10 h-10 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-plus"></i></div>
-                    <div><strong class="block text-sm text-slate-800">Novo Produto</strong><span class="text-slate-500">Adicionar item na loja</span></div>
-                </button>
-                <button onclick="abrirModalCupons()" class="bg-white border p-4 rounded-xl shadow-sm hover:border-blue-500 flex items-center gap-3 text-left">
-                    <div class="w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-ticket"></i></div>
-                    <div><strong class="block text-sm text-slate-800">Cupons de Desconto</strong><span class="text-slate-500">Criar ou apagar cupons</span></div>
-                </button>
-                <button onclick="abrirModalAparencia()" class="bg-white border p-4 rounded-xl shadow-sm hover:border-blue-500 flex items-center gap-3 text-left">
-                    <div class="w-10 h-10 bg-amber-500 text-blue-950 rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-paintbrush"></i></div>
-                    <div><strong class="block text-sm text-slate-800">Cores da Loja</strong><span class="text-slate-500">Mudar visual em tempo real</span></div>
-                </button>
+            <!-- FAIXAS INFORMATIVAS (IGUAL FOTO 1) -->
+            <div class="bg-[#d9edf7] border border-[#bce8f1] p-3.5 rounded flex items-center justify-between gap-3 text-xs text-[#31708f]">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-gift text-3xl"></i>
+                    <div><strong class="block text-sm">Cupons de Desconto</strong><span>Crie cupons promocionais para presentear seus clientes na loja online.</span></div>
+                </div>
+                <button onclick="abrirModalCupons()" class="bg-[#2563eb] hover:bg-blue-700 text-white font-bold px-4 py-1.5 rounded">Criar</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="bg-[#f2dede] border border-[#ebccd1] p-3.5 rounded flex items-center justify-between gap-3 text-[#a94442]">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-boxes-stacked text-3xl"></i>
+                        <div><strong class="block text-sm">Personalize sua Loja</strong><span>Configure as cores, menus, cards de produto e layout da sua vitrine.</span></div>
+                    </div>
+                    <button onclick="mudarAbaAdmin('aparencia')" class="bg-[#9b1c5d] hover:opacity-90 text-white font-bold px-4 py-1.5 rounded">Gerenciar</button>
+                </div>
+
+                <div class="bg-[#fcf8e3] border border-[#faebcc] p-3.5 rounded flex items-center justify-between gap-3 text-[#8a6d3b]">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-clipboard-check text-3xl"></i>
+                        <div><strong class="block text-sm">Central de Pedidos</strong><span>Veja os pedidos recebidos na loja e imprima as Ordens de Serviço.</span></div>
+                    </div>
+                    <button onclick="mudarAbaAdmin('pedidos')" class="bg-[#eab308] hover:opacity-90 text-white font-bold px-4 py-1.5 rounded">Ver</button>
+                </div>
             </div>
         </section>
 
-        <!-- PEDIDOS -->
+        <!-- 2. SEÇÃO APARÊNCIA DA LOJA (IGUAL ÀS FOTOS 2 A 7) -->
+        <section id="secao-admin-aparencia" class="hidden space-y-3">
+            <!-- BREADCRUMB -->
+            <div class="bg-white border border-slate-200 px-3 py-2 rounded text-xs text-slate-500 flex items-center gap-2">
+                <a href="javascript:void(0)" onclick="mudarAbaAdmin('inicio')" class="text-blue-600 hover:underline"><i class="fa-solid fa-gears"></i> Painel Administrador</a> /
+                <span><i class="fa-solid fa-shop"></i> Personalização</span> /
+                <span class="text-slate-700 font-semibold"><i class="fa-solid fa-pen-to-square"></i> Personalização da Loja</span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 text-sm font-semibold text-[#075669] flex items-center gap-2">
+                    <i class="fa-solid fa-shop"></i> Personalize sua loja
+                </div>
+
+                <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                    <!-- COLUNA ESQUERDA: AS 6 SANFONAS -->
+                    <div class="lg:col-span-5 border border-slate-200 rounded p-3 bg-white space-y-2.5 text-xs">
+
+                        <!-- 1. LOJA -->
+                        <div class="border border-slate-200 rounded">
+                            <button type="button" onclick="toggleSanfona('loja')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
+                                <span><i class="fa-solid fa-house mr-1.5"></i> LOJA</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="sanfona-loja" class="p-3 space-y-2.5 border-t border-slate-200">
+                                <!-- Seletor visual de Layout -->
+                                <div class="flex items-start justify-between gap-2 pb-2 border-b">
+                                    <span class="font-semibold text-slate-600 pt-2">Layout:</span>
+                                    <div class="grid grid-cols-3 gap-2 flex-1 max-w-[260px] text-center text-[10px]">
+                                        <div onclick="selecionarLayoutPreview('sem')" id="thumb-sem" class="layout-thumb border rounded p-1 cursor-pointer bg-slate-50">
+                                            <span class="block mb-1 font-semibold">Sem Sidebar</span>
+                                            <div class="h-9 bg-slate-200 border border-slate-300 grid grid-cols-3 gap-0.5 p-0.5"><div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div></div>
+                                        </div>
+                                        <div onclick="selecionarLayoutPreview('sidebar1')" id="thumb-sidebar1" class="layout-thumb selected border rounded p-1 cursor-pointer bg-slate-50">
+                                            <span class="block mb-1 font-semibold">Sidebar 1</span>
+                                            <div class="h-9 bg-slate-200 border border-slate-300 flex gap-0.5 p-0.5"><div class="w-1/4 bg-blue-300"></div><div class="flex-1 bg-white"></div></div>
+                                        </div>
+                                        <div onclick="selecionarLayoutPreview('sidebar2')" id="thumb-sidebar2" class="layout-thumb border rounded p-1 cursor-pointer bg-slate-50">
+                                            <span class="block mb-1 font-semibold">Sidebar 2</span>
+                                            <div class="h-9 bg-slate-200 border border-slate-300 flex gap-0.5 p-0.5"><div class="flex-1 bg-white"></div><div class="w-1/4 bg-blue-300"></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="campos-sanfona-loja" class="space-y-2"></div>
+
+                                <button type="button" onclick="salvarPersonalizacaoGrupo('loja')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
+                                    Salvar personalizações da loja
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. MENUS -->
+                        <div class="border border-slate-200 rounded">
+                            <button type="button" onclick="toggleSanfona('menus')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
+                                <span><i class="fa-solid fa-bars mr-1.5"></i> MENUS</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="sanfona-menus" class="hidden p-3 space-y-2 border-t border-slate-200">
+                                <div id="campos-sanfona-menus" class="space-y-2"></div>
+                                <button type="button" onclick="salvarPersonalizacaoGrupo('menus')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
+                                    Salvar personalizações dos menus
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3. CARD PRODUTO -->
+                        <div class="border border-slate-200 rounded">
+                            <button type="button" onclick="toggleSanfona('card')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
+                                <span><i class="fa-regular fa-file-lines mr-1.5"></i> CARD PRODUTO</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="sanfona-card" class="hidden p-3 space-y-2 border-t border-slate-200">
+                                <div id="campos-sanfona-card" class="space-y-2"></div>
+                                <button type="button" onclick="salvarPersonalizacaoGrupo('card')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
+                                    Salvar personalizações do card
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4. CARRINHO -->
+                        <div class="border border-slate-200 rounded">
+                            <button type="button" onclick="toggleSanfona('carrinho')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
+                                <span><i class="fa-solid fa-cart-shopping mr-1.5"></i> CARRINHO</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="sanfona-carrinho" class="hidden p-3 space-y-2 border-t border-slate-200">
+                                <div id="campos-sanfona-carrinho" class="space-y-2"></div>
+                                <button type="button" onclick="salvarPersonalizacaoGrupo('carrinho')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
+                                    Salvar personalizações do carrinho
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5. PAGAMENTO -->
+                        <div class="border border-slate-200 rounded">
+                            <button type="button" onclick="toggleSanfona('pagamento')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
+                                <span><i class="fa-regular fa-money-bill-1 mr-1.5"></i> PAGAMENTO</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="sanfona-pagamento" class="hidden p-3 space-y-2 border-t border-slate-200">
+                                <div id="campos-sanfona-pagamento" class="space-y-2"></div>
+                                <button type="button" onclick="salvarPersonalizacaoGrupo('pagamento')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
+                                    Salvar personalizações do pagamento
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 6. PRODUTOS -->
+                        <div class="border border-slate-200 rounded">
+                            <button type="button" onclick="toggleSanfona('produtos')" class="w-full bg-slate-50 hover:bg-slate-100 px-3 py-2.5 font-bold text-slate-700 flex items-center justify-between text-left">
+                                <span><i class="fa-brands fa-product-hunt mr-1.5"></i> PRODUTOS</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="sanfona-produtos" class="hidden p-3 space-y-2 border-t border-slate-200">
+                                <div id="campos-sanfona-produtos" class="space-y-2"></div>
+                                <button type="button" onclick="salvarPersonalizacaoGrupo('produtos')" class="w-full bg-[#48B156] hover:bg-emerald-600 text-white font-bold py-2 rounded mt-2">
+                                    Salvar personalizações dos produtos
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- COLUNA DIREITA: PRÉVIA AO VIVO -->
+                    <div class="lg:col-span-7 border border-slate-200 rounded p-3 bg-white min-h-[480px] flex flex-col">
+                        <div id="box-sem-previa" class="hidden flex-1 flex items-center justify-center text-slate-500 text-sm">
+                            Não há prévia de visualização para esta opção
+                        </div>
+
+                        <div id="box-previa-ao-vivo" class="w-full border border-slate-200 overflow-hidden text-[11px]" style="background:#F0EFED;">
+                            <!-- Cabeçalho Prévia -->
+                            <div id="prev-cabecalho" class="px-6 py-4 flex items-center justify-between gap-4" style="background:#075669; color:#FFFFFF;">
+                                <div class="w-1/2 h-6 bg-white rounded"></div>
+                                <span id="prev-login-txt" class="font-bold text-[10px]">TEXTO / LOGIN</span>
+                            </div>
+                            <!-- Menu Prévia -->
+                            <div id="prev-menu" class="px-6 py-2 flex items-center justify-center gap-6 font-semibold border-y" style="background:#48B156; color:#FFFFFF; border-color:#FFFFFF;">
+                                <span>Menu</span><span>Menu</span><span>Menu</span><span>Menu</span><span>Menu</span>
+                            </div>
+                            <!-- Corpo Prévia -->
+                            <div id="prev-container" class="mx-auto my-3 p-4 space-y-4" style="width:90%; background:#FFFFFF; color:#000000;">
+                                <div class="border border-slate-700 h-14 flex items-center justify-center text-slate-700 font-semibold text-xs">SLIDER</div>
+                                <div id="prev-corpo-flex" class="flex gap-4 items-start">
+                                    <!-- Sidebar Prévia -->
+                                    <div id="prev-sidebar" class="w-36 shrink-0 border" style="background:#C1DDE8; border-color:#FFFFFF;">
+                                        <div id="prev-sb-head" class="px-2 py-1 font-bold text-[10px]" style="background:#075669; color:#FFFFFF;">Categorias</div>
+                                        <ul id="prev-sb-body" class="p-2 space-y-1 text-[10px]" style="color:#075669;">
+                                            <li>Categoria A</li><li>Categoria B</li><li>Categoria C</li><li>Categoria D</li><li>Categoria E</li>
+                                        </ul>
+                                    </div>
+                                    <!-- Cards Prévia -->
+                                    <div class="flex-1 space-y-2">
+                                        <div id="prev-mais-vendidos-titulo" class="text-center font-semibold border-b pb-1 text-xs" style="color:#48B156; border-color:#48B156;">Mais vendidos</div>
+                                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="prev-cards-grid"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Rodapé Prévia -->
+                            <div id="prev-rodape" class="h-16" style="background:#075669;"></div>
+                            <div id="prev-barra-rodape" class="h-6 mt-4" style="background:#48B156;"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PEDIDOS -->
         <section id="secao-admin-pedidos" class="hidden space-y-4">
-            <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
-                <div class="bg-[#003859] text-white px-4 py-3 font-bold text-xs uppercase flex items-center justify-between">
+            <div class="bg-white rounded shadow-sm border overflow-hidden">
+                <div class="bg-[#075669] text-white px-4 py-3 font-bold text-xs uppercase flex items-center justify-between">
                     <span><i class="fa-solid fa-clipboard-list text-amber-300"></i> Pedidos Recebidos</span>
-                    <span id="txt-count-pedidos-tabela" class="bg-amber-400 text-blue-950 font-black px-2.5 py-0.5 rounded text-[10px]">0 Pedidos</span>
+                    <span id="txt-count-pedidos-tabela" class="bg-amber-400 text-slate-900 font-black px-2.5 py-0.5 rounded text-[10px]">0 Pedidos</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr class="bg-slate-100 border-b text-slate-600 font-bold uppercase text-[10px]">
-                                <th class="py-3 px-4">CÓDIGO</th>
-                                <th class="py-3 px-4">CLIENTE / CONTATO</th>
-                                <th class="py-3 px-4">ENDEREÇO</th>
-                                <th class="py-3 px-4">PAGAMENTO</th>
-                                <th class="py-3 px-4 text-center">TOTAL</th>
-                                <th class="py-3 px-4 text-center">STATUS</th>
-                                <th class="py-3 px-4 text-center">AÇÕES</th>
+                                <th class="py-3 px-4">CÓDIGO</th><th class="py-3 px-4">CLIENTE / CONTATO</th><th class="py-3 px-4">ENDEREÇO</th><th class="py-3 px-4">PAGAMENTO</th><th class="py-3 px-4 text-center">TOTAL</th><th class="py-3 px-4 text-center">STATUS</th><th class="py-3 px-4 text-center">AÇÕES</th>
                             </tr>
                         </thead>
                         <tbody id="tabela-admin-pedidos-body" class="divide-y divide-slate-100"></tbody>
@@ -166,117 +384,76 @@
             </div>
         </section>
 
-        <!-- PRODUTOS -->
+        <!-- 4. PRODUTOS -->
         <section id="secao-admin-produtos" class="hidden space-y-4">
-            <div class="bg-white p-4 rounded-xl shadow-sm border flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h3 class="text-sm font-black text-slate-800 uppercase">Produtos Cadastrados no Firebase</h3>
-                    <p class="text-xs text-slate-500">Estes produtos somam com o catálogo que já existe no Supabase.</p>
-                </div>
-                <button onclick="abrirModalFormProduto()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow uppercase">
-                    <i class="fa-solid fa-circle-plus"></i> Novo Produto
-                </button>
+            <div class="bg-white p-4 rounded shadow-sm border flex items-center justify-between flex-wrap gap-3">
+                <div><h3 class="text-sm font-black text-slate-800 uppercase">Produtos Cadastrados no Firebase</h3><p class="text-xs text-slate-500">Estes produtos somam com o catálogo do Supabase.</p></div>
+                <button onclick="abrirModalFormProduto()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-4 py-2 rounded shadow uppercase"><i class="fa-solid fa-circle-plus"></i> Novo Produto</button>
             </div>
-            <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+            <div class="bg-white rounded shadow-sm border overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100 border-b text-slate-600 font-bold uppercase text-[10px]">
-                                <th class="py-3 px-4 w-16">FOTO</th>
-                                <th class="py-3 px-4">NOME</th>
-                                <th class="py-3 px-4">CATEGORIA</th>
-                                <th class="py-3 px-4">REF</th>
-                                <th class="py-3 px-4 text-center">PREÇO</th>
-                                <th class="py-3 px-4 text-center">AÇÕES</th>
-                            </tr>
-                        </thead>
+                        <thead><tr class="bg-slate-100 border-b text-slate-600 font-bold uppercase text-[10px]"><th class="py-3 px-4 w-16">FOTO</th><th class="py-3 px-4">NOME</th><th class="py-3 px-4">CATEGORIA</th><th class="py-3 px-4">REF</th><th class="py-3 px-4 text-center">PREÇO</th><th class="py-3 px-4 text-center">AÇÕES</th></tr></thead>
                         <tbody id="tabela-admin-produtos-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- CLIENTES -->
+        <!-- 5. CLIENTES -->
         <section id="secao-admin-clientes" class="hidden space-y-4">
-            <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
-                <div class="bg-[#003859] text-white px-4 py-3 font-bold text-xs uppercase">Clientes da Loja Online</div>
+            <div class="bg-white rounded shadow-sm border overflow-hidden">
+                <div class="bg-[#075669] text-white px-4 py-3 font-bold text-xs uppercase">Clientes da Loja Online</div>
                 <table class="w-full text-left text-xs border-collapse">
-                    <thead>
-                        <tr class="bg-slate-100 border-b text-slate-600 font-bold uppercase text-[10px]">
-                            <th class="py-3 px-4">NOME</th>
-                            <th class="py-3 px-4">CPF / CNPJ</th>
-                            <th class="py-3 px-4">WHATSAPP</th>
-                        </tr>
-                    </thead>
+                    <thead><tr class="bg-slate-100 border-b text-slate-600 font-bold uppercase text-[10px]"><th class="py-3 px-4">NOME</th><th class="py-3 px-4">CPF / CNPJ</th><th class="py-3 px-4">WHATSAPP</th></tr></thead>
                     <tbody id="tabela-admin-clientes-body" class="divide-y divide-slate-100"></tbody>
                 </table>
             </div>
         </section>
 
-        <!-- RELATÓRIOS -->
+        <!-- 6. RELATÓRIOS -->
         <section id="secao-admin-relatorios" class="hidden space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 text-center">
-                <div class="bg-white p-4 rounded-xl border shadow-sm space-y-2">
-                    <div class="circulo-indicador border-amber-400 text-amber-500"><strong id="ind-qtd-aguardando" class="text-xl font-black">0</strong></div>
-                    <span class="text-[11px] font-black block uppercase">Aguardando Pag.</span>
-                    <span id="ind-val-aguardando" class="text-xs font-bold text-amber-600 block">R$ 0,00</span>
-                </div>
-                <div class="bg-white p-4 rounded-xl border shadow-sm space-y-2">
-                    <div class="circulo-indicador border-blue-500 text-blue-600"><strong id="ind-qtd-analise" class="text-xl font-black">0</strong></div>
-                    <span class="text-[11px] font-black block uppercase">Em Análise</span>
-                    <span id="ind-val-analise" class="text-xs font-bold text-blue-600 block">R$ 0,00</span>
-                </div>
-                <div class="bg-white p-4 rounded-xl border shadow-sm space-y-2">
-                    <div class="circulo-indicador border-purple-500 text-purple-600"><strong id="ind-qtd-producao" class="text-xl font-black">0</strong></div>
-                    <span class="text-[11px] font-black block uppercase">Em Produção</span>
-                    <span id="ind-val-producao" class="text-xs font-bold text-purple-600 block">R$ 0,00</span>
-                </div>
-                <div class="bg-white p-4 rounded-xl border shadow-sm space-y-2">
-                    <div class="circulo-indicador border-cyan-500 text-cyan-600"><strong id="ind-qtd-transporte" class="text-xl font-black">0</strong></div>
-                    <span class="text-[11px] font-black block uppercase">Em Transporte</span>
-                    <span id="ind-val-transporte" class="text-xs font-bold text-cyan-600 block">R$ 0,00</span>
-                </div>
-                <div class="bg-white p-4 rounded-xl border shadow-sm space-y-2">
-                    <div class="circulo-indicador border-emerald-500 text-emerald-600"><strong id="ind-qtd-concluido" class="text-xl font-black">0</strong></div>
-                    <span class="text-[11px] font-black block uppercase">Concluídos</span>
-                    <span id="ind-val-concluido" class="text-xs font-bold text-emerald-600 block">R$ 0,00</span>
-                </div>
+                <div class="bg-white p-4 rounded border shadow-sm space-y-2"><div class="circulo-indicador border-amber-400 text-amber-500"><strong id="ind-qtd-aguardando" class="text-xl font-black">0</strong></div><span class="text-[11px] font-black block uppercase">Aguardando Pag.</span><span id="ind-val-aguardando" class="text-xs font-bold text-amber-600 block">R$ 0,00</span></div>
+                <div class="bg-white p-4 rounded border shadow-sm space-y-2"><div class="circulo-indicador border-blue-500 text-blue-600"><strong id="ind-qtd-analise" class="text-xl font-black">0</strong></div><span class="text-[11px] font-black block uppercase">Em Análise</span><span id="ind-val-analise" class="text-xs font-bold text-blue-600 block">R$ 0,00</span></div>
+                <div class="bg-white p-4 rounded border shadow-sm space-y-2"><div class="circulo-indicador border-purple-500 text-purple-600"><strong id="ind-qtd-producao" class="text-xl font-black">0</strong></div><span class="text-[11px] font-black block uppercase">Em Produção</span><span id="ind-val-producao" class="text-xs font-bold text-purple-600 block">R$ 0,00</span></div>
+                <div class="bg-white p-4 rounded border shadow-sm space-y-2"><div class="circulo-indicador border-cyan-500 text-cyan-600"><strong id="ind-qtd-transporte" class="text-xl font-black">0</strong></div><span class="text-[11px] font-black block uppercase">Em Transporte</span><span id="ind-val-transporte" class="text-xs font-bold text-cyan-600 block">R$ 0,00</span></div>
+                <div class="bg-white p-4 rounded border shadow-sm space-y-2"><div class="circulo-indicador border-emerald-500 text-emerald-600"><strong id="ind-qtd-concluido" class="text-xl font-black">0</strong></div><span class="text-[11px] font-black block uppercase">Concluídos</span><span id="ind-val-concluido" class="text-xs font-bold text-emerald-600 block">R$ 0,00</span></div>
             </div>
         </section>
     </main>
 
-    <!-- MODAL CRIAR / EDITAR PRODUTO -->
+    <!-- MODAIS AUXILIARES (PRODUTO, DADOS DA LOJA, FRETE, CUPONS, OS) -->
     <div id="modal-form-produto" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
-            <h3 id="titulo-modal-produto" class="text-base font-black text-blue-900 uppercase border-b pb-2">Cadastrar Novo Produto</h3>
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
+            <h3 id="titulo-modal-produto" class="text-base font-black text-[#075669] uppercase border-b pb-2">Cadastrar Novo Produto</h3>
             <form onsubmit="salvarProdutoFirebaseSubmit(event)" class="space-y-3">
                 <input type="hidden" id="prod-edit-id">
-                <div><label class="font-bold block mb-1">Nome do Produto *</label><input type="text" id="prod-nome" required class="w-full p-2.5 border rounded-lg font-bold"></div>
+                <div><label class="font-bold block mb-1">Nome do Produto *</label><input type="text" id="prod-nome" required class="w-full p-2 border rounded font-bold"></div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">Categoria *</label><input type="text" id="prod-categoria" required class="w-full p-2.5 border rounded-lg"></div>
-                    <div><label class="font-bold block mb-1">Referência</label><input type="text" id="prod-ref" class="w-full p-2.5 border rounded-lg"></div>
+                    <div><label class="font-bold block mb-1">Categoria *</label><input type="text" id="prod-categoria" required class="w-full p-2 border rounded"></div>
+                    <div><label class="font-bold block mb-1">Referência</label><input type="text" id="prod-ref" class="w-full p-2 border rounded"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">Preço (R$) *</label><input type="number" step="0.01" id="prod-preco" required class="w-full p-2.5 border rounded-lg font-bold text-emerald-700"></div>
-                    <div><label class="font-bold block mb-1">URL da Imagem</label><input type="text" id="prod-imagem" placeholder="https://..." class="w-full p-2.5 border rounded-lg"></div>
+                    <div><label class="font-bold block mb-1">Preço (R$) *</label><input type="number" step="0.01" id="prod-preco" required class="w-full p-2 border rounded font-bold text-emerald-700"></div>
+                    <div><label class="font-bold block mb-1">URL da Imagem</label><input type="text" id="prod-imagem" placeholder="https://..." class="w-full p-2 border rounded"></div>
                 </div>
-                <div><label class="font-bold block mb-1">Descrição</label><textarea id="prod-descricao" rows="2" class="w-full p-2 border rounded-lg"></textarea></div>
+                <div><label class="font-bold block mb-1">Descrição</label><textarea id="prod-descricao" rows="2" class="w-full p-2 border rounded"></textarea></div>
                 <div class="flex justify-end gap-2 pt-2 border-t">
                     <button type="button" onclick="fecharModal('modal-form-produto')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="px-6 py-2 bg-blue-900 text-white rounded font-black uppercase">Salvar Produto</button>
+                    <button type="submit" class="px-6 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar Produto</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL DADOS DA LOJA, PIX E SENHA -->
     <div id="modal-dados-loja" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
-            <h3 class="text-base font-black text-blue-900 uppercase border-b pb-2">Dados da Loja, PIX e Senha</h3>
-            <form onsubmit="salvarConfigFirebase(event, 'dados')" class="space-y-3">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
+            <h3 class="text-base font-black text-[#075669] uppercase border-b pb-2">Dados da Loja, PIX e Senha</h3>
+            <form onsubmit="salvarConfigDados(event)" class="space-y-3">
                 <div><label class="font-bold block mb-1">Nome da Loja</label><input type="text" id="cfg-titulo" class="w-full p-2 border rounded font-bold"></div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">WhatsApp (só números com 55)</label><input type="text" id="cfg-wpp" placeholder="5521986147221" class="w-full p-2 border rounded font-bold"></div>
+                    <div><label class="font-bold block mb-1">WhatsApp (com 55)</label><input type="text" id="cfg-wpp" class="w-full p-2 border rounded font-bold"></div>
                     <div><label class="font-bold block mb-1">E-mail</label><input type="email" id="cfg-email" class="w-full p-2 border rounded"></div>
                 </div>
                 <div><label class="font-bold block mb-1">Endereço da Loja</label><input type="text" id="cfg-end" class="w-full p-2 border rounded"></div>
@@ -284,91 +461,63 @@
                     <div><label class="font-bold block mb-1">Chave PIX</label><input type="text" id="cfg-pix-chave" class="w-full p-2 border rounded font-mono"></div>
                     <div><label class="font-bold block mb-1">Titular do PIX</label><input type="text" id="cfg-pix-titular" class="w-full p-2 border rounded"></div>
                 </div>
-                <div><label class="font-bold block mb-1 text-red-700">Nova Senha do Painel Admin</label><input type="text" id="cfg-senha" class="w-full p-2 border border-red-200 rounded font-bold"></div>
+                <div><label class="font-bold block mb-1 text-red-700">Senha do Painel Admin</label><input type="text" id="cfg-senha" class="w-full p-2 border border-red-200 rounded font-bold"></div>
                 <div class="flex justify-end gap-2 pt-2 border-t">
                     <button type="button" onclick="fecharModal('modal-dados-loja')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 bg-blue-900 text-white rounded font-black uppercase">Salvar no Firebase</button>
+                    <button type="submit" class="px-5 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL CORES E APARÊNCIA -->
-    <div id="modal-aparencia" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl">
-            <h3 class="text-base font-black text-blue-900 uppercase border-b pb-2">Cores e Aparência da Loja</h3>
-            <form onsubmit="salvarConfigFirebase(event, 'aparencia')" class="space-y-3">
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">Cor do Cabeçalho</label><input type="color" id="cms-cor-cabecalho" class="w-full h-10 p-1 border rounded"></div>
-                    <div><label class="font-bold block mb-1">Cor do Menu</label><input type="color" id="cms-cor-menu" class="w-full h-10 p-1 border rounded"></div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="font-bold block mb-1">Cor do Rodapé</label><input type="color" id="cms-cor-rodape" class="w-full h-10 p-1 border rounded"></div>
-                    <div><label class="font-bold block mb-1">Texto Botão Comprar</label><input type="text" id="cms-btn-texto" class="w-full p-2 border rounded font-bold"></div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2 border-t">
-                    <button type="button" onclick="fecharModal('modal-aparencia')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 bg-blue-900 text-white rounded font-black uppercase">Salvar Cores</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL FRETE E BALCÃO -->
     <div id="modal-frete" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl">
-            <h3 class="text-base font-black text-blue-900 uppercase border-b pb-2">Frete e Balcão de Retirada</h3>
-            <form onsubmit="salvarConfigFirebase(event, 'frete')" class="space-y-3">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl">
+            <h3 class="text-base font-black text-[#075669] uppercase border-b pb-2">Frete e Balcão de Retirada</h3>
+            <form onsubmit="salvarConfigFrete(event)" class="space-y-3">
                 <div><label class="font-bold block mb-1">Nome da Entrega</label><input type="text" id="cfg-frete-nome" class="w-full p-2 border rounded font-bold"></div>
                 <div><label class="font-bold block mb-1">Valor do Frete (R$)</label><input type="number" step="0.01" id="cfg-frete-valor" class="w-full p-2 border rounded font-bold text-emerald-700"></div>
                 <div><label class="font-bold block mb-1">Endereço do Balcão de Retirada</label><input type="text" id="cfg-balcao-end" class="w-full p-2 border rounded"></div>
                 <div class="flex justify-end gap-2 pt-2 border-t">
                     <button type="button" onclick="fecharModal('modal-frete')" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 bg-blue-900 text-white rounded font-black uppercase">Salvar Frete</button>
+                    <button type="submit" class="px-5 py-2 bg-[#075669] text-white rounded font-black uppercase">Salvar Frete</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL CUPONS -->
     <div id="modal-cupons" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl">
-            <h3 class="text-base font-black text-blue-900 uppercase border-b pb-2">Cupons de Desconto</h3>
+        <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 text-xs shadow-2xl">
+            <h3 class="text-base font-black text-[#075669] uppercase border-b pb-2">Cupons de Desconto</h3>
             <form onsubmit="salvarCupomFirebase(event)" class="flex gap-2">
                 <input type="text" id="cupom-codigo" required placeholder="Ex: PROMO10" class="flex-1 p-2 border rounded uppercase font-bold">
                 <input type="number" id="cupom-porcentagem" required min="1" max="90" placeholder="%" class="w-20 p-2 border rounded font-bold text-center">
                 <button type="submit" class="px-4 py-2 bg-emerald-600 text-white font-black rounded uppercase">Criar</button>
             </form>
             <div id="lista-cupons-admin" class="space-y-2 max-h-48 overflow-y-auto border-t pt-3"></div>
-            <div class="flex justify-end pt-2 border-t">
-                <button onclick="fecharModal('modal-cupons')" class="px-4 py-2 bg-slate-200 rounded font-bold">Fechar</button>
-            </div>
+            <div class="flex justify-end pt-2 border-t"><button onclick="fecharModal('modal-cupons')" class="px-4 py-2 bg-slate-200 rounded font-bold">Fechar</button></div>
         </div>
     </div>
 
-    <!-- MODAL ORDEM DE SERVIÇO -->
     <div id="modal-admin-os-pedido" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl">
+        <div class="bg-white rounded-xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl">
             <div class="border-b pb-3 flex items-center justify-between">
                 <div>
-                    <h3 id="os-ped-codigo" class="text-base font-black text-blue-900 uppercase">OS</h3>
+                    <h3 id="os-ped-codigo" class="text-base font-black text-[#075669] uppercase">OS</h3>
                     <p id="os-ped-cliente" class="text-slate-700 font-bold mt-0.5"></p>
                     <p id="os-ped-endereco" class="text-slate-500 mt-0.5"></p>
                 </div>
                 <div class="flex gap-2 no-print">
-                    <a id="btn-os-wpp" href="#" target="_blank" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Chamar</a>
-                    <button onclick="window.print()" class="bg-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-print"></i> Imprimir</button>
+                    <a id="btn-os-wpp" href="#" target="_blank" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Chamar</a>
+                    <button onclick="window.print()" class="bg-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded"><i class="fa-solid fa-print"></i> Imprimir</button>
                 </div>
             </div>
-            <div id="os-ped-obs" class="hidden bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-amber-900 font-semibold"></div>
+            <div id="os-ped-obs" class="hidden bg-amber-50 border border-amber-200 p-2.5 rounded text-amber-900 font-semibold"></div>
             <div id="container-itens-os-admin" class="space-y-2 max-h-60 overflow-y-auto"></div>
             <div class="border-t pt-2 flex justify-between items-center font-black text-sm">
                 <span id="os-ped-pagamento" class="text-xs text-slate-600 font-semibold"></span>
                 <span id="os-ped-total" class="text-emerald-700"></span>
             </div>
-            <div class="flex justify-end pt-2 border-t no-print">
-                <button onclick="fecharModal('modal-admin-os-pedido')" class="px-5 py-2 bg-slate-200 rounded font-bold">Fechar</button>
-            </div>
+            <div class="flex justify-end pt-2 border-t no-print"><button onclick="fecharModal('modal-admin-os-pedido')" class="px-5 py-2 bg-slate-200 rounded font-bold">Fechar</button></div>
         </div>
     </div>
 
@@ -384,33 +533,255 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
+        // PADRÕES IGUAIS ÀS FOTOS DE APARÊNCIA DA LOJA
         let configLoja = {
-            titulo: 'PHSUBLIME GRÁFICA DIGITAL',
-            wpp: '5521986147221',
-            email: 'phsublime5149@gmail.com',
+            titulo: 'PHSUBLIME GRÁFICA DIGITAL', wpp: '5521986147221', email: 'phsublime5149@gmail.com',
             endereco: 'Rua Marcílio Dias, 24 - Campo Lindo - Seropédica / RJ',
-            pixChave: '58658668000100',
-            pixTitular: 'DANIEL HENRIQUE VIEIRA DE SOUSA',
-            senhaAdmin: 'ph2026',
-            corCabecalho: '#316AC7',
-            corMenu: '#08009C',
-            corRodape: '#003859',
-            btnTexto: 'COMPRAR 🚀',
-            freteNome: 'PH Entrega Expressa',
-            freteValor: 7.90,
-            balcaoEnd: 'Rua Marcílio Dias, nº 24 - Campo Lindo - Seropédica / RJ'
+            pixChave: '58658668000100', pixTitular: 'DANIEL HENRIQUE VIEIRA DE SOUSA',
+            senhaAdmin: 'ph2026', freteNome: 'PH Entrega Expressa', freteValor: 7.90,
+            balcaoEnd: 'Rua Marcílio Dias, nº 24 - Campo Lindo - Seropédica / RJ',
+            // LOJA
+            layoutLoja: 'sidebar1', containerPct: 90, manterDestaque: false,
+            corFundo: '#F0EFED', corCabecalho: '#075669', loginCabecalho: '#075669',
+            corRodape: '#075669', corBarraRodape: '#48B156', corBotoes: '#C1DDE8',
+            corContainer: '#FFFFFF', corTextoContainer: '#000000',
+            posBanner: 'Sem Banner', posTarja1: 'Sem tarja', posTarja2: 'Sem tarja',
+            expCorFundo: '#D60000', expCorTitulo: '#FFD706', expCorFundoTimer: '#FFFFFF', expCorTimer: '#624022', expCorLegenda: '#F2CF00',
+            // MENUS
+            corFundoMenu: '#48B156', corTextoMenu: '#FFFFFF', corTextoCabecalhoMenu: '#FFFFFF', corBordaMenu: '#FFFFFF',
+            corFundoHeadMenuLat: '#075669', corFundoBodyMenuLat: '#C1DDE8', corTitMenuLat: '#FFFFFF', corCorpoMenuLat: '#075669',
+            corBordaMaisVend: '#FFFFFF', corFundoBodyMaisVend: '#C1DDE8', corTitMaisVend: '#FFFFFF', corCorpoMaisVend: '#075669', corFundoHeadMaisVend: '#075669',
+            // CARD PRODUTO
+            cardFundo: '#FFFFFF', cardBordaEstilo: 'Solid', cardBordaEsp: 1, cardBordaCor: '#206C8E',
+            cardFundoHover: '#FFFFFF', cardSombraHover: '#FFFFFF', cardBordaEstiloHover: 'Solid', cardBordaEspHover: 1, cardBordaCorHover: '#0C9E12',
+            cardTextoDestaque: '#48B156', cardTituloCor: '#48B156', cardDetalhesCor: '#ADADAD', cardPrecoCor: '#48B156',
+            cardTipo: 'Simples', cardExibirGabarito: 'Não', cardBotaoGabaritoCor: '#206C8E', cardBotaoTipo: 'Fixo', btnTexto: 'COMPRAR 🚀',
+            // CARRINHO
+            cartHeadBg: '#1793B0', cartBodyBg: '#EEEEEE', cartHeadTxt: '#FFFFFF', cartBodyTxt: '#2980B9',
+            cartSombraCor: '#ABA9A9', cartSombraEsp: 25, cartBordaCor: '#F3F0F0', cartBordaEstilo: 'Solid', cartBordaEsp: 3, cartTxtPaineis: '#2980B9', cartBgPaineis: '#F3F0F0',
+            // PAGAMENTO
+            pagHeadBg: '#075669', pagBodyBg: '#FFFFFF', pagTxt: '#075669', pagBoletoBg: '#EDEDED', pagBancoHeadBg: '#EDEDED', pagBancoHeadTxt: '#E5E5E5', pagContaBg: '#FFFFFF', pagContaTxt: '#000000', pagBordaCaixa: '#EDEDED',
+            // PRODUTOS
+            prodLayout: 'Instantâneo', prodOrdenacao: 'A-Z', prodDestaques: '', prodMaisVendidos: ''
         };
 
-        let adminProdutos = [];
-        let adminPedidos = [];
+        // DEFINIÇÃO DOS CAMPOS DAS 6 SANFONAS
+        const CAMPOS_SANFONAS = {
+            loja: [
+                { k: 'containerPct', l: 'Container (em porcentagem):', t: 'number' },
+                { k: 'manterDestaque', l: 'Produtos em destaque:', t: 'checkbox', checkLabel: 'Manter destaque' },
+                { k: 'corFundo', l: 'Cor do Fundo:', t: 'color' },
+                { k: 'corCabecalho', l: 'Cor cabeçalho:', t: 'color' },
+                { k: 'loginCabecalho', l: 'Login cabeçalho:', t: 'color' },
+                { k: 'corRodape', l: 'Cor rodapé:', t: 'color' },
+                { k: 'corBarraRodape', l: 'Cor barra de rodapé:', t: 'color' },
+                { k: 'corBotoes', l: 'Cor dos botões:', t: 'color' },
+                { k: 'corContainer', l: 'Cor do container:', t: 'color' },
+                { k: 'corTextoContainer', l: 'Cor texto container:', t: 'color' },
+                { k: 'posBanner', l: 'Posição do banner:', t: 'select', opts: ['Sem Banner', 'Acima do Conteúdo', 'Dentro do Container'] },
+                { k: 'posTarja1', l: 'Posição da primeira tarja:', t: 'select', opts: ['Sem tarja', 'Topo', 'Meio'] },
+                { k: 'posTarja2', l: 'Posição da segunda tarja:', t: 'select', opts: ['Sem tarja', 'Meio', 'Rodapé'] },
+                { t: 'titulo', l: 'Expiração de oferta' },
+                { k: 'expCorFundo', l: 'Cor de fundo:', t: 'color' },
+                { k: 'expCorTitulo', l: 'Cor do título:', t: 'color' },
+                { k: 'expCorFundoTimer', l: 'Cor de fundo do timer:', t: 'color' },
+                { k: 'expCorTimer', l: 'Cor do timer:', t: 'color' },
+                { k: 'expCorLegenda', l: 'Cor da legenda:', t: 'color' }
+            ],
+            menus: [
+                { k: 'corFundoMenu', l: 'Cor fundo menu:', t: 'color' },
+                { k: 'corTextoMenu', l: 'Cor texto menu:', t: 'color' },
+                { k: 'corTextoCabecalhoMenu', l: 'Cor texto cabeçalho:', t: 'color' },
+                { k: 'corBordaMenu', l: 'Cor borda menu:', t: 'color' },
+                { k: 'corFundoHeadMenuLat', l: 'Cor fundo cabeçalho menu lateral:', t: 'color' },
+                { k: 'corFundoBodyMenuLat', l: 'Cor fundo corpo menu lateral:', t: 'color' },
+                { k: 'corTitMenuLat', l: 'Cor título texto menu lateral:', t: 'color' },
+                { k: 'corCorpoMenuLat', l: 'Cor corpo texto menu lateral:', t: 'color' },
+                { k: 'corBordaMaisVend', l: 'Cor borda menu mais vendidos:', t: 'color' },
+                { k: 'corFundoBodyMaisVend', l: 'Cor fundo corpo menu mais vendidos:', t: 'color' },
+                { k: 'corTitMaisVend', l: 'Cor título texto menu mais vendidos:', t: 'color' },
+                { k: 'corCorpoMaisVend', l: 'Cor corpo texto menu mais vendidos:', t: 'color' },
+                { k: 'corFundoHeadMaisVend', l: 'Cor fundo cabeçalho menu mais vendidos:', t: 'color' }
+            ],
+            card: [
+                { k: 'cardFundo', l: 'Cor fundo cards:', t: 'color' },
+                { k: 'cardBordaEstilo', l: 'Estilo borda cards:', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'] },
+                { k: 'cardBordaEsp', l: 'Espessura borda cards:', t: 'number' },
+                { k: 'cardBordaCor', l: 'Cor borda cards:', t: 'color' },
+                { k: 'cardFundoHover', l: 'Cor fundo cards(hover):', t: 'color', red: true },
+                { k: 'cardSombraHover', l: 'Cor sombra cards(hover):', t: 'color', red: true },
+                { k: 'cardBordaEstiloHover', l: 'Estilo borda cards(hover):', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'], red: true },
+                { k: 'cardBordaEspHover', l: 'Espessura borda cards(hover):', t: 'number', red: true },
+                { k: 'cardBordaCorHover', l: 'Cor borda cards(hover):', t: 'color', red: true },
+                { k: 'cardTextoDestaque', l: 'Cor texto destaque:', t: 'color' },
+                { k: 'cardTituloCor', l: 'Cor título cards:', t: 'color' },
+                { k: 'cardDetalhesCor', l: 'Cor detalhes card produto:', t: 'color' },
+                { k: 'cardPrecoCor', l: 'Cor preço card produto:', t: 'color' },
+                { k: 'cardTipo', l: 'Tipo de card:', t: 'select', opts: ['Simples', 'Completo'] },
+                { k: 'cardExibirGabarito', l: 'Exibir Gabarito:', t: 'select', opts: ['Não', 'Sim'] },
+                { k: 'cardBotaoGabaritoCor', l: 'Cor botão gabarito:', t: 'color' },
+                { k: 'cardBotaoTipo', l: 'Botão do card:', t: 'select', opts: ['Fixo', 'Hover'] },
+                { k: 'btnTexto', l: 'Texto do botão:', t: 'text' }
+            ],
+            carrinho: [
+                { k: 'cartHeadBg', l: 'Cor fundo cabeçalho tabela:', t: 'color' },
+                { k: 'cartBodyBg', l: 'Cor fundo corpo tabela:', t: 'color' },
+                { k: 'cartHeadTxt', l: 'Cor texto cabeçalho tabela:', t: 'color' },
+                { k: 'cartBodyTxt', l: 'Cor texto corpo tabela:', t: 'color' },
+                { k: 'cartSombraCor', l: 'Cor sombra paineis:', t: 'color' },
+                { k: 'cartSombraEsp', l: 'Espessura sombra paineis:', t: 'number' },
+                { k: 'cartBordaCor', l: 'Cor borda paineis:', t: 'color' },
+                { k: 'cartBordaEstilo', l: 'Estilo borda paineis:', t: 'select', opts: ['Solid', 'Dashed', 'Dotted', 'None'] },
+                { k: 'cartBordaEsp', l: 'Espessura borda paineis:', t: 'number' },
+                { k: 'cartTxtPaineis', l: 'Cor texto paineis:', t: 'color' },
+                { k: 'cartBgPaineis', l: 'Cor fundo caixa paineis:', t: 'color' }
+            ],
+            pagamento: [
+                { k: 'pagHeadBg', l: 'Cor fundo cabeçalho confirmar pedido:', t: 'color' },
+                { k: 'pagBodyBg', l: 'Cor fundo corpo confirmar pedido:', t: 'color' },
+                { k: 'pagTxt', l: 'Cor texto confirmar pedido:', t: 'color' },
+                { k: 'pagBoletoBg', l: 'Cor fundo numero boleto:', t: 'color' },
+                { k: 'pagBancoHeadBg', l: 'Cor fundo título banco:', t: 'color' },
+                { k: 'pagBancoHeadTxt', l: 'Cor texto título banco:', t: 'color' },
+                { k: 'pagContaBg', l: 'Cor fundo dados conta:', t: 'color' },
+                { k: 'pagContaTxt', l: 'Cor texto dados conta:', t: 'color' },
+                { k: 'pagBordaCaixa', l: 'Cor borda caixa:', t: 'color' }
+            ],
+            produtos: [
+                { k: 'prodLayout', l: 'Layout da página do produto:', t: 'select', opts: ['Instantâneo', 'Modal', 'Página Completa'], full: true },
+                { k: 'prodOrdenacao', l: 'Ordenação dos produtos:', t: 'select', opts: ['A-Z', 'Z-A', 'Menor Preço', 'Maior Preço', 'Mais Recentes'], full: true },
+                { k: 'prodDestaques', l: 'Produtos em destaque:', t: 'text', full: true },
+                { k: 'prodMaisVendidos', l: 'Produtos mais vendidos:', t: 'text', full: true }
+            ]
+        };
 
-        // CARREGA CONFIGURAÇÕES DO FIREBASE
+        function renderizarCamposSanfonas() {
+            Object.keys(CAMPOS_SANFONAS).forEach(grupo => {
+                const box = document.getElementById(`campos-sanfona-${grupo}`);
+                if (!box) return;
+                box.innerHTML = '';
+
+                CAMPOS_SANFONAS[grupo].forEach(c => {
+                    if (c.t === 'titulo') {
+                        box.innerHTML += `<div class="text-center text-blue-600 font-semibold pt-2">${c.l}</div>`;
+                        return;
+                    }
+                    const val = configLoja[c.k] ?? '';
+                    if (c.full) {
+                        let ctrl = c.t === 'select'
+                            ? `<select onchange="atualizarCampoConfig('${c.k}', this.value)" class="w-full p-2 border border-slate-300 rounded">${c.opts.map(o => `<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`
+                            : `<input type="text" value="${val}" oninput="atualizarCampoConfig('${c.k}', this.value)" class="w-full p-2 border border-slate-300 rounded">`;
+                        box.innerHTML += `<div class="space-y-1"><label class="font-semibold text-slate-600 block">${c.l}</label>${ctrl}</div>`;
+                        return;
+                    }
+
+                    let inputHtml = '';
+                    if (c.t === 'color') {
+                        const hex = /^#[0-9A-F]{6}$/i.test(val) ? val : '#FFFFFF';
+                        inputHtml = `
+                            <div class="flex items-center gap-1 w-48">
+                                <input type="color" value="${hex}" oninput="atualizarCorDual('${c.k}', this.value, this.nextElementSibling)" class="w-8 h-7 p-0 border rounded cursor-pointer shrink-0">
+                                <input type="text" value="${hex.replace('#','')}" oninput="atualizarCorHex('${c.k}', this.value, this.previousElementSibling)" class="w-full px-2 py-1 border border-slate-300 rounded font-mono uppercase text-[11px]">
+                            </div>`;
+                    } else if (c.t === 'select') {
+                        inputHtml = `<select onchange="atualizarCampoConfig('${c.k}', this.value)" class="w-48 px-2 py-1 border border-slate-300 rounded text-[11px]">${c.opts.map(o => `<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`;
+                    } else if (c.t === 'checkbox') {
+                        inputHtml = `<label class="w-48 flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${val?'checked':''} onchange="atualizarCampoConfig('${c.k}', this.checked)"> ${c.checkLabel}</label>`;
+                    } else {
+                        inputHtml = `<input type="${c.t}" value="${val}" oninput="atualizarCampoConfig('${c.k}', this.value)" class="w-48 px-2 py-1 border border-slate-300 rounded text-[11px]">`;
+                    }
+
+                    box.innerHTML += `
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="${c.red ? 'text-red-600' : 'text-slate-600'} text-[11px] font-medium">${c.l}</label>
+                            ${inputHtml}
+                        </div>`;
+                });
+            });
+            atualizarPreviaAoVivo();
+        }
+
+        function atualizarCampoConfig(k, v) { configLoja[k] = v; atualizarPreviaAoVivo(); }
+        function atualizarCorDual(k, hex, txtEl) { txtEl.value = hex.replace('#','').toUpperCase(); configLoja[k] = hex.toUpperCase(); atualizarPreviaAoVivo(); }
+        function atualizarCorHex(k, txt, colEl) {
+            const clean = txt.replace('#','').trim();
+            if (/^[0-9A-F]{6}$/i.test(clean)) { colEl.value = '#' + clean; configLoja[k] = ('#' + clean).toUpperCase(); atualizarPreviaAoVivo(); }
+        }
+
+        function selecionarLayoutPreview(layout) {
+            configLoja.layoutLoja = layout;
+            ['sem', 'sidebar1', 'sidebar2'].forEach(l => document.getElementById(`thumb-${l}`).classList.toggle('selected', l === layout));
+            atualizarPreviaAoVivo();
+        }
+
+        function toggleSanfona(nome) {
+            ['loja', 'menus', 'card', 'carrinho', 'pagamento', 'produtos'].forEach(s => {
+                const el = document.getElementById(`sanfona-${s}`);
+                if (s === nome) el.classList.toggle('hidden');
+                else el.classList.add('hidden');
+            });
+            const semPrevia = ['carrinho', 'pagamento', 'produtos'].includes(nome);
+            document.getElementById('box-sem-previa').classList.toggle('hidden', !semPrevia);
+            document.getElementById('box-previa-ao-vivo').classList.toggle('hidden', semPrevia);
+        }
+
+        function atualizarPreviaAoVivo() {
+            const box = document.getElementById('box-previa-ao-vivo');
+            if (!box) return;
+            box.style.background = configLoja.corFundo;
+            document.getElementById('prev-cabecalho').style.background = configLoja.corCabecalho;
+            document.getElementById('prev-cabecalho').style.color = configLoja.corTextoCabecalhoMenu;
+            document.getElementById('prev-menu').style.background = configLoja.corFundoMenu;
+            document.getElementById('prev-menu').style.color = configLoja.corTextoMenu;
+            document.getElementById('prev-menu').style.borderColor = configLoja.corBordaMenu;
+
+            const cont = document.getElementById('prev-container');
+            cont.style.width = `${Math.min(100, Math.max(50, configLoja.containerPct || 90))}%`;
+            cont.style.background = configLoja.corContainer;
+            cont.style.color = configLoja.corTextoContainer;
+
+            const sb = document.getElementById('prev-sidebar');
+            const flex = document.getElementById('prev-corpo-flex');
+            sb.style.display = configLoja.layoutLoja === 'sem' ? 'none' : 'block';
+            flex.style.flexDirection = configLoja.layoutLoja === 'sidebar2' ? 'row-reverse' : 'row';
+            sb.style.background = configLoja.corFundoBodyMenuLat;
+            sb.style.borderColor = configLoja.corBordaMenu;
+            document.getElementById('prev-sb-head').style.background = configLoja.corFundoHeadMenuLat;
+            document.getElementById('prev-sb-head').style.color = configLoja.corTitMenuLat;
+            document.getElementById('prev-sb-body').style.color = configLoja.corCorpoMenuLat;
+
+            document.getElementById('prev-mais-vendidos-titulo').style.color = configLoja.cardTextoDestaque;
+            document.getElementById('prev-mais-vendidos-titulo').style.borderColor = configLoja.cardTextoDestaque;
+
+            const grid = document.getElementById('prev-cards-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                grid.innerHTML += `
+                    <div class="p-1.5 text-center space-y-1" style="background:${configLoja.cardFundo}; border:${configLoja.cardBordaEsp}px ${configLoja.cardBordaEstilo.toLowerCase()} ${configLoja.cardBordaCor};">
+                        <div class="h-12 bg-slate-400 flex items-center justify-center text-slate-800 text-[10px]">Imagem</div>
+                        <div class="font-semibold text-[10px]" style="color:${configLoja.cardTituloCor};">Título</div>
+                        <div class="font-bold text-[10px]" style="color:${configLoja.cardPrecoCor};">R$ 100,00</div>
+                    </div>`;
+            }
+
+            document.getElementById('prev-rodape').style.background = configLoja.corRodape;
+            document.getElementById('prev-barra-rodape').style.background = configLoja.corBarraRodape;
+        }
+
+        async function salvarPersonalizacaoGrupo(grupo) {
+            await db.collection("configuracoes").doc("loja").set(configLoja, { merge: true });
+            alert(`Personalizações de "${grupo.toUpperCase()}" salvas no Firebase!`);
+        }
+
+        // CARREGA CONFIG DO FIREBASE
         db.collection("configuracoes").doc("loja").onSnapshot(doc => {
             if (doc.exists) configLoja = { ...configLoja, ...doc.data() };
-            preencherCamposConfig();
+            selecionarLayoutPreview(configLoja.layoutLoja || 'sidebar1');
+            renderizarCamposSanfonas();
+            preencherModaisDados();
         });
 
-        function preencherCamposConfig() {
+        function preencherModaisDados() {
             document.getElementById('cfg-titulo').value = configLoja.titulo || '';
             document.getElementById('cfg-wpp').value = configLoja.wpp || '';
             document.getElementById('cfg-email').value = configLoja.email || '';
@@ -418,317 +789,136 @@
             document.getElementById('cfg-pix-chave').value = configLoja.pixChave || '';
             document.getElementById('cfg-pix-titular').value = configLoja.pixTitular || '';
             document.getElementById('cfg-senha').value = configLoja.senhaAdmin || 'ph2026';
-
-            document.getElementById('cms-cor-cabecalho').value = configLoja.corCabecalho || '#316AC7';
-            document.getElementById('cms-cor-menu').value = configLoja.corMenu || '#08009C';
-            document.getElementById('cms-cor-rodape').value = configLoja.corRodape || '#003859';
-            document.getElementById('cms-btn-texto').value = configLoja.btnTexto || 'COMPRAR 🚀';
-
             document.getElementById('cfg-frete-nome').value = configLoja.freteNome || '';
             document.getElementById('cfg-frete-valor').value = configLoja.freteValor ?? 7.90;
             document.getElementById('cfg-balcao-end').value = configLoja.balcaoEnd || '';
         }
 
-        // SENHA DO ADMIN
+        // SENHA & NAVEGAÇÃO
         function verificarSenhaAdmin(e) {
             e.preventDefault();
-            const digitada = document.getElementById('input-senha-admin').value.trim();
-            if (digitada === (configLoja.senhaAdmin || 'ph2026')) {
+            if (document.getElementById('input-senha-admin').value.trim() === (configLoja.senhaAdmin || 'ph2026')) {
                 sessionStorage.setItem('ph_admin_logado', '1');
                 document.getElementById('tela-login-admin').classList.add('hidden');
-            } else {
-                document.getElementById('msg-erro-login').classList.remove('hidden');
-            }
+            } else document.getElementById('msg-erro-login').classList.remove('hidden');
         }
-        function sairAdmin() {
-            sessionStorage.removeItem('ph_admin_logado');
-            document.getElementById('input-senha-admin').value = '';
-            document.getElementById('tela-login-admin').classList.remove('hidden');
-        }
-        if (sessionStorage.getItem('ph_admin_logado') === '1') {
-            document.getElementById('tela-login-admin').classList.add('hidden');
-        }
+        function sairAdmin() { sessionStorage.removeItem('ph_admin_logado'); document.getElementById('input-senha-admin').value = ''; document.getElementById('tela-login-admin').classList.remove('hidden'); }
+        if (sessionStorage.getItem('ph_admin_logado') === '1') document.getElementById('tela-login-admin').classList.add('hidden');
 
         function toggleConfigDropdown() { document.getElementById('dropdown-config-menu').classList.toggle('hidden'); }
         function fecharDropdown() { document.getElementById('dropdown-config-menu').classList.add('hidden'); }
         function fecharModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function abrirModalEmBreve(nome) { fecharDropdown(); alert(`Mande a foto da tela "${nome}" quando quiser montar ela igualzinho!`); }
 
         function mudarAbaAdmin(aba) {
-            ['inicio', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
+            ['inicio', 'aparencia', 'pedidos', 'produtos', 'clientes', 'relatorios'].forEach(a => {
                 document.getElementById(`secao-admin-${a}`).classList.add('hidden');
             });
             document.getElementById(`secao-admin-${aba}`).classList.remove('hidden');
         }
 
-        function abrirModalDadosLoja() { fecharDropdown(); preencherCamposConfig(); document.getElementById('modal-dados-loja').classList.remove('hidden'); }
-        function abrirModalAparencia() { fecharDropdown(); preencherCamposConfig(); document.getElementById('modal-aparencia').classList.remove('hidden'); }
-        function abrirModalFrete() { fecharDropdown(); preencherCamposConfig(); document.getElementById('modal-frete').classList.remove('hidden'); }
+        function abrirModalDadosLoja() { preencherModaisDados(); document.getElementById('modal-dados-loja').classList.remove('hidden'); }
+        function abrirModalFrete() { preencherModaisDados(); document.getElementById('modal-frete').classList.remove('hidden'); }
         function abrirModalCupons() { document.getElementById('modal-cupons').classList.remove('hidden'); }
 
-        async function salvarConfigFirebase(e, tipo) {
+        async function salvarConfigDados(e) {
             e.preventDefault();
-            let dados = {};
-            if (tipo === 'dados') {
-                dados = {
-                    titulo: document.getElementById('cfg-titulo').value.trim(),
-                    wpp: document.getElementById('cfg-wpp').value.replace(/\D/g, ''),
-                    email: document.getElementById('cfg-email').value.trim(),
-                    endereco: document.getElementById('cfg-end').value.trim(),
-                    pixChave: document.getElementById('cfg-pix-chave').value.trim(),
-                    pixTitular: document.getElementById('cfg-pix-titular').value.trim(),
-                    senhaAdmin: document.getElementById('cfg-senha').value.trim() || 'ph2026'
-                };
-                fecharModal('modal-dados-loja');
-            } else if (tipo === 'aparencia') {
-                dados = {
-                    corCabecalho: document.getElementById('cms-cor-cabecalho').value,
-                    corMenu: document.getElementById('cms-cor-menu').value,
-                    corRodape: document.getElementById('cms-cor-rodape').value,
-                    btnTexto: document.getElementById('cms-btn-texto').value.trim() || 'COMPRAR 🚀'
-                };
-                fecharModal('modal-aparencia');
-            } else if (tipo === 'frete') {
-                dados = {
-                    freteNome: document.getElementById('cfg-frete-nome').value.trim(),
-                    freteValor: parseFloat(document.getElementById('cfg-frete-valor').value || 0),
-                    balcaoEnd: document.getElementById('cfg-balcao-end').value.trim()
-                };
-                fecharModal('modal-frete');
-            }
-            await db.collection("configuracoes").doc("loja").set(dados, { merge: true });
-            alert("Configurações salvas e aplicadas na loja!");
+            await db.collection("configuracoes").doc("loja").set({
+                titulo: document.getElementById('cfg-titulo').value.trim(),
+                wpp: document.getElementById('cfg-wpp').value.replace(/\D/g, ''),
+                email: document.getElementById('cfg-email').value.trim(),
+                endereco: document.getElementById('cfg-end').value.trim(),
+                pixChave: document.getElementById('cfg-pix-chave').value.trim(),
+                pixTitular: document.getElementById('cfg-pix-titular').value.trim(),
+                senhaAdmin: document.getElementById('cfg-senha').value.trim() || 'ph2026'
+            }, { merge: true });
+            fecharModal('modal-dados-loja'); alert("Dados salvos!");
         }
 
-        // CUPONS NO FIREBASE
+        async function salvarConfigFrete(e) {
+            e.preventDefault();
+            await db.collection("configuracoes").doc("loja").set({
+                freteNome: document.getElementById('cfg-frete-nome').value.trim(),
+                freteValor: parseFloat(document.getElementById('cfg-frete-valor').value || 0),
+                balcaoEnd: document.getElementById('cfg-balcao-end').value.trim()
+            }, { merge: true });
+            fecharModal('modal-frete'); alert("Frete salvo!");
+        }
+
+        // CUPONS
         db.collection("cupons").onSnapshot(snap => {
             const box = document.getElementById('lista-cupons-admin');
-            box.innerHTML = '';
-            if (snap.empty) {
-                box.innerHTML = '<p class="text-slate-400 text-center py-2">Nenhum cupom cadastrado.</p>';
-                return;
-            }
+            box.innerHTML = snap.empty ? '<p class="text-slate-400 text-center py-2">Nenhum cupom cadastrado.</p>' : '';
             snap.forEach(doc => {
                 const c = doc.data();
-                box.innerHTML += `
-                    <div class="flex items-center justify-between bg-slate-50 border p-2 rounded-lg">
-                        <div><strong class="text-blue-900 font-black">${c.codigo}</strong> <span class="text-emerald-700 font-bold">(${c.desconto}% OFF)</span></div>
-                        <button onclick="deletarCupom('${doc.id}')" class="text-red-500 hover:text-red-700 font-bold"><i class="fa-solid fa-trash-can"></i></button>
-                    </div>
-                `;
+                box.innerHTML += `<div class="flex items-center justify-between bg-slate-50 border p-2 rounded"><div><strong class="text-blue-900">${c.codigo}</strong> (${c.desconto}% OFF)</div><button onclick="db.collection('cupons').doc('${doc.id}').delete()" class="text-red-500 font-bold"><i class="fa-solid fa-trash-can"></i></button></div>`;
             });
         });
-
         async function salvarCupomFirebase(e) {
             e.preventDefault();
             const codigo = document.getElementById('cupom-codigo').value.trim().toUpperCase();
             const desconto = parseInt(document.getElementById('cupom-porcentagem').value || 0);
-            if (!codigo || desconto <= 0) return;
-            await db.collection("cupons").doc(codigo).set({ codigo, desconto });
-            e.target.reset();
-            alert(`Cupom ${codigo} ativado!`);
-        }
-
-        async function deletarCupom(id) {
-            await db.collection("cupons").doc(id).delete();
+            if (codigo && desconto > 0) { await db.collection("cupons").doc(codigo).set({ codigo, desconto }); e.target.reset(); }
         }
 
         // PEDIDOS
+        let adminPedidos = [];
         db.collection("pedidos").orderBy("criadoEm", "desc").onSnapshot(snapshot => {
             const tbody = document.getElementById('tabela-admin-pedidos-body');
-            tbody.innerHTML = '';
-            adminPedidos = [];
-
-            let totalFat = 0;
-            let qAg = 0, qAn = 0, qPr = 0, qTr = 0, qCo = 0;
-            let vAg = 0, vAn = 0, vPr = 0, vTr = 0, vCo = 0;
-
+            tbody.innerHTML = ''; adminPedidos = [];
+            let totalFat = 0, qAg=0,qAn=0,qPr=0,qTr=0,qCo=0, vAg=0,vAn=0,vPr=0,vTr=0,vCo=0;
             document.getElementById('card-home-pedidos-qtd').innerText = snapshot.size;
             document.getElementById('txt-count-pedidos-tabela').innerText = `${snapshot.size} Pedidos`;
-
-            if (snapshot.empty) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-bold">Nenhum pedido recebido ainda.</td></tr>`;
-            }
-
+            if (snapshot.empty) tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-bold">Nenhum pedido recebido ainda.</td></tr>`;
             snapshot.forEach(doc => {
-                const p = doc.data();
-                const id = doc.id;
-                adminPedidos.push({ id, ...p });
-
-                const valor = parseFloat(p.valor_total || 0);
-                totalFat += valor;
+                const p = doc.data(); const id = doc.id; adminPedidos.push({ id, ...p });
+                const valor = parseFloat(p.valor_total || 0); totalFat += valor;
                 const st = p.status || 'Aguardando Pagamento';
-
-                if (st === 'Aguardando Pagamento') { qAg++; vAg += valor; }
-                else if (st === 'Em Análise') { qAn++; vAn += valor; }
-                else if (st === 'Em Produção') { qPr++; vPr += valor; }
-                else if (st === 'Em Transporte') { qTr++; vTr += valor; }
-                else if (st === 'Concluído') { qCo++; vCo += valor; }
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 border-b">
-                        <td class="py-3 px-4 font-black text-blue-900">#${p.codigo || '---'}</td>
-                        <td class="py-3 px-4"><strong class="block text-slate-800">${p.cliente_nome || 'Visitante'}</strong><span class="text-[10px] text-slate-400 font-mono">${p.cliente_doc || ''} | ${p.cliente_wpp || ''}</span></td>
-                        <td class="py-3 px-4 text-slate-600 text-[11px] max-w-xs truncate">${p.endereco || 'Retirada'}</td>
-                        <td class="py-3 px-4"><span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[10px]">${p.forma_pagamento || 'PIX'}</span></td>
-                        <td class="py-3 px-4 text-center font-black text-emerald-700">R$ ${valor.toFixed(2)}</td>
-                        <td class="py-3 px-4 text-center">
-                            <select onchange="atualizarStatusPedido('${id}', this.value)" class="p-1.5 border rounded-lg font-bold text-[10px] text-blue-900">
-                                <option value="Aguardando Pagamento" ${st === 'Aguardando Pagamento' ? 'selected' : ''}>Aguardando Pagamento</option>
-                                <option value="Em Análise" ${st === 'Em Análise' ? 'selected' : ''}>Em Análise</option>
-                                <option value="Em Produção" ${st === 'Em Produção' ? 'selected' : ''}>Em Produção</option>
-                                <option value="Em Transporte" ${st === 'Em Transporte' ? 'selected' : ''}>Em Transporte</option>
-                                <option value="Concluído" ${st === 'Concluído' ? 'selected' : ''}>Concluído</option>
-                            </select>
-                        </td>
-                        <td class="py-3 px-4 text-center whitespace-nowrap">
-                            <button onclick="abrirOSPedido('${id}')" class="bg-[#003859] text-white text-[11px] px-2.5 py-1.5 rounded-lg font-bold">Ver OS</button>
-                            <button onclick="deletarPedido('${id}')" class="text-red-500 hover:text-red-700 px-2 py-1 font-bold" title="Apagar"><i class="fa-solid fa-trash-can"></i></button>
-                        </td>
-                    </tr>
-                `;
+                if (st==='Aguardando Pagamento'){qAg++;vAg+=valor;} else if(st==='Em Análise'){qAn++;vAn+=valor;} else if(st==='Em Produção'){qPr++;vPr+=valor;} else if(st==='Em Transporte'){qTr++;vTr+=valor;} else if(st==='Concluído'){qCo++;vCo+=valor;}
+                tbody.innerHTML += `<tr class="hover:bg-slate-50 border-b"><td class="py-3 px-4 font-black text-blue-900">#${p.codigo||'---'}</td><td class="py-3 px-4"><strong class="block">${p.cliente_nome||'Visitante'}</strong><span class="text-[10px] text-slate-400">${p.cliente_doc||''} | ${p.cliente_wpp||''}</span></td><td class="py-3 px-4 text-[11px] max-w-xs truncate">${p.endereco||'Retirada'}</td><td class="py-3 px-4"><span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[10px]">${p.forma_pagamento||'PIX'}</span></td><td class="py-3 px-4 text-center font-black text-emerald-700">R$ ${valor.toFixed(2)}</td><td class="py-3 px-4 text-center"><select onchange="db.collection('pedidos').doc('${id}').update({status:this.value})" class="p-1 border rounded font-bold text-[10px]"><option ${st==='Aguardando Pagamento'?'selected':''}>Aguardando Pagamento</option><option ${st==='Em Análise'?'selected':''}>Em Análise</option><option ${st==='Em Produção'?'selected':''}>Em Produção</option><option ${st==='Em Transporte'?'selected':''}>Em Transporte</option><option ${st==='Concluído'?'selected':''}>Concluído</option></select></td><td class="py-3 px-4 text-center whitespace-nowrap"><button onclick="abrirOSPedido('${id}')" class="bg-[#075669] text-white text-[11px] px-2.5 py-1 rounded font-bold">Ver OS</button> <button onclick="if(confirm('Apagar?'))db.collection('pedidos').doc('${id}').delete()" class="text-red-500 px-2"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
             });
-
             document.getElementById('card-home-faturamento-total').innerText = `R$ ${totalFat.toFixed(2)}`;
-            document.getElementById('ind-qtd-aguardando').innerText = qAg; document.getElementById('ind-val-aguardando').innerText = `R$ ${vAg.toFixed(2)}`;
-            document.getElementById('ind-qtd-analise').innerText = qAn; document.getElementById('ind-val-analise').innerText = `R$ ${vAn.toFixed(2)}`;
-            document.getElementById('ind-qtd-producao').innerText = qPr; document.getElementById('ind-val-producao').innerText = `R$ ${vPr.toFixed(2)}`;
-            document.getElementById('ind-qtd-transporte').innerText = qTr; document.getElementById('ind-val-transporte').innerText = `R$ ${vTr.toFixed(2)}`;
-            document.getElementById('ind-qtd-concluido').innerText = qCo; document.getElementById('ind-val-concluido').innerText = `R$ ${vCo.toFixed(2)}`;
+            document.getElementById('ind-qtd-aguardando').innerText=qAg; document.getElementById('ind-val-aguardando').innerText=`R$ ${vAg.toFixed(2)}`;
+            document.getElementById('ind-qtd-analise').innerText=qAn; document.getElementById('ind-val-analise').innerText=`R$ ${vAn.toFixed(2)}`;
+            document.getElementById('ind-qtd-producao').innerText=qPr; document.getElementById('ind-val-producao').innerText=`R$ ${vPr.toFixed(2)}`;
+            document.getElementById('ind-qtd-transporte').innerText=qTr; document.getElementById('ind-val-transporte').innerText=`R$ ${vTr.toFixed(2)}`;
+            document.getElementById('ind-qtd-concluido').innerText=qCo; document.getElementById('ind-val-concluido').innerText=`R$ ${vCo.toFixed(2)}`;
         });
 
-        async function atualizarStatusPedido(id, novoStatus) {
-            await db.collection("pedidos").doc(id).update({ status: novoStatus });
-        }
-        async function deletarPedido(id) {
-            if (confirm("Deseja apagar este pedido?")) await db.collection("pedidos").doc(id).delete();
-        }
-
         function abrirOSPedido(id) {
-            const p = adminPedidos.find(x => x.id === id);
-            if (!p) return;
-            document.getElementById('os-ped-codigo').innerText = `ORDEM DE SERVIÇO #${p.codigo || '---'}`;
-            document.getElementById('os-ped-cliente').innerText = `Cliente: ${p.cliente_nome} | Doc: ${p.cliente_doc || '-'} | Tel: ${p.cliente_wpp || '-'}`;
-            document.getElementById('os-ped-endereco').innerText = `Entrega: ${p.endereco || 'Retirada no Balcão'}`;
-            document.getElementById('os-ped-pagamento').innerText = `Pagamento: ${p.forma_pagamento || 'PIX'}`;
-            document.getElementById('os-ped-total').innerText = `TOTAL: R$ ${parseFloat(p.valor_total || 0).toFixed(2)}`;
-
+            const p = adminPedidos.find(x => x.id === id); if (!p) return;
+            document.getElementById('os-ped-codigo').innerText = `ORDEM DE SERVIÇO #${p.codigo||'---'}`;
+            document.getElementById('os-ped-cliente').innerText = `Cliente: ${p.cliente_nome} | Doc: ${p.cliente_doc||'-'} | Tel: ${p.cliente_wpp||'-'}`;
+            document.getElementById('os-ped-endereco').innerText = `Entrega: ${p.endereco||'Retirada'}`;
+            document.getElementById('os-ped-pagamento').innerText = `Pagamento: ${p.forma_pagamento||'PIX'}`;
+            document.getElementById('os-ped-total').innerText = `TOTAL: R$ ${parseFloat(p.valor_total||0).toFixed(2)}`;
             const obsBox = document.getElementById('os-ped-obs');
-            if (p.obs) { obsBox.innerText = `Observações: ${p.obs}`; obsBox.classList.remove('hidden'); }
-            else obsBox.classList.add('hidden');
-
-            const telLimpo = (p.cliente_wpp || '').replace(/\D/g, '');
-            document.getElementById('btn-os-wpp').href = `https://wa.me/55${telLimpo}?text=${encodeURIComponent(`Olá ${p.cliente_nome}, sobre o seu pedido #${p.codigo} na PHSUBLIME:`)}`;
-
-            const boxItens = document.getElementById('container-itens-os-admin');
-            boxItens.innerHTML = '';
-            (p.itens || []).forEach(it => {
-                boxItens.innerHTML += `
-                    <div class="p-2.5 bg-slate-50 border rounded-lg flex items-center justify-between">
-                        <div><strong class="text-slate-800 block">${it.nome}</strong><span class="text-[10px] text-slate-500">${it.qtd}x R$ ${parseFloat(it.preco).toFixed(2)}</span></div>
-                        <strong class="text-emerald-700">R$ ${(it.preco * it.qtd).toFixed(2)}</strong>
-                    </div>
-                `;
-            });
+            if (p.obs) { obsBox.innerText = `Observações: ${p.obs}`; obsBox.classList.remove('hidden'); } else obsBox.classList.add('hidden');
+            document.getElementById('btn-os-wpp').href = `https://wa.me/55${(p.cliente_wpp||'').replace(/\D/g,'')}`;
+            const box = document.getElementById('container-itens-os-admin'); box.innerHTML = '';
+            (p.itens||[]).forEach(it => box.innerHTML += `<div class="p-2 bg-slate-50 border rounded flex justify-between"><div><strong>${it.nome}</strong> (${it.qtd}x)</div><strong class="text-emerald-700">R$ ${(it.preco*it.qtd).toFixed(2)}</strong></div>`);
             document.getElementById('modal-admin-os-pedido').classList.remove('hidden');
         }
 
-        // PRODUTOS (CRIAR, EDITAR E APAGAR)
+        // PRODUTOS
+        let adminProdutos = [];
         db.collection("produtos").onSnapshot(snapshot => {
-            const tbody = document.getElementById('tabela-admin-produtos-body');
-            tbody.innerHTML = '';
-            adminProdutos = [];
+            const tbody = document.getElementById('tabela-admin-produtos-body'); tbody.innerHTML = ''; adminProdutos = [];
             document.getElementById('stat-total-produtos').innerText = snapshot.size;
-
-            if (snapshot.empty) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-bold">Nenhum produto cadastrado no Firebase.</td></tr>`;
-                return;
-            }
+            if (snapshot.empty) { tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-bold">Nenhum produto no Firebase.</td></tr>`; return; }
             snapshot.forEach(doc => {
-                const pr = doc.data();
-                const id = doc.id;
-                adminProdutos.push({ id, ...pr });
-                tbody.innerHTML += `
-                    <tr class="border-b hover:bg-slate-50">
-                        <td class="p-3"><img src="${pr.imagem || 'https://placehold.co/40'}" class="w-10 h-10 object-contain rounded border bg-white p-0.5"></td>
-                        <td class="p-3 font-bold text-slate-800">${pr.nome}</td>
-                        <td class="p-3"><span class="bg-blue-100 text-blue-900 text-[10px] font-bold px-2 py-0.5 rounded">${pr.categoria || 'Geral'}</span></td>
-                        <td class="p-3 font-mono text-slate-500">${pr.ref || '---'}</td>
-                        <td class="p-3 text-center font-black text-emerald-700">R$ ${parseFloat(pr.preco || 0).toFixed(2)}</td>
-                        <td class="p-3 text-center whitespace-nowrap">
-                            <button onclick="editarProduto('${id}')" class="text-blue-600 hover:text-blue-800 font-bold px-2 py-1" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button>
-                            <button onclick="deletarProduto('${id}')" class="text-red-500 hover:text-red-700 font-bold px-2 py-1" title="Apagar"><i class="fa-solid fa-trash-can"></i></button>
-                        </td>
-                    </tr>
-                `;
+                const pr = doc.data(); const id = doc.id; adminProdutos.push({ id, ...pr });
+                tbody.innerHTML += `<tr class="border-b hover:bg-slate-50"><td class="p-3"><img src="${pr.imagem||'https://placehold.co/40'}" class="w-10 h-10 object-contain rounded border bg-white"></td><td class="p-3 font-bold">${pr.nome}</td><td class="p-3"><span class="bg-blue-100 text-blue-900 text-[10px] font-bold px-2 py-0.5 rounded">${pr.categoria||'Geral'}</span></td><td class="p-3 font-mono text-slate-500">${pr.ref||'---'}</td><td class="p-3 text-center font-black text-emerald-700">R$ ${parseFloat(pr.preco||0).toFixed(2)}</td><td class="p-3 text-center"><button onclick="editarProduto('${id}')" class="text-blue-600 px-2"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="if(confirm('Apagar?'))db.collection('produtos').doc('${id}').delete()" class="text-red-500 px-2"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
             });
         });
-
-        function abrirModalFormProduto() {
-            document.getElementById('titulo-modal-produto').innerText = 'Cadastrar Novo Produto';
-            document.getElementById('prod-edit-id').value = '';
-            document.getElementById('prod-nome').value = '';
-            document.getElementById('prod-categoria').value = '';
-            document.getElementById('prod-ref').value = '';
-            document.getElementById('prod-preco').value = '';
-            document.getElementById('prod-imagem').value = '';
-            document.getElementById('prod-descricao').value = '';
-            document.getElementById('modal-form-produto').classList.remove('hidden');
-        }
-
-        function editarProduto(id) {
-            const pr = adminProdutos.find(p => p.id === id);
-            if (!pr) return;
-            document.getElementById('titulo-modal-produto').innerText = 'Editar Produto';
-            document.getElementById('prod-edit-id').value = id;
-            document.getElementById('prod-nome').value = pr.nome || '';
-            document.getElementById('prod-categoria').value = pr.categoria || '';
-            document.getElementById('prod-ref').value = pr.ref || '';
-            document.getElementById('prod-preco').value = pr.preco || 0;
-            document.getElementById('prod-imagem').value = pr.imagem || '';
-            document.getElementById('prod-descricao').value = pr.descricao || '';
-            document.getElementById('modal-form-produto').classList.remove('hidden');
-        }
-
-        async function salvarProdutoFirebaseSubmit(e) {
-            e.preventDefault();
-            const editId = document.getElementById('prod-edit-id').value;
-            const prod = {
-                nome: document.getElementById('prod-nome').value.trim(),
-                categoria: document.getElementById('prod-categoria').value.trim(),
-                ref: document.getElementById('prod-ref').value.trim(),
-                preco: parseFloat(document.getElementById('prod-preco').value || 0),
-                imagem: document.getElementById('prod-imagem').value.trim(),
-                descricao: document.getElementById('prod-descricao').value.trim()
-            };
-            if (editId) {
-                await db.collection("produtos").doc(editId).update(prod);
-                alert("Produto atualizado com sucesso!");
-            } else {
-                await db.collection("produtos").add(prod);
-                alert("Produto cadastrado com sucesso!");
-            }
-            fecharModal('modal-form-produto');
-        }
-
-        async function deletarProduto(id) {
-            if (confirm("Deseja apagar este produto da loja?")) await db.collection("produtos").doc(id).delete();
-        }
+        function abrirModalFormProduto() { document.getElementById('titulo-modal-produto').innerText='Cadastrar Produto'; ['prod-edit-id','prod-nome','prod-categoria','prod-ref','prod-preco','prod-imagem','prod-descricao'].forEach(i=>document.getElementById(i).value=''); document.getElementById('modal-form-produto').classList.remove('hidden'); }
+        function editarProduto(id) { const pr=adminProdutos.find(p=>p.id===id); if(!pr)return; document.getElementById('titulo-modal-produto').innerText='Editar Produto'; document.getElementById('prod-edit-id').value=id; document.getElementById('prod-nome').value=pr.nome||''; document.getElementById('prod-categoria').value=pr.categoria||''; document.getElementById('prod-ref').value=pr.ref||''; document.getElementById('prod-preco').value=pr.preco||0; document.getElementById('prod-imagem').value=pr.imagem||''; document.getElementById('prod-descricao').value=pr.descricao||''; document.getElementById('modal-form-produto').classList.remove('hidden'); }
+        async function salvarProdutoFirebaseSubmit(e) { e.preventDefault(); const editId=document.getElementById('prod-edit-id').value; const prod={nome:document.getElementById('prod-nome').value.trim(),categoria:document.getElementById('prod-categoria').value.trim(),ref:document.getElementById('prod-ref').value.trim(),preco:parseFloat(document.getElementById('prod-preco').value||0),imagem:document.getElementById('prod-imagem').value.trim(),descricao:document.getElementById('prod-descricao').value.trim()}; if(editId)await db.collection("produtos").doc(editId).update(prod); else await db.collection("produtos").add(prod); fecharModal('modal-form-produto'); }
 
         // CLIENTES
         db.collection("clientes").onSnapshot(snapshot => {
-            const tbody = document.getElementById('tabela-admin-clientes-body');
-            document.getElementById('card-home-clientes-qtd').innerText = snapshot.size;
-            tbody.innerHTML = '';
-            snapshot.forEach(doc => {
-                const c = doc.data();
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 border-b">
-                        <td class="py-3 px-4 font-bold text-slate-800">${c.nome}</td>
-                        <td class="py-3 px-4 font-mono text-slate-600">${c.documento}</td>
-                        <td class="py-3 px-4 font-bold text-emerald-700">${c.whatsapp}</td>
-                    </tr>
-                `;
-            });
+            const tbody = document.getElementById('tabela-admin-clientes-body'); document.getElementById('card-home-clientes-qtd').innerText = snapshot.size; tbody.innerHTML = '';
+            snapshot.forEach(doc => { const c = doc.data(); tbody.innerHTML += `<tr class="border-b"><td class="py-3 px-4 font-bold">${c.nome}</td><td class="py-3 px-4 font-mono">${c.documento}</td><td class="py-3 px-4 font-bold text-emerald-700">${c.whatsapp}</td></tr>`; });
         });
     </script>
 </body>
