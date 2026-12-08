@@ -173,7 +173,7 @@
 
                 <div class="flex-1 space-y-6">
                     <div class="relative w-full overflow-hidden rounded-xl shadow-md bg-blue-950 group">
-                        <div id="banner-slider-container" class="flex transition-transform duration-500 ease-in-out w-full min-h-[160px] sm:min-h-[260px] bg-blue-900"></div>
+                        <div id="banner-slider-container" class="flex items-center transition-transform duration-500 ease-in-out w-full bg-blue-950"></div>
                         <button onclick="mudarBanner(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-amber-400 hover:text-blue-950 text-white w-8 h-8 rounded-full flex items-center justify-center transition-all z-10"><i class="fa-solid fa-chevron-left text-xs"></i></button>
                         <button onclick="mudarBanner(1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-amber-400 hover:text-blue-950 text-white w-8 h-8 rounded-full flex items-center justify-center transition-all z-10"><i class="fa-solid fa-chevron-right text-xs"></i></button>
                         <div id="banner-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10"></div>
@@ -558,7 +558,6 @@
             }
             if (d.pixTitular) document.getElementById('pix-titular-txt').innerText = d.pixTitular;
 
-            // Cores personalizadas no Admin
             const root = document.documentElement;
             if (d.corCabecalho) root.style.setProperty('--cor-cabecalho', d.corCabecalho);
             if (d.corFundoMenu) root.style.setProperty('--cor-menu', d.corFundoMenu);
@@ -566,7 +565,6 @@
             if (d.corBarraRodape) root.style.setProperty('--cor-barra-rodape', d.corBarraRodape);
             if (d.corFundo) document.body.style.backgroundColor = d.corFundo;
 
-            // Layout Sidebar (Esquerda / Direita / Sem Sidebar)
             const sb = document.getElementById('sidebar-loja'), fl = document.getElementById('layout-corpo-flex');
             if (sb && fl) {
                 sb.style.display = d.layoutLoja === 'sem' ? 'none' : 'block';
@@ -677,14 +675,14 @@
             alternarAba('pagina-extra');
         }
 
-        // BANNERS
+        // BANNERS (SEM CORTAR)
         function renderizarBanners() {
             const container = document.getElementById('banner-slider-container'), dots = document.getElementById('banner-dots');
             if (!container) return;
             container.innerHTML = ''; if (dots) dots.innerHTML = '';
             bannersCarrossel.forEach((b, i) => {
                 const imgUrl = b.imagem || b.img || '';
-                const imgHtml = `<img src="${escapeAttr(imgUrl)}" alt="Banner ${i+1}" class="w-full h-[180px] sm:h-[300px] object-cover">`;
+                const imgHtml = `<img src="${escapeAttr(imgUrl)}" alt="Banner ${i+1}" class="w-full h-auto block">`;
                 container.innerHTML += `<div class="min-w-full flex-shrink-0">${b.linkUrl ? `<a href="${escapeAttr(b.linkUrl)}" target="${escapeAttr(b.target || '_self')}">${imgHtml}</a>` : imgHtml}</div>`;
                 if (dots) {
                     const dot = document.createElement('button');
@@ -705,7 +703,7 @@
         function renderizarMiniBanners() {
             const c = document.getElementById('container-mini-banners'); if (!c) return;
             c.innerHTML = miniBannersParados.map(m => {
-                const img = `<img src="${escapeAttr(m.imagem || m.img || '')}" class="w-full h-auto object-cover" onerror="this.parentElement.style.display='none'">`;
+                const img = `<img src="${escapeAttr(m.imagem || m.img || '')}" class="w-full h-auto block" onerror="this.parentElement.style.display='none'">`;
                 return `<div class="rounded-xl overflow-hidden shadow bg-white">${m.linkUrl ? `<a href="${escapeAttr(m.linkUrl)}" target="${escapeAttr(m.target || '_self')}">${img}</a>` : img}</div>`;
             }).join('');
         }
@@ -726,7 +724,7 @@
             produtosFirebase = [];
             snapshot.forEach(doc => {
                 const d = doc.data();
-                if (d.ativo === false) return; // Se desativar no Admin, some da Loja!
+                if (d.ativo === false) return;
                 const pNormal = parseFloat(d.preco || 0);
                 const pPromo = parseFloat(d.precoPromocional || 0);
                 const usarPromo = pPromo > 0 && pPromo < pNormal;
@@ -983,7 +981,6 @@
         }
         function calcularPrevisao() { const d = new Date(); d.setDate(d.getDate() + 2); const el = document.getElementById('txt-previsao-producao-data'); if (el) el.innerText = d.toLocaleDateString('pt-BR'); }
 
-        // CUPOM LENDO DIRETO DO FIREBASE (ADMIN)
         async function aplicarCupomDesconto() {
             const codigo = (document.getElementById('input-cupom-carrinho').value || '').trim().toUpperCase();
             const msg = document.getElementById('msg-cupom-status');
