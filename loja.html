@@ -73,7 +73,7 @@
         <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
             <a href="javascript:void(0)" onclick="filtrarCategoria('')" class="flex items-center gap-3 group shrink-0">
                 <div class="w-12 h-12 shrink-0 flex items-center justify-center bg-white rounded-xl p-1 shadow-md group-hover:scale-105 transition-all">
-                    <img id="logo-loja-img" src="https://phsublime.sistograf.net/storage/logos/logosistema.png" alt="PHSUBLIME" class="w-full h-full object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-crown text-blue-900 text-2xl\'></i>'">
+                    <img id="logo-loja-img" referrerpolicy="no-referrer" src="https://phsublime.sistograf.net/storage/logos/logosistema.png" alt="PHSUBLIME" class="w-full h-full object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-crown text-blue-900 text-2xl\'></i>'">
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
@@ -669,12 +669,15 @@
             alternarAba('pagina-extra');
         }
 
-        // BANNERS (TRAVADO EM 100% DA CAIXA, SEM CORTAR E SEM VAZAR)
-        function removerBannerQuebrado(idx) {
-            if (bannersCarrossel.length <= 1) return;
-            bannersCarrossel.splice(idx, 1);
-            bannerIndiceAtual = 0;
-            renderizarBanners();
+        // BANNERS (SEM CORTAR, SEM VAZAR E NUNCA AFINA SE O LINK FALHAR)
+        function tratarErroBanner(imgEl, idx) {
+            if (bannersCarrossel.length > 1) {
+                bannersCarrossel.splice(idx, 1);
+                bannerIndiceAtual = 0;
+                renderizarBanners();
+            } else {
+                imgEl.outerHTML = `<div class="w-full h-[180px] sm:h-[280px] bg-gradient-to-r from-[#075669] via-blue-900 to-indigo-900 flex flex-col items-center justify-center text-white p-6 text-center"><span class="text-xl sm:text-3xl font-black tracking-wide font-heading">PHSUBLIME GRÁFICA DIGITAL</span><span class="text-xs sm:text-sm text-amber-300 font-semibold mt-2">Qualidade e agilidade em impressão digital, brindes e comunicação visual</span></div>`;
+            }
         }
         function renderizarBanners() {
             const container = document.getElementById('banner-slider-container'), dots = document.getElementById('banner-dots');
@@ -682,7 +685,7 @@
             container.innerHTML = ''; if (dots) dots.innerHTML = '';
             bannersCarrossel.forEach((b, i) => {
                 const imgUrl = b.imagem || b.img || '';
-                const imgHtml = `<img src="${escapeAttr(imgUrl)}" alt="Banner ${i+1}" class="w-full max-w-full h-auto block" onerror="removerBannerQuebrado(${i})">`;
+                const imgHtml = `<img referrerpolicy="no-referrer" src="${escapeAttr(imgUrl)}" alt="Banner ${i+1}" class="w-full max-w-full h-auto block" onerror="tratarErroBanner(this, ${i})">`;
                 container.innerHTML += `<div class="w-full basis-full shrink-0 overflow-hidden">${b.linkUrl ? `<a href="${escapeAttr(b.linkUrl)}" target="${escapeAttr(b.target || '_self')}" class="block w-full">${imgHtml}</a>` : imgHtml}</div>`;
                 if (dots) {
                     const dot = document.createElement('button');
@@ -704,7 +707,7 @@
         function renderizarMiniBanners() {
             const c = document.getElementById('container-mini-banners'); if (!c) return;
             c.innerHTML = miniBannersParados.map(m => {
-                const img = `<img src="${escapeAttr(m.imagem || m.img || '')}" class="w-full h-auto block" onerror="this.closest('.mini-banner-card').style.display='none'">`;
+                const img = `<img referrerpolicy="no-referrer" src="${escapeAttr(m.imagem || m.img || '')}" class="w-full h-auto block" onerror="this.closest('.mini-banner-card').style.display='none'">`;
                 return `<div class="mini-banner-card rounded-xl overflow-hidden shadow bg-white">${m.linkUrl ? `<a href="${escapeAttr(m.linkUrl)}" target="${escapeAttr(m.target || '_self')}">${img}</a>` : img}</div>`;
             }).join('');
         }
@@ -788,7 +791,7 @@
             const c = document.getElementById('container-produtos-destaque-row'); if (!c) return;
             const btnTxt = escapeAttr(configLojaAdmin.btnTexto || 'COMPRAR'); c.innerHTML = '';
             catalogoEstoque.slice(0, 4).forEach(it => {
-                c.innerHTML += `<div class="bg-white rounded-xl p-3 border flex flex-col justify-between shadow-sm"><div class="w-full h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')"><img src="${escapeAttr(it.imagem || 'https://placehold.co/150')}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'"></div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between pt-2 border-t mt-2"><strong class="text-red-600 font-black text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2.5 py-1 rounded">${btnTxt}</button></div></div>`;
+                c.innerHTML += `<div class="bg-white rounded-xl p-3 border flex flex-col justify-between shadow-sm"><div class="w-full h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')"><img referrerpolicy="no-referrer" src="${escapeAttr(it.imagem || 'https://placehold.co/150')}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'"></div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between pt-2 border-t mt-2"><strong class="text-red-600 font-black text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2.5 py-1 rounded">${btnTxt}</button></div></div>`;
             });
         }
 
@@ -840,7 +843,7 @@
             container.innerHTML = '';
             itensPagina.forEach(item => {
                 const preco = parseFloat(item.preco || 0), precoDe = item.precoDe ? parseFloat(item.precoDe) : null;
-                const htmlImagem = item.imagem ? `<img src="${escapeAttr(item.imagem)}" alt="${escapeAttr(item.nome)}" class="w-full h-full object-contain p-2" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-4xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
+                const htmlImagem = item.imagem ? `<img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem)}" alt="${escapeAttr(item.nome)}" class="w-full h-full object-contain p-2" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-4xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
                 const htmlPrecoDe = precoDe ? `<span class="text-[11px] text-slate-400 line-through block">de: R$ ${precoDe.toFixed(2)} por:</span>` : `<span class="text-[10px] text-slate-400 block">a partir de:</span>`;
                 const linkGabarito = escapeAttr(item.gabarito || GABARITO_PADRAO);
                 const card = document.createElement('div');
@@ -866,7 +869,7 @@
             document.getElementById('txt-modal-ref').innerText = `Ref: ${item.ref || '---'}`;
             document.getElementById('txt-modal-descricao-html').innerHTML = item.descricao || '<p>Produto de excelente qualidade gráfica PHSUBLIME.</p>';
             document.getElementById('btn-modal-gabarito').href = item.gabarito || GABARITO_PADRAO;
-            document.getElementById('box-imagem-modal').innerHTML = item.imagem ? `<img src="${escapeAttr(item.imagem)}" class="w-full h-full object-contain p-2">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
+            document.getElementById('box-imagem-modal').innerHTML = item.imagem ? `<img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem)}" class="w-full h-full object-contain p-2">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
             document.getElementById('btn-modal-adicionar-carrinho').onclick = () => { adicionarAoCarrinho(item.id); fecharModalDetalhes(); };
             document.getElementById('modal-detalhes-produto').classList.remove('hidden');
         }
@@ -910,7 +913,7 @@
             let subtotalGeral = 0;
             carrinho.forEach((item, idx) => {
                 const sub = item.preco * item.qtd; subtotalGeral += sub;
-                tabela.innerHTML += `<tr><td class="py-3 px-4"><div class="flex items-center gap-3"><img src="${escapeAttr(item.imagem || '')}" class="w-10 h-10 object-contain rounded border bg-white p-0.5" onerror="this.style.display='none'"><div><strong class="font-bold text-slate-800 block">${escapeAttr(item.nome)}</strong><span class="text-[10px] text-slate-400">R$ ${item.preco.toFixed(2)} un.</span></div></div></td><td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td><td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1 bg-blue-900 text-amber-300 font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> Anexar Arte</button></td><td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td><td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td></tr>`;
+                tabela.innerHTML += `<tr><td class="py-3 px-4"><div class="flex items-center gap-3"><img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-10 h-10 object-contain rounded border bg-white p-0.5" onerror="this.style.display='none'"><div><strong class="font-bold text-slate-800 block">${escapeAttr(item.nome)}</strong><span class="text-[10px] text-slate-400">R$ ${item.preco.toFixed(2)} un.</span></div></div></td><td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td><td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1 bg-blue-900 text-amber-300 font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> Anexar Arte</button></td><td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td><td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td></tr>`;
             });
             const valorDesconto = subtotalGeral * (descontoCupomPorcentagem / 100), totalFinal = Math.max(0, subtotalGeral - valorDesconto + opcaoFreteSelecionada.valor);
             document.getElementById('txt-carrinho-count-badge').innerText = `${carrinho.length} item(ns)`;
