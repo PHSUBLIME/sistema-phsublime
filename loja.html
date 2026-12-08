@@ -171,9 +171,9 @@
                     </div>
                 </aside>
 
-                <div class="flex-1 space-y-6">
+                <div class="flex-1 min-w-0 space-y-6">
                     <div class="relative w-full overflow-hidden rounded-xl shadow-md bg-blue-950 group">
-                        <div id="banner-slider-container" class="flex items-center transition-transform duration-500 ease-in-out w-full bg-blue-950"></div>
+                        <div id="banner-slider-container" class="flex items-center transition-transform duration-500 ease-in-out w-full"></div>
                         <button onclick="mudarBanner(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-amber-400 hover:text-blue-950 text-white w-8 h-8 rounded-full flex items-center justify-center transition-all z-10"><i class="fa-solid fa-chevron-left text-xs"></i></button>
                         <button onclick="mudarBanner(1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-amber-400 hover:text-blue-950 text-white w-8 h-8 rounded-full flex items-center justify-center transition-all z-10"><i class="fa-solid fa-chevron-right text-xs"></i></button>
                         <div id="banner-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10"></div>
@@ -198,7 +198,7 @@
             </div>
         </div>
 
-        <!-- 2. PÁGINA EXTRA DINÂMICA (CRIADA NO ADMIN) -->
+        <!-- 2. PÁGINA EXTRA DINÂMICA -->
         <div id="secao-pagina-extra" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b pb-3">
                 <h2 id="titulo-pagina-extra" class="text-xl font-black text-blue-900 font-heading">Página</h2>
@@ -484,7 +484,6 @@
         const BANNERS_PADRAO = [
             { imagem: 'https://phsublime.sistograf.net/storage/banners/animacao/20250909_OFERTAS ESPECIAIS.jpg' },
             { imagem: 'https://phsublime.sistograf.net/storage/banners/animacao/20250909_sss.gif' },
-            { imagem: 'https://phsublime.sistograf.net/storage/banners/animacao/20260105_banner site.gif' },
             { imagem: 'https://phsublime.sistograf.net/storage/banners/animacao/20260115_banner site d.jpg' }
         ];
         const MINI_BANNERS_PADRAO = [
@@ -528,7 +527,6 @@
 
         // === SINCRONIZAÇÃO EM TEMPO REAL COM O ADMIN (FIREBASE) ===
 
-        // 1. CONFIGURAÇÕES, APARÊNCIA, LOGO, DADOS E PIX DO ADMIN
         db.collection("configuracoes").doc("loja").onSnapshot(doc => {
             if (!doc.exists) return;
             const d = doc.data();
@@ -576,7 +574,6 @@
             renderizarCatalogo();
         });
 
-        // 2. BANNERS DO ADMIN
         db.collection("banners").onSnapshot(snap => {
             const ativos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
                 .filter(b => b.ativo !== false && b.imagem)
@@ -590,13 +587,11 @@
             renderizarMiniBanners();
         });
 
-        // 3. CATEGORIAS DO ADMIN
         db.collection("categorias").onSnapshot(snap => {
             categoriasFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.ativo !== false);
             renderizarMenusCategorias(document.getElementById('input-filtro-categorias-sidebar')?.value || '');
         });
 
-        // 4. FORMAS DE ENVIO E BALCÕES DO ADMIN
         db.collection("formas_envio").onSnapshot(snap => {
             const lista = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.ativo !== false);
             const box = document.getElementById('lista-opcoes-frete-entrega');
@@ -655,7 +650,6 @@
                 </label>`).join('');
         });
 
-        // 5. PÁGINAS EXTRAS DO ADMIN
         db.collection("paginas_extras").onSnapshot(snap => {
             paginasExtrasFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.ativo !== false).sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999));
             const ul = document.getElementById('footer-paginas-extras');
@@ -675,15 +669,21 @@
             alternarAba('pagina-extra');
         }
 
-        // BANNERS (SEM CORTAR)
+        // BANNERS (TRAVADO EM 100% DA CAIXA, SEM CORTAR E SEM VAZAR)
+        function removerBannerQuebrado(idx) {
+            if (bannersCarrossel.length <= 1) return;
+            bannersCarrossel.splice(idx, 1);
+            bannerIndiceAtual = 0;
+            renderizarBanners();
+        }
         function renderizarBanners() {
             const container = document.getElementById('banner-slider-container'), dots = document.getElementById('banner-dots');
             if (!container) return;
             container.innerHTML = ''; if (dots) dots.innerHTML = '';
             bannersCarrossel.forEach((b, i) => {
                 const imgUrl = b.imagem || b.img || '';
-                const imgHtml = `<img src="${escapeAttr(imgUrl)}" alt="Banner ${i+1}" class="w-full h-auto block">`;
-                container.innerHTML += `<div class="min-w-full flex-shrink-0">${b.linkUrl ? `<a href="${escapeAttr(b.linkUrl)}" target="${escapeAttr(b.target || '_self')}">${imgHtml}</a>` : imgHtml}</div>`;
+                const imgHtml = `<img src="${escapeAttr(imgUrl)}" alt="Banner ${i+1}" class="w-full max-w-full h-auto block" onerror="removerBannerQuebrado(${i})">`;
+                container.innerHTML += `<div class="w-full basis-full shrink-0 overflow-hidden">${b.linkUrl ? `<a href="${escapeAttr(b.linkUrl)}" target="${escapeAttr(b.target || '_self')}" class="block w-full">${imgHtml}</a>` : imgHtml}</div>`;
                 if (dots) {
                     const dot = document.createElement('button');
                     dot.className = `w-2.5 h-2.5 rounded-full transition-all ${i === 0 ? 'bg-amber-400 w-6' : 'bg-white/60'}`;
@@ -691,6 +691,7 @@
                     dots.appendChild(dot);
                 }
             });
+            irParaBanner(bannerIndiceAtual >= bannersCarrossel.length ? 0 : bannerIndiceAtual);
         }
         function mudarBanner(dir) { if (!bannersCarrossel.length) return; bannerIndiceAtual = (bannerIndiceAtual + dir + bannersCarrossel.length) % bannersCarrossel.length; irParaBanner(bannerIndiceAtual); }
         function irParaBanner(indice) {
@@ -703,12 +704,12 @@
         function renderizarMiniBanners() {
             const c = document.getElementById('container-mini-banners'); if (!c) return;
             c.innerHTML = miniBannersParados.map(m => {
-                const img = `<img src="${escapeAttr(m.imagem || m.img || '')}" class="w-full h-auto block" onerror="this.parentElement.style.display='none'">`;
-                return `<div class="rounded-xl overflow-hidden shadow bg-white">${m.linkUrl ? `<a href="${escapeAttr(m.linkUrl)}" target="${escapeAttr(m.target || '_self')}">${img}</a>` : img}</div>`;
+                const img = `<img src="${escapeAttr(m.imagem || m.img || '')}" class="w-full h-auto block" onerror="this.closest('.mini-banner-card').style.display='none'">`;
+                return `<div class="mini-banner-card rounded-xl overflow-hidden shadow bg-white">${m.linkUrl ? `<a href="${escapeAttr(m.linkUrl)}" target="${escapeAttr(m.target || '_self')}">${img}</a>` : img}</div>`;
             }).join('');
         }
 
-        // CATÁLOGO UNIFICADO (FIREBASE + SUPABASE + FALLBACK)
+        // CATÁLOGO UNIFICADO
         function atualizarCatalogoUnificado() {
             const combinado = [...produtosFirebase, ...produtosSupabase, ...CATALOGO_FALLBACK];
             const mapaUnico = new Map();
@@ -719,24 +720,17 @@
             renderizarCatalogo();
         }
 
-        // 6. ESCUTA PRODUTOS DO ADMIN (FIREBASE) EM TEMPO REAL
         db.collection("produtos").onSnapshot(snapshot => {
             produtosFirebase = [];
             snapshot.forEach(doc => {
                 const d = doc.data();
                 if (d.ativo === false) return;
-                const pNormal = parseFloat(d.preco || 0);
-                const pPromo = parseFloat(d.precoPromocional || 0);
+                const pNormal = parseFloat(d.preco || 0), pPromo = parseFloat(d.precoPromocional || 0);
                 const usarPromo = pPromo > 0 && pPromo < pNormal;
                 produtosFirebase.push({
-                    id: doc.id,
-                    nome: d.nome || 'Produto',
-                    categoria: d.categoria || 'Geral',
-                    preco: usarPromo ? pPromo : pNormal,
-                    precoDe: usarPromo ? pNormal : (d.precoDe || null),
-                    ref: d.ref || '---',
-                    imagem: formatarUrlImagem(d.imagem || ''),
-                    gabarito: d.gabarito || '',
+                    id: doc.id, nome: d.nome || 'Produto', categoria: d.categoria || 'Geral',
+                    preco: usarPromo ? pPromo : pNormal, precoDe: usarPromo ? pNormal : (d.precoDe || null),
+                    ref: d.ref || '---', imagem: formatarUrlImagem(d.imagem || ''), gabarito: d.gabarito || '',
                     descricao: d.descricao || `<p>Produto: <strong>${escapeAttr(d.nome || '')}</strong></p>`
                 });
             });
@@ -767,10 +761,7 @@
         }
 
         function renderizarMenusCategorias(filtroTexto = '') {
-            const sbTodas = document.getElementById('lista-todas-categorias-sidebar');
-            const sbMaisVend = document.getElementById('lista-mais-vendidos-sidebar');
-            const termo = filtroTexto.toLowerCase().trim();
-
+            const sbTodas = document.getElementById('lista-todas-categorias-sidebar'), sbMaisVend = document.getElementById('lista-mais-vendidos-sidebar'), termo = filtroTexto.toLowerCase().trim();
             if (sbMaisVend) {
                 const padraoMV = [
                     { k: 'tubete', n: 'Banner com tubete', tag: 'PROMOÇÃO', cls: 'tag-promocao' },
@@ -783,50 +774,31 @@
                 const extrasMV = categoriasFirebase.filter(c => c.maisVend).map(c => ({ k: c.nome, n: c.nome, tag: 'DESTAQUE', cls: 'tag-novo' }));
                 sbMaisVend.innerHTML = [...extrasMV, ...padraoMV].map(m => `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escapeAttr(m.k)}')" class="px-4 py-2.5 hover:bg-blue-50 flex items-center justify-between"><span>${escapeAttr(m.n)}</span>${m.tag ? `<span class="${m.cls}">${m.tag}</span>` : `<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>`}</a></li>`).join('');
             }
-
             if (!sbTodas) return;
             const categoriasFixas = ['Mochila Pirulito', 'Banner com tubete', 'ARTES', 'Cartão de Visita', 'Folheto, Folder e Flyer', 'Acrílico', 'Adesivo', 'Banner, Faixa, Lona e Painel', 'Blocos e Comandas', 'Canecas, Copos e Taças', 'DTF Transfer Digital', 'Raspadinha', 'Ventarola, Abanador e Leque'];
-            const catsAdmin = categoriasFirebase.map(c => (c.nome || '').trim()).filter(Boolean);
-            const catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(Boolean);
+            const catsAdmin = categoriasFirebase.map(c => (c.nome || '').trim()).filter(Boolean), catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(Boolean);
             const todasCats = [...new Set([...catsAdmin, ...categoriasFixas, ...catsProds])];
-
             let html = `<li><a href="javascript:void(0)" onclick="filtrarCategoria('')" class="py-2.5 px-4 block font-bold text-blue-900 hover:bg-blue-50 flex items-center justify-between"><span>Ver Todo o Catálogo</span><i class="fa-solid fa-border-all text-[10px]"></i></a></li>`;
-            todasCats.filter(c => !termo || c.toLowerCase().includes(termo)).forEach(cat => {
-                html += `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escapeAttr(cat)}')" class="py-2 px-4 block font-semibold text-slate-700 hover:text-blue-900 hover:bg-blue-50">${escapeAttr(cat)}</a></li>`;
-            });
+            todasCats.filter(c => !termo || c.toLowerCase().includes(termo)).forEach(cat => { html += `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escapeAttr(cat)}')" class="py-2 px-4 block font-semibold text-slate-700 hover:text-blue-900 hover:bg-blue-50">${escapeAttr(cat)}</a></li>`; });
             sbTodas.innerHTML = html;
         }
         function filtrarCategoriasSidebar(texto) { renderizarMenusCategorias(texto); }
 
         function renderizarProdutosDestaque() {
             const c = document.getElementById('container-produtos-destaque-row'); if (!c) return;
-            const btnTxt = escapeAttr(configLojaAdmin.btnTexto || 'COMPRAR');
-            c.innerHTML = '';
+            const btnTxt = escapeAttr(configLojaAdmin.btnTexto || 'COMPRAR'); c.innerHTML = '';
             catalogoEstoque.slice(0, 4).forEach(it => {
-                c.innerHTML += `
-                    <div class="bg-white rounded-xl p-3 border flex flex-col justify-between shadow-sm">
-                        <div class="w-full h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">
-                            <img src="${escapeAttr(it.imagem || 'https://placehold.co/150')}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'">
-                        </div>
-                        <h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4>
-                        <div class="flex items-center justify-between pt-2 border-t mt-2">
-                            <strong class="text-red-600 font-black text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong>
-                            <button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2.5 py-1 rounded">${btnTxt}</button>
-                        </div>
-                    </div>`;
+                c.innerHTML += `<div class="bg-white rounded-xl p-3 border flex flex-col justify-between shadow-sm"><div class="w-full h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')"><img src="${escapeAttr(it.imagem || 'https://placehold.co/150')}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'"></div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between pt-2 border-t mt-2"><strong class="text-red-600 font-black text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2.5 py-1 rounded">${btnTxt}</button></div></div>`;
             });
         }
 
         function filtrarCategoria(cat) {
-            categoriaFiltro = (cat || '').toLowerCase();
-            paginaAtual = 1;
-            const inputBusca = document.getElementById('input-busca-catalogo');
-            if (inputBusca) inputBusca.value = '';
+            categoriaFiltro = (cat || '').toLowerCase(); paginaAtual = 1;
+            const inputBusca = document.getElementById('input-busca-catalogo'); if (inputBusca) inputBusca.value = '';
             const bread = document.getElementById('txt-breadcrumb-categoria'), tituloCat = document.getElementById('txt-titulo-categoria-atual');
             if (!cat || cat === 'tudo') { if (bread) bread.innerText = 'Todos os Produtos'; if (tituloCat) tituloCat.innerText = 'PRODUTOS DA GRÁFICA'; }
             else { if (bread) bread.innerText = cat.toUpperCase(); if (tituloCat) tituloCat.innerText = cat.toUpperCase(); }
-            alternarAba('catalogo');
-            renderizarCatalogo();
+            alternarAba('catalogo'); renderizarCatalogo();
         }
 
         let timerDebounce = null;
@@ -835,12 +807,9 @@
         function calcularRelevancia(item, busca) {
             if (!busca) return 0;
             const nome = (item.nome || '').toLowerCase().trim(), cat = (item.categoria || '').toLowerCase().trim(), ref = (item.ref || '').toLowerCase().trim(), query = busca.toLowerCase().trim();
-            if (nome === query) return 1000;
-            if (nome.startsWith(query)) return 500;
+            if (nome === query) return 1000; if (nome.startsWith(query)) return 500;
             if (new RegExp('\\b' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(nome)) return 300;
-            if (nome.includes(query)) return 100;
-            if (cat.includes(query) || ref.includes(query)) return 50;
-            return 0;
+            if (nome.includes(query)) return 100; if (cat.includes(query) || ref.includes(query)) return 50; return 0;
         }
 
         function renderizarCatalogo() {
@@ -848,13 +817,9 @@
             if (!container) return;
             const busca = (document.getElementById('input-busca-catalogo')?.value || '').toLowerCase().trim();
             let filtrados = catalogoEstoque.filter(item => {
-                const txt = `${item.nome} ${item.categoria} ${item.ref || ''}`.toLowerCase();
-                const bateuBusca = !busca || txt.includes(busca);
+                const txt = `${item.nome} ${item.categoria} ${item.ref || ''}`.toLowerCase(), bateuBusca = !busca || txt.includes(busca);
                 let bateuCategoria = true;
-                if (categoriaFiltro && !busca) {
-                    const palavras = MAPA_PALAVRAS_CATEGORIA[categoriaFiltro] || [categoriaFiltro];
-                    bateuCategoria = palavras.some(p => txt.includes(p));
-                }
+                if (categoriaFiltro && !busca) { const palavras = MAPA_PALAVRAS_CATEGORIA[categoriaFiltro] || [categoriaFiltro]; bateuCategoria = palavras.some(p => txt.includes(p)); }
                 return bateuBusca && bateuCategoria;
             });
 
@@ -864,11 +829,9 @@
             else if (configLojaAdmin.prodOrdenacao === 'Z-A') filtrados.sort((a, b) => b.nome.localeCompare(a.nome));
 
             if (txtContador) txtContador.innerText = `${filtrados.length} produtos disponíveis`;
-
             if (filtrados.length === 0) {
                 container.innerHTML = `<div class="col-span-full bg-white border border-slate-200 p-8 rounded-xl text-center space-y-3 shadow-sm"><i class="fa-solid fa-filter text-4xl text-blue-300 block"></i><h4 class="text-sm font-bold text-slate-800">Nenhum produto encontrado.</h4><button onclick="filtrarCategoria('')" class="px-4 py-2 bg-blue-900 text-white font-bold text-xs rounded-lg hover:bg-blue-800 transition-all">VER TODOS OS PRODUTOS</button></div>`;
-                if (paginacaoBox) paginacaoBox.innerHTML = '';
-                return;
+                if (paginacaoBox) paginacaoBox.innerHTML = ''; return;
             }
 
             const totalPaginas = Math.ceil(filtrados.length / ITENS_POR_PAGINA), inicio = (paginaAtual - 1) * ITENS_POR_PAGINA, itensPagina = filtrados.slice(inicio, inicio + ITENS_POR_PAGINA);
@@ -880,23 +843,9 @@
                 const htmlImagem = item.imagem ? `<img src="${escapeAttr(item.imagem)}" alt="${escapeAttr(item.nome)}" class="w-full h-full object-contain p-2" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-4xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
                 const htmlPrecoDe = precoDe ? `<span class="text-[11px] text-slate-400 line-through block">de: R$ ${precoDe.toFixed(2)} por:</span>` : `<span class="text-[10px] text-slate-400 block">a partir de:</span>`;
                 const linkGabarito = escapeAttr(item.gabarito || GABARITO_PADRAO);
-
                 const card = document.createElement('div');
                 card.className = "bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between";
-                card.innerHTML = `
-                    <div class="space-y-2">
-                        <div class="w-full h-44 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center p-1 cursor-pointer overflow-hidden" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${htmlImagem}</div>
-                        <span class="bg-blue-100 text-blue-900 text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block">${escapeAttr(item.categoria || 'Geral')}</span>
-                        <h4 class="text-xs font-black text-blue-900 font-heading leading-snug line-clamp-2 cursor-pointer hover:text-blue-700 text-center" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${escapeAttr(item.nome)}</h4>
-                        <div class="text-center">${htmlPrecoDe}</div>
-                    </div>
-                    <div class="pt-2 border-t border-slate-100 space-y-2">
-                        <div class="text-center"><strong class="text-red-600 font-black text-lg">R$ ${preco.toFixed(2)}</strong></div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="${linkGabarito}" target="_blank" download class="btn-gabarito text-[11px] py-2 rounded-lg font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-download"></i> Gabarito</a>
-                            <button onclick="adicionarAoCarrinho('${escapeAttr(item.id)}')" class="btn-comprar-custom text-white font-black text-[11px] py-2 rounded-lg shadow uppercase flex items-center justify-center gap-1">${btnTxt}</button>
-                        </div>
-                    </div>`;
+                card.innerHTML = `<div class="space-y-2"><div class="w-full h-44 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center p-1 cursor-pointer overflow-hidden" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${htmlImagem}</div><span class="bg-blue-100 text-blue-900 text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block">${escapeAttr(item.categoria || 'Geral')}</span><h4 class="text-xs font-black text-blue-900 font-heading leading-snug line-clamp-2 cursor-pointer hover:text-blue-700 text-center" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${escapeAttr(item.nome)}</h4><div class="text-center">${htmlPrecoDe}</div></div><div class="pt-2 border-t border-slate-100 space-y-2"><div class="text-center"><strong class="text-red-600 font-black text-lg">R$ ${preco.toFixed(2)}</strong></div><div class="grid grid-cols-2 gap-2"><a href="${linkGabarito}" target="_blank" download class="btn-gabarito text-[11px] py-2 rounded-lg font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-download"></i> Gabarito</a><button onclick="adicionarAoCarrinho('${escapeAttr(item.id)}')" class="btn-comprar-custom text-white font-black text-[11px] py-2 rounded-lg shadow uppercase flex items-center justify-center gap-1">${btnTxt}</button></div></div>`;
                 container.appendChild(card);
             });
 
@@ -927,26 +876,20 @@
             const item = catalogoEstoque.find(p => String(p.id) === String(id)); if (!item) return;
             const existe = carrinho.find(c => String(c.id) === String(id));
             if (existe) existe.qtd += 1; else carrinho.push({ id: String(item.id), nome: item.nome, preco: parseFloat(item.preco || 0), qtd: 1, imagem: item.imagem || '' });
-            salvarCarrinho();
-            mostrarToast(`${item.nome} adicionado ao carrinho!`);
+            salvarCarrinho(); mostrarToast(`${item.nome} adicionado ao carrinho!`);
         }
 
         function salvarCarrinho() {
             localStorage.setItem('phsublime_carrinho', JSON.stringify(carrinho));
             const tot = carrinho.reduce((s, i) => s + i.qtd, 0), badge = document.getElementById('badge-carrinho-qtd');
-            if (badge) badge.innerText = tot;
-            renderizarCarrinhoLateral();
+            if (badge) badge.innerText = tot; renderizarCarrinhoLateral();
         }
         function alternarCarrinhoLateral(abrir) { const d = document.getElementById('aba-lateral-carrinho'); if (!d) return; renderizarCarrinhoLateral(); d.classList.toggle('translate-x-full', !abrir); }
         function renderizarCarrinhoLateral() {
-            const box = document.getElementById('conteudo-carrinho-lateral'), totalEl = document.getElementById('cart-drawer-total');
-            if (!box) return;
+            const box = document.getElementById('conteudo-carrinho-lateral'), totalEl = document.getElementById('cart-drawer-total'); if (!box) return;
             if (carrinho.length === 0) { box.innerHTML = `<p class="text-slate-400 text-center py-10">Seu carrinho está vazio.</p>`; if (totalEl) totalEl.innerText = 'R$ 0,00'; return; }
             let html = '', soma = 0;
-            carrinho.forEach((it, idx) => {
-                const sub = it.preco * it.qtd; soma += sub;
-                html += `<div class="pt-3 flex items-center justify-between gap-2"><div class="flex-1"><strong class="block text-white truncate max-w-[180px]">${escapeAttr(it.nome)}</strong><span class="text-slate-400">${it.qtd}x R$ ${it.preco.toFixed(2)} = <b class="text-emerald-400">R$ ${sub.toFixed(2)}</b></span></div><button onclick="removerDoCarrinho(${idx})" class="text-red-400 hover:text-red-300 px-2 py-1 font-bold">✕</button></div>`;
-            });
+            carrinho.forEach((it, idx) => { const sub = it.preco * it.qtd; soma += sub; html += `<div class="pt-3 flex items-center justify-between gap-2"><div class="flex-1"><strong class="block text-white truncate max-w-[180px]">${escapeAttr(it.nome)}</strong><span class="text-slate-400">${it.qtd}x R$ ${it.preco.toFixed(2)} = <b class="text-emerald-400">R$ ${sub.toFixed(2)}</b></span></div><button onclick="removerDoCarrinho(${idx})" class="text-red-400 hover:text-red-300 px-2 py-1 font-bold">✕</button></div>`; });
             box.innerHTML = html; if (totalEl) totalEl.innerText = `R$ ${soma.toFixed(2)}`;
         }
 
@@ -982,35 +925,20 @@
         function calcularPrevisao() { const d = new Date(); d.setDate(d.getDate() + 2); const el = document.getElementById('txt-previsao-producao-data'); if (el) el.innerText = d.toLocaleDateString('pt-BR'); }
 
         async function aplicarCupomDesconto() {
-            const codigo = (document.getElementById('input-cupom-carrinho').value || '').trim().toUpperCase();
-            const msg = document.getElementById('msg-cupom-status');
+            const codigo = (document.getElementById('input-cupom-carrinho').value || '').trim().toUpperCase(), msg = document.getElementById('msg-cupom-status');
             if (!codigo) return;
-
             let pct = 0;
             try {
                 const snap = await db.collection("cupons").doc(codigo).get();
-                if (snap.exists) {
-                    const c = snap.data();
-                    if (!c.validade || new Date(c.validade + 'T23:59:59') >= new Date()) {
-                        pct = parseFloat(c.desconto || 0);
-                    }
-                }
-            } catch (e) { console.warn(e); }
-
-            if (!pct) {
-                const cuponsPadrao = { 'NIVER10': 10, 'PH10': 10, 'PH5': 5, 'DESC15': 15 };
-                pct = cuponsPadrao[codigo] || 0;
-            }
-
+                if (snap.exists) { const c = snap.data(); if (!c.validade || new Date(c.validade + 'T23:59:59') >= new Date()) pct = parseFloat(c.desconto || 0); }
+            } catch (e) {}
+            if (!pct) { const cuponsPadrao = { 'NIVER10': 10, 'PH10': 10, 'PH5': 5, 'DESC15': 15 }; pct = cuponsPadrao[codigo] || 0; }
             if (pct > 0) {
                 descontoCupomPorcentagem = pct; codigoCupomAplicado = codigo;
-                msg.className = 'text-[10px] font-bold block mt-1 text-emerald-600';
-                msg.innerText = `Cupom ${codigo} aplicado (${pct}% OFF)!`;
-                mostrarToast(`Cupom ${codigo} aplicado!`);
+                msg.className = 'text-[10px] font-bold block mt-1 text-emerald-600'; msg.innerText = `Cupom ${codigo} aplicado (${pct}% OFF)!`; mostrarToast(`Cupom ${codigo} aplicado!`);
             } else {
                 descontoCupomPorcentagem = 0; codigoCupomAplicado = '';
-                msg.className = 'text-[10px] font-bold block mt-1 text-red-600';
-                msg.innerText = 'Cupom inválido ou expirado.';
+                msg.className = 'text-[10px] font-bold block mt-1 text-red-600'; msg.innerText = 'Cupom inválido ou expirado.';
             }
             renderizarCarrinho();
         }
@@ -1020,13 +948,7 @@
             if (cep.length === 8) {
                 try {
                     const data = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
-                    if (!data.erro) {
-                        document.getElementById('checkout-rua').value = data.logradouro || '';
-                        document.getElementById('checkout-bairro').value = data.bairro || '';
-                        document.getElementById('checkout-cidade').value = data.localidade || '';
-                        document.getElementById('checkout-uf').value = data.uf || '';
-                        document.getElementById('checkout-numero').focus();
-                    }
+                    if (!data.erro) { document.getElementById('checkout-rua').value = data.logradouro || ''; document.getElementById('checkout-bairro').value = data.bairro || ''; document.getElementById('checkout-cidade').value = data.localidade || ''; document.getElementById('checkout-uf').value = data.uf || ''; document.getElementById('checkout-numero').focus(); }
                 } catch (e) {}
             }
         }
@@ -1066,10 +988,8 @@
                 endereco = `${rua}, Nº ${num}${comp ? ' (' + comp + ')' : ''} - ${bairro}, ${cidade}-${uf.toUpperCase()} | CEP: ${cep}`;
             }
 
-            const subtotal = carrinho.reduce((s, i) => s + (i.preco * i.qtd), 0);
-            const valorDesconto = subtotal * (descontoCupomPorcentagem / 100);
-            const total = Math.max(0, subtotal - valorDesconto + opcaoFreteSelecionada.valor);
-            const codigo = `PH-${Date.now().toString().slice(-6)}`;
+            const subtotal = carrinho.reduce((s, i) => s + (i.preco * i.qtd), 0), valorDesconto = subtotal * (descontoCupomPorcentagem / 100);
+            const total = Math.max(0, subtotal - valorDesconto + opcaoFreteSelecionada.valor), codigo = `PH-${Date.now().toString().slice(-6)}`;
 
             const pedidoObj = {
                 codigo, cliente_nome: nome, cliente_doc: doc, cliente_wpp: wpp, endereco,
@@ -1094,11 +1014,9 @@
             carrinho.forEach((it, idx) => { msg += `${idx + 1}. *${it.nome}* (${it.qtd}x) - R$ ${(it.preco * it.qtd).toFixed(2)}\n`; });
             msg += `\n🚚 *Frete:* R$ ${opcaoFreteSelecionada.valor.toFixed(2)}\n💰 *TOTAL DO PEDIDO: R$ ${total.toFixed(2)}*`;
 
-            localStorage.removeItem('phsublime_carrinho');
-            carrinho = []; salvarCarrinho();
+            localStorage.removeItem('phsublime_carrinho'); carrinho = []; salvarCarrinho();
             window.open(`https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(msg)}`, '_blank');
-            alternarAba('catalogo');
-            mostrarToast(`Pedido #${codigo} enviado com sucesso!`);
+            alternarAba('catalogo'); mostrarToast(`Pedido #${codigo} enviado com sucesso!`);
         }
 
         window.onload = async function () {
