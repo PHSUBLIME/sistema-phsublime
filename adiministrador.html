@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel Administrador - PHSUBLIME</title>
-    <link id="admin-favicon" rel="icon" type="image/x-icon" href="https://phsublime.sistograf.net/storage/logos/favicon.ico">
+    <link id="admin-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308009C'/%3E%3Cpath d='M12 44h40l-4-22-10 9-6-13-6 13-10-9-4 22zm2 4h36v4H14v-4z' fill='%23fbbf24'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -182,15 +182,21 @@
                             <div><label class="font-semibold block mb-1">Categorias secundárias:</label><input type="text" id="pf-cat-sec" placeholder="Selecione ou digite..." class="w-full p-2 border rounded"></div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div class="md:col-span-2"><div class="flex justify-between mb-1"><label class="font-semibold">Nome do Produto:<span class="text-red-500">*</span></label><span class="text-[11px] text-slate-500">Restantes: <b id="cont-pf-nome">250</b></span></div><input type="text" id="pf-nome" required maxlength="250" oninput="document.getElementById('cont-pf-nome').innerText=250-this.value.length" placeholder="Nome" class="w-full p-2 border rounded font-bold"></div>
-                                <div><label class="font-semibold block mb-1">Tipo de Produto:<span class="text-red-500">*</span></label><select id="pf-tipo" class="w-full p-2 border rounded bg-white"><option>Padrão</option><option>Comunicação Visual (m²)</option><option>Brindes</option></select></div>
+                                <div><label class="font-semibold block mb-1">Tipo de Produto:<span class="text-red-500">*</span></label><select id="pf-tipo" onchange="aoMudarTipoOuModoPreco(true)" class="w-full p-2 border rounded bg-white"><option>Padrão</option><option>Comunicação Visual (m²)</option><option>Brindes</option></select></div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div><label class="font-semibold block mb-1">Referência:<span class="text-red-500">*</span></label><div class="flex"><input type="text" id="pf-ref" required class="w-full p-2 border rounded-l font-mono"><button type="button" onclick="document.getElementById('pf-ref').value=Math.random().toString(36).substring(2,8)" class="bg-[#0c4a6e] text-white px-3 rounded-r"><i class="fa-solid fa-rotate"></i></button></div></div>
                                 <div><label class="font-semibold block mb-1">NCM:</label><input type="text" id="pf-ncm" placeholder="NCM" class="w-full p-2 border rounded"></div>
                                 <div><label class="font-semibold block mb-1">Origem:</label><select id="pf-origem" class="w-full p-2 border rounded bg-white"><option>Origem:</option><option>0 - Nacional</option><option>1 - Estrangeira</option></select></div>
                             </div>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-blue-50/60 border border-blue-200 p-3 rounded">
+                                <div><label class="font-bold text-blue-900 block mb-1">Tamanho da Arte:</label><input type="text" id="pf-tamanho-arte" placeholder="Ex: 9x5cm ou Sob medida" class="w-full p-1.5 border rounded bg-white"></div>
+                                <div><label class="font-bold text-blue-900 block mb-1">Cores:</label><input type="text" id="pf-cores" placeholder="Ex: 4x4, 4x0" class="w-full p-1.5 border rounded bg-white"></div>
+                                <div><label class="font-bold text-blue-900 block mb-1">Material:</label><input type="text" id="pf-material" placeholder="Ex: Couchê 250g, Lona 440g" class="w-full p-1.5 border rounded bg-white"></div>
+                                <div><label class="font-bold text-blue-900 block mb-1">Selo no Card:</label><select id="pf-selo" class="w-full p-1.5 border rounded bg-white"><option value="">Nenhum</option><option>GABARITO ATUALIZADO</option><option>PROMOÇÃO</option><option>NOVIDADE</option></select></div>
+                            </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-                                <div><label class="font-semibold block mb-1">Prazo de Produção:<span class="text-red-500">*</span></label><input type="text" id="pf-prazo" placeholder="Prazo" class="w-full p-2 border rounded"></div>
+                                <div><label class="font-semibold block mb-1">Prazo de Produção:<span class="text-red-500">*</span></label><input type="text" id="pf-prazo" placeholder="Ex: 4 dias úteis ou 24 horas" class="w-full p-2 border rounded"></div>
                                 <div><label class="font-semibold block mb-1">Estoque:</label><input type="number" id="pf-estoque" value="100" class="w-full p-2 border rounded"></div>
                                 <label class="inline-flex items-center gap-2 font-bold pb-2"><input type="checkbox" id="pf-ativo" checked class="accent-blue-600"> Ativo</label>
                             </div>
@@ -216,14 +222,47 @@
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                             <div><label class="font-semibold block mb-1">Centro Produtivo:</label><select id="pf-centro" class="w-full p-2 border rounded bg-white"><option value="">Selecione...</option><option>Impressão Digital</option><option>Sublimação</option><option>Offset</option><option>Comunicação Visual</option></select></div>
-                            <div><label class="font-semibold block mb-1">Outros preços</label><select id="pf-outros-precos" class="w-full p-2 border rounded bg-white"><option>Nenhum</option><option>Tabela por Quantidade</option><option>Metro Quadrado (m²)</option></select></div>
+                            <div><label class="font-bold text-blue-800 block mb-1">Formato de Preço na Loja (Outros preços):</label><select id="pf-outros-precos" onchange="aoMudarTipoOuModoPreco(false)" class="w-full p-2 border border-blue-400 rounded bg-blue-50/40 font-bold"><option>Nenhum</option><option>Tabela por Quantidade</option><option>Metro Quadrado (m²)</option></select></div>
+                        </div>
+
+                        <!-- MATRIZ QUANTIDADE x PRAZO -->
+                        <div id="pf-box-tabela-precos" class="hidden border border-blue-200 bg-blue-50/40 rounded-lg p-4 space-y-3 mt-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-200 pb-2">
+                                <strong class="text-blue-900"><i class="fa-solid fa-table mr-1"></i> Matriz de Preços (Quantidade × Prazo de Produção)</strong>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="preencherModeloTabelaCartao()" class="bg-white border border-blue-400 text-blue-800 font-bold px-3 py-1 rounded hover:bg-blue-100">Usar Modelo Cartão</button>
+                                    <button type="button" onclick="adicionarLinhaTabelaPreco()" class="bg-[#48B156] text-white font-bold px-3 py-1 rounded">+ Adicionar Linha</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div><label class="font-semibold block mb-1">Prazo Coluna 1:</label><input type="text" id="pf-tab-col1" value="Produção em: 12 horas" class="w-full p-1.5 border rounded bg-white"></div>
+                                <div><label class="font-semibold block mb-1 text-emerald-700">Prazo Coluna 2 (Recomendado):</label><input type="text" id="pf-tab-col2" value="Produção em: 24 horas" class="w-full p-1.5 border rounded bg-white font-bold"></div>
+                                <div><label class="font-semibold block mb-1">Prazo Coluna 3:</label><input type="text" id="pf-tab-col3" value="Produção em: 48 horas" class="w-full p-1.5 border rounded bg-white"></div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border bg-white rounded">
+                                    <thead><tr class="bg-slate-100 border-b text-[11px] font-bold"><th class="p-2">Quantidade (ex: 100 un, 1.000 un)</th><th class="p-2">Preço Col. 1 (R$)</th><th class="p-2 text-emerald-700">Preço Col. 2 (R$)</th><th class="p-2">Preço Col. 3 (R$)</th><th class="p-2 w-10"></th></tr></thead>
+                                    <tbody id="pf-tabela-linhas-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- CONFIGURAÇÃO METRO QUADRADO (M²) -->
+                        <div id="pf-box-m2" class="hidden border border-emerald-200 bg-emerald-50/40 rounded-lg p-4 space-y-3 mt-3">
+                            <strong class="text-emerald-900 block border-b border-emerald-200 pb-2"><i class="fa-solid fa-ruler-combined mr-1"></i> Configuração por Metro Quadrado (m²)</strong>
+                            <p class="text-[11px] text-slate-600">O campo <b>Preço Venda</b> lá em cima será o valor por m². Configure as medidas padrão e o mínimo abaixo:</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                <div><label class="font-semibold block mb-1">Área mínima cobrada (m²):</label><input type="number" step="0.01" id="pf-m2-min-area" value="0.50" class="w-full p-2 border rounded bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Valor mínimo do item (R$):</label><input type="number" step="0.01" id="pf-m2-min-valor" value="0.00" class="w-full p-2 border rounded bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Largura padrão (cm):</label><input type="number" id="pf-m2-larg-padrao" value="100" class="w-full p-2 border rounded bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Altura padrão (cm):</label><input type="number" id="pf-m2-alt-padrao" value="70" class="w-full p-2 border rounded bg-white"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white border rounded shadow-sm overflow-hidden"><div class="bg-slate-50 border-b px-4 py-2 font-semibold">Serviços Adicionais</div><div class="p-4"><input type="text" id="pf-servicos-add" placeholder="Serviços Adicionais (separados por vírgula)" class="w-full p-2 border rounded"></div></div>
-                <div class="bg-white border rounded shadow-sm overflow-hidden"><div class="bg-slate-50 border-b px-4 py-2 font-semibold"><i class="fa-regular fa-envelope mr-1"></i> Acabamentos</div><div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-3"><div><label class="font-semibold block mb-1">Acabamentos Obrigatórios:</label><input type="text" id="pf-acab-obrig" class="w-full p-2 border rounded"></div><div><label class="font-semibold block mb-1">Acabamentos Opcionais:</label><input type="text" id="pf-acab-opc" class="w-full p-2 border rounded"></div><div><label class="font-semibold block mb-1">Grupo de acabamentos:</label><input type="text" id="pf-acab-grupo" class="w-full p-2 border rounded"></div></div></div>
-
+               <div class="bg-white border rounded shadow-sm overflow-hidden"><div class="bg-slate-50 border-b px-4 py-2 font-semibold flex justify-between items-center"><span>Serviços Adicionais</span><span class="text-[10px] text-slate-500">Clique nas tags abaixo para marcar/desmarcar</span></div><div class="p-4 space-y-2"><input type="text" id="pf-servicos-add" oninput="renderizarChipsProdutoForm()" placeholder="Serviços Adicionais (separados por vírgula)" class="w-full p-2 border rounded"><div id="chips-srv-adicionais-prod" class="flex flex-wrap gap-1.5"></div></div></div>
+                <div class="bg-white border rounded shadow-sm overflow-hidden"><div class="bg-slate-50 border-b px-4 py-2 font-semibold flex justify-between items-center"><span><i class="fa-regular fa-envelope mr-1"></i> Acabamentos</span><span class="text-[10px] text-slate-500">Clique nas tags cadastradas em "Acabamentos"</span></div><div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-3"><div class="hidden"><input type="text" id="pf-acab-obrig" class="w-full p-2 border rounded"></div><div class="md:col-span-2 space-y-1.5"><label class="font-semibold block">Acabamentos Opcionais (ex: Ilhós, Bastão e Cordão):</label><input type="text" id="pf-acab-opc" oninput="renderizarChipsProdutoForm()" class="w-full p-2 border rounded"><div id="chips-acab-opc-prod" class="flex flex-wrap gap-1.5"></div></div><div><label class="font-semibold block mb-1">Grupo de acabamentos:</label><input type="text" id="pf-acab-grupo" placeholder="Ex: Banners" class="w-full p-2 border rounded"></div></div></div>
                 <div class="bg-white border rounded shadow-sm overflow-hidden">
                     <button type="button" onclick="document.getElementById('pf-cfg-body').classList.toggle('hidden')" class="w-full bg-slate-50 border-b px-4 py-2.5 font-semibold flex justify-between"><span><i class="fa-solid fa-gear mr-1"></i> Configurações</span><i class="fa-solid fa-chevron-down"></i></button>
                     <div id="pf-cfg-body" class="p-4 space-y-3">
@@ -276,8 +315,8 @@
         <section id="secao-admin-categoria-form" class="hidden space-y-3"><form onsubmit="salvarCategoriaFirebase(event)" class="bg-white border rounded p-5 space-y-3 text-xs"><input type="hidden" id="cat-edit-id"><div class="grid grid-cols-2 gap-3"><input type="text" id="cat-nome" required oninput="document.getElementById('cat-slug').value=gerarSlugPagina(this.value)" placeholder="Nome *" class="p-2 border rounded"><input type="text" id="cat-pai" placeholder="Categoria Pai" class="p-2 border rounded"></div><input type="text" id="cat-slug" required placeholder="URL Amigável" class="w-full p-2 border rounded"><textarea id="cat-desc" placeholder="Descrição" class="w-full p-2 border rounded"></textarea><div class="flex gap-4"><label><input type="checkbox" id="cat-destaque"> Destaques</label><label><input type="checkbox" id="cat-mais-vend"> Mais Vendido</label><label><input type="checkbox" id="cat-ativo" checked> Ativo</label></div><div class="flex justify-end gap-2"><button type="submit" class="bg-[#2563eb] text-white font-bold px-5 py-2 rounded">Salvar</button><button type="button" onclick="mudarAbaAdmin('categorias')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button></div></form></section>
         <section id="secao-admin-acabamentos" class="hidden space-y-4"><div class="flex justify-between"><input type="text" id="busca-acab" oninput="renderizarTabelaAcabamentos()" placeholder="Pesquisar..." class="px-3 py-1.5 border rounded text-xs w-64"><div class="flex gap-2 text-xs"><button onclick="abrirFormAcabamento()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">+ Adicionar</button><button onclick="exportarCsvAcabamentos()" class="bg-[#48B156] text-white font-bold px-3 py-1.5 rounded">Exportar</button></div></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Nome</th><th class="p-3">Tipo</th><th class="p-3">Valor</th><th class="p-3">Prazo</th><th class="p-3 text-center">Editar</th></tr></thead><tbody id="tabela-acabamentos-body" class="divide-y"></tbody></table></div></section>
         <section id="secao-admin-acabamento-form" class="hidden space-y-3"><form onsubmit="salvarAcabamentoFirebase(event)" class="bg-white border rounded p-5 space-y-3 text-xs"><input type="hidden" id="acab-edit-id"><div class="grid grid-cols-2 gap-3"><input type="text" id="acab-nome-int" required placeholder="Nome interno *" class="p-2 border rounded"><input type="text" id="acab-nome" required placeholder="Nome *" class="p-2 border rounded"></div><div class="grid grid-cols-3 gap-3"><select id="acab-tipo" class="p-2 border rounded"><option>Unitário</option><option>Por m²</option><option>Fixo</option></select><input type="number" step="0.01" id="acab-valor" value="0.00" class="p-2 border rounded"><input type="number" id="acab-prazo" value="0" placeholder="Prazo dias" class="p-2 border rounded"></div><div class="flex justify-end gap-2"><button type="submit" class="bg-[#2563eb] text-white font-bold px-5 py-2 rounded">Salvar</button><button type="button" onclick="mudarAbaAdmin('acabamentos')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button></div></form></section>
-        <section id="secao-admin-servicos-adicionais" class="hidden space-y-4"><div class="flex justify-end"><button onclick="abrirFormSrvAdicional()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded text-xs">+ Adicionar</button></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Nome</th><th class="p-3">Valor</th><th class="p-3 text-center">Ações</th></tr></thead><tbody id="tabela-srv-adicionais-body" class="divide-y"></tbody></table></div></section>
-        <section id="secao-admin-servicos-adicionais-form" class="hidden space-y-3"><form onsubmit="salvarSrvAdicionalFirebase(event)" class="bg-white border rounded p-5 space-y-3 text-xs"><input type="hidden" id="sa-edit-id"><input type="text" id="sa-nome" required oninput="atualizarAmostraSA()" placeholder="Nome *" class="w-full p-2 border rounded"><div class="flex gap-4 items-center"><input type="color" id="sa-bg" value="#2c4c63" oninput="atualizarAmostraSA()"><input type="color" id="sa-txt" value="#ffffff" oninput="atualizarAmostraSA()"><input type="number" step="0.01" id="sa-valor" value="0.00" oninput="atualizarAmostraSA()" class="p-2 border rounded"></div><div id="sa-amostra-box" class="p-2 rounded max-w-xs text-xs font-bold" style="background:#2c4c63;color:#fff;"><span id="sa-amostra-lbl">Amostra</span></div><div class="flex justify-end gap-2"><button type="submit" class="bg-[#48B156] text-white font-bold px-5 py-2 rounded">Salvar</button><button type="button" onclick="mudarAbaAdmin('servicos-adicionais')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button></div></form></section>
+        <section id="secao-admin-servicos-adicionais" class="hidden space-y-4"><div class="flex justify-end"><button onclick="abrirFormSrvAdicional()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded text-xs">+ Adicionar</button></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Nome</th><th class="p-3">Valor</th><th class="p-3">Prazo extra</th><th class="p-3 text-center">Ações</th></tr></thead><tbody id="tabela-srv-adicionais-body" class="divide-y"></tbody></table></div></section>
+        <section id="secao-admin-servicos-adicionais-form" class="hidden space-y-3"><form onsubmit="salvarSrvAdicionalFirebase(event)" class="bg-white border rounded p-5 space-y-3 text-xs"><input type="hidden" id="sa-edit-id"><input type="text" id="sa-nome" required oninput="atualizarAmostraSA()" placeholder="Nome *" class="w-full p-2 border rounded"><div class="flex flex-wrap gap-4 items-center"><input type="color" id="sa-bg" value="#2c4c63" oninput="atualizarAmostraSA()"><input type="color" id="sa-txt" value="#ffffff" oninput="atualizarAmostraSA()"><div><label class="font-semibold mr-1">Valor R$:</label><input type="number" step="0.01" id="sa-valor" value="0.00" oninput="atualizarAmostraSA()" class="p-2 border rounded w-28"></div><div><label class="font-semibold mr-1">Dias úteis extras:</label><input type="number" id="sa-prazo" value="0" min="0" class="p-2 border rounded w-20"></div></div><div id="sa-amostra-box" class="p-2 rounded max-w-xs text-xs font-bold" style="background:#2c4c63;color:#fff;"><span id="sa-amostra-lbl">Amostra</span></div><div class="flex justify-end gap-2"><button type="submit" class="bg-[#48B156] text-white font-bold px-5 py-2 rounded">Salvar</button><button type="button" onclick="mudarAbaAdmin('servicos-adicionais')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button></div></form></section>
         <section id="secao-admin-variacoes" class="hidden space-y-4"><div class="flex justify-end"><button onclick="abrirFormVariacao()" class="bg-[#48B156] text-white font-bold px-3 py-1.5 rounded text-xs">+ Adicionar Variação</button></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Nome</th><th class="p-3">Tipos</th><th class="p-3 text-center">Ações</th></tr></thead><tbody id="tabela-variacoes-body" class="divide-y"></tbody></table></div></section>
         <section id="secao-admin-variacoes-form" class="hidden space-y-3"><form onsubmit="salvarVariacaoFirebase(event)" class="bg-white border rounded p-4 space-y-3 text-xs"><input type="hidden" id="var-edit-id"><input type="text" id="var-nome" required placeholder="Nome *" class="w-full p-2 border rounded"><div id="container-tipos-variacao" class="space-y-2"></div><button type="button" onclick="adicionarTipoVariacaoRow()" class="bg-[#48B156] text-white px-3 py-1 rounded">+ Adicionar tipo</button><div class="flex justify-end gap-2"><button type="submit" class="bg-[#48B156] text-white font-bold px-5 py-2 rounded">Salvar</button><button type="button" onclick="mudarAbaAdmin('variacoes')" class="bg-[#db2777] text-white font-bold px-5 py-2 rounded">Cancelar</button></div></form></section>
 
@@ -592,7 +631,27 @@
         let adminPedidos=[],mpItens=[];
         db.collection("pedidos").orderBy("criadoEm","desc").onSnapshot(snap=>{adminPedidos=snap.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('card-home-pedidos-qtd').innerText=adminPedidos.length;let fat=0,qAg=0,qAn=0,qPr=0,qCo=0,vAg=0,vAn=0,vPr=0,vCo=0;adminPedidos.forEach(p=>{const v=parseFloat(p.valor_total||0);fat+=v;const s=p.status||'Aguardando Pagamento';if(s==='Aguardando Pagamento'){qAg++;vAg+=v;}else if(s==='Em Análise'){qAn++;vAn+=v;}else if(s==='Em Produção'){qPr++;vPr+=v;}else if(s==='Concluído'){qCo++;vCo+=v;}});document.getElementById('card-home-faturamento-total').innerText=`R$ ${fat.toFixed(2)}`;document.getElementById('ind-qtd-concluido').innerText=qCo;document.getElementById('ind-val-concluido').innerText=`R$ ${vCo.toFixed(2)}`;document.getElementById('ind-qtd-aguardando').innerText=qAg;document.getElementById('ind-val-aguardando').innerText=`R$ ${vAg.toFixed(2)}`;document.getElementById('ind-qtd-producao').innerText=qPr;document.getElementById('ind-val-producao').innerText=`R$ ${vPr.toFixed(2)}`;document.getElementById('ind-qtd-analise').innerText=qAn;document.getElementById('ind-val-analise').innerText=`R$ ${vAn.toFixed(2)}`;document.getElementById('ind-qtd-transporte').innerText=adminPedidos.length;document.getElementById('ind-val-transporte').innerText=`R$ ${fat.toFixed(2)}`;renderizarTabelaPedidos();renderizarRelatorioVendas();});
         function renderizarTabelaPedidos(){const tb=document.getElementById('tabela-admin-pedidos-body');if(!tb)return;const q=(document.getElementById('busca-pedido')?.value||'').toLowerCase(),f=adminPedidos.filter(p=>!q||(p.codigo||'').toLowerCase().includes(q)||(p.cliente_nome||'').toLowerCase().includes(q));tb.innerHTML=f.map(p=>{const st=p.status||'Aguardando Pagamento',bg=st==='Concluído'||st==='Em Produção'?'bg-[#e6f4ea]':st==='Em Análise'?'bg-[#fef7e0]':'bg-[#fce8e6]';return`<tr class="${bg} border-b"><td class="p-3 font-bold">#${p.codigo||'---'}<span class="block text-[10px] font-normal">${p.dataTexto||''}</span></td><td class="p-3"><b>${p.cliente_nome||'Visitante'}</b><span class="block text-amber-400 text-[10px]">★★★★★</span></td><td class="p-3">${p.forma_pagamento||'PIX'}</td><td class="p-3"><select onchange="db.collection('pedidos').doc('${p.id}').update({status:this.value})" class="p-1 border rounded bg-white text-[10px] font-bold"><option ${st==='Aguardando Pagamento'?'selected':''}>Aguardando Pagamento</option><option ${st==='Em Análise'?'selected':''}>Em Análise</option><option ${st==='Em Produção'?'selected':''}>Em Produção</option><option ${st==='Em Transporte'?'selected':''}>Em Transporte</option><option ${st==='Concluído'?'selected':''}>Concluído</option></select></td><td class="p-3 text-[11px]">${p.endereco||'Balcão'}</td><td class="p-3 font-bold">R$ ${parseFloat(p.valor_total||0).toFixed(2)}</td><td class="p-3 text-center"><button onclick="abrirOSPedido('${p.id}')" class="border bg-white px-2 py-1 rounded"><i class="fa-solid fa-eye"></i></button> <button onclick="if(confirm('Apagar?'))db.collection('pedidos').doc('${p.id}').delete()" class="border bg-white px-2 py-1 rounded text-red-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;}).join('');}
-        function abrirOSPedido(id){const p=adminPedidos.find(x=>x.id===id);if(!p)return;document.getElementById('os-ped-codigo').innerText=`ORDEM DE SERVIÇO #${p.codigo}`;document.getElementById('os-ped-cliente').innerText=`Cliente: ${p.cliente_nome} | Tel: ${p.cliente_wpp||'-'}`;document.getElementById('os-ped-endereco').innerText=`Entrega: ${p.endereco||'Retirada'}`;document.getElementById('os-ped-pagamento').innerText=`Pagamento: ${p.forma_pagamento||'PIX'}`;document.getElementById('os-ped-total').innerText=`TOTAL: R$ ${parseFloat(p.valor_total||0).toFixed(2)}`;document.getElementById('btn-os-wpp').href=`https://wa.me/55${(p.cliente_wpp||'').replace(/\D/g,'')}`;document.getElementById('container-itens-os-admin').innerHTML=(p.itens||[]).map(it=>`<div class="p-2 bg-slate-50 border rounded flex justify-between"><span><b>${it.nome}</b> (${it.qtd}x)</span><b>R$ ${(it.preco*it.qtd).toFixed(2)}</b></div>`).join('')+(p.observacao?`<div class="p-2 bg-amber-50 border border-amber-200 rounded"><b>Observação:</b> ${p.observacao}</div>`:'');document.getElementById('modal-admin-os-pedido').classList.remove('hidden');}
+        function abrirOSPedido(id){
+            const p=adminPedidos.find(x=>x.id===id);if(!p)return;
+            document.getElementById('os-ped-codigo').innerText=`ORDEM DE SERVIÇO #${p.codigo}`;
+            document.getElementById('os-ped-cliente').innerText=`Cliente: ${p.cliente_nome} | Tel: ${p.cliente_wpp||'-'}`;
+            document.getElementById('os-ped-endereco').innerText=`Entrega: ${p.endereco||'Retirada'}`;
+            document.getElementById('os-ped-pagamento').innerText=`Pagamento: ${p.forma_pagamento||'PIX'}`;
+            document.getElementById('os-ped-total').innerText=`TOTAL: R$ ${parseFloat(p.valor_total||0).toFixed(2)}`;
+            document.getElementById('btn-os-wpp').href=`https://wa.me/55${(p.cliente_wpp||'').replace(/\D/g,'')}`;
+            document.getElementById('container-itens-os-admin').innerHTML=(p.itens||[]).map(it=>{
+                const det=[];
+                if(it.identificacao)det.push(`<span class="text-blue-800 font-bold">Ident.: ${it.identificacao}</span>`);
+                if(it.detalheResumo)det.push(it.detalheResumo);
+                if(it.acabamentosTexto)det.push(`Acab.: ${it.acabamentosTexto}`);
+                if(it.servicosTexto)det.push(`Serv.: ${it.servicosTexto}`);
+                if(it.prazoTexto)det.push(`Prev.: ${it.prazoTexto}`);
+                if(it.arquivoNome)det.push(`<span class="text-emerald-700 font-bold">Arte: ${it.arquivoNome}</span>`);
+                if(it.observacaoItem)det.push(`<span class="text-amber-700">Obs: ${it.observacaoItem}</span>`);
+                return`<div class="p-2.5 bg-slate-50 border rounded space-y-1"><div class="flex justify-between"><span><b>${it.nome}</b> (${it.qtd}x)</span><b>R$ ${(it.preco*it.qtd).toFixed(2)}</b></div>${det.length?`<div class="text-[11px] text-slate-600">${det.join(' | ')}</div>`:''}</div>`;
+            }).join('')+(p.observacao?`<div class="p-2 bg-amber-50 border border-amber-200 rounded"><b>Observação Geral:</b> ${p.observacao}</div>`:'');
+            document.getElementById('modal-admin-os-pedido').classList.remove('hidden');
+        }
         function exportarCsvPedidos(){baixarCsv("pedidos.csv","Codigo;Cliente;Total;Status\n"+adminPedidos.map(p=>`${p.codigo};${p.cliente_nome};${p.valor_total};${p.status}`).join("\n"));}
 
         function abrirTelaAddPedido(){
@@ -740,14 +799,14 @@
         async function confirmarLancamentoCredito(e){e.preventDefault();const cid=document.getElementById('lc-cliente').value,val=parseFloat(document.getElementById('lc-valor').value||0),ac=document.getElementById('lc-acao').value,c=listaClientes.find(x=>x.id===cid);if(!c||val<=0)return;const ant=parseFloat(c.creditos||0),nv=ac==='add'?ant+val:Math.max(0,ant-val);await db.collection("clientes").doc(cid).update({creditos:nv});await db.collection("historico_creditos").add({clienteId:cid,clienteNome:c.nome,acao:ac,valor:val,saldoAtual:nv,status:'Aprovado',desc:document.getElementById('lc-desc').value,data:new Date().toLocaleDateString('pt-BR'),criadoEm:firebase.firestore.FieldValue.serverTimestamp()});fecharModal('modal-lancar-credito');}
 
         // OUTROS & PRODUTOS COMPLETO
-      let listaCategorias=[],listaAcabamentos=[],listaNewsletter=[],popupsNews=[],listaCompreJunto=[],listaCupons=[],adminProdutos=[],pfImagensTemp=['','','',''],pfGabaritos={cdr:'',psd:'',ai:''},listaSrvAdicionais=[],listaVariacoes=[],tiposVarTemp=[];
+      let listaCategorias=[],listaAcabamentos=[],listaNewsletter=[],popupsNews=[],listaCompreJunto=[],listaCupons=[],adminProdutos=[],pfImagensTemp=['','','',''],pfGabaritos={cdr:'',psd:'',ai:''},listaSrvAdicionais=[],listaVariacoes=[],tiposVarTemp=[],pfTabelaLinhas=[];
         db.collection("categorias").onSnapshot(s=>{listaCategorias=s.docs.map(d=>({id:d.id,...d.data()}));const dl=document.getElementById('datalist-categorias');if(dl)dl.innerHTML=listaCategorias.map(c=>`<option value="${c.nome}">`).join('');renderizarTabelaCategorias();});
         function renderizarTabelaCategorias(){const tb=document.getElementById('tabela-categorias-body'),q=(document.getElementById('busca-cat')?.value||'').toLowerCase();if(tb)tb.innerHTML=listaCategorias.filter(c=>!q||c.nome.toLowerCase().includes(q)).map(c=>`<tr><td class="p-3 font-bold">${c.nome}</td><td class="p-3">${c.pai||'-'}</td><td class="p-3 text-center"><button onclick="abrirFormCategoria('${c.id}')" class="border px-2 py-1 rounded text-blue-600">Editar</button></td></tr>`).join('');}
         function abrirFormCategoria(id=''){const c=id?listaCategorias.find(x=>x.id===id):null;document.getElementById('cat-edit-id').value=c?c.id:'';document.getElementById('cat-nome').value=c?c.nome:'';document.getElementById('cat-pai').value=c?(c.pai||''):'';document.getElementById('cat-slug').value=c?(c.slug||''):'';mudarAbaAdmin('categoria-form');}
         async function salvarCategoriaFirebase(e){e.preventDefault();const id=document.getElementById('cat-edit-id').value,d={nome:document.getElementById('cat-nome').value,pai:document.getElementById('cat-pai').value,slug:document.getElementById('cat-slug').value,desc:document.getElementById('cat-desc').value,destaque:document.getElementById('cat-destaque').checked,maisVend:document.getElementById('cat-mais-vend').checked,ativo:document.getElementById('cat-ativo').checked};if(id)await db.collection("categorias").doc(id).update(d);else await db.collection("categorias").add(d);mudarAbaAdmin('categorias');}
         function exportarCsvCategorias(){baixarCsv("categorias.csv",listaCategorias.map(c=>`${c.nome};${c.pai}`).join("\n"));}
 
-        db.collection("acabamentos").onSnapshot(s=>{listaAcabamentos=s.docs.map(d=>({id:d.id,...d.data()}));renderizarTabelaAcabamentos();});
+        db.collection("acabamentos").onSnapshot(s=>{listaAcabamentos=s.docs.map(d=>({id:d.id,...d.data()}));renderizarTabelaAcabamentos();renderizarChipsProdutoForm();});
         function renderizarTabelaAcabamentos(){const tb=document.getElementById('tabela-acabamentos-body'),q=(document.getElementById('busca-acab')?.value||'').toLowerCase();if(tb)tb.innerHTML=listaAcabamentos.filter(a=>!q||a.nome.toLowerCase().includes(q)).map(a=>`<tr><td class="p-3 font-bold">${a.nome}</td><td class="p-3">${a.tipo}</td><td class="p-3">R$ ${parseFloat(a.valor||0).toFixed(2)}</td><td class="p-3">${a.prazo||0}</td><td class="p-3 text-center"><button onclick="abrirFormAcabamento('${a.id}')" class="border px-2 py-1 rounded text-blue-600">Editar</button></td></tr>`).join('');}
         function abrirFormAcabamento(id=''){const a=id?listaAcabamentos.find(x=>x.id===id):null;document.getElementById('acab-edit-id').value=a?a.id:'';document.getElementById('acab-nome-int').value=a?a.nomeInterno:'';document.getElementById('acab-nome').value=a?a.nome:'';document.getElementById('acab-valor').value=a?a.valor:0;mudarAbaAdmin('acabamento-form');}
         async function salvarAcabamentoFirebase(e){e.preventDefault();const id=document.getElementById('acab-edit-id').value,d={nomeInterno:document.getElementById('acab-nome-int').value,nome:document.getElementById('acab-nome').value,tipo:document.getElementById('acab-tipo').value,valor:parseFloat(document.getElementById('acab-valor').value||0),prazo:parseInt(document.getElementById('acab-prazo').value||0)};if(id)await db.collection("acabamentos").doc(id).update(d);else await db.collection("acabamentos").add(d);mudarAbaAdmin('acabamentos');}
@@ -768,23 +827,92 @@
         async function salvarCupomFirebase(e){e.preventDefault();const c=document.getElementById('cupom-codigo').value.trim().toUpperCase();await db.collection("cupons").doc(c).set({codigo:c,desconto:parseInt(document.getElementById('cupom-porcentagem').value||0),validade:document.getElementById('cupom-validade').value||''});fecharModal('modal-cupons');}
 
         db.collection("produtos").onSnapshot(s=>{adminProdutos=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('stat-total-produtos').innerText=s.size;renderizarTabelaProdutosAdmin();});
-        function renderizarTabelaProdutosAdmin(){const tb=document.getElementById('tabela-admin-produtos-body'),q=(document.getElementById('busca-produto-admin')?.value||'').toLowerCase();if(tb)tb.innerHTML=adminProdutos.filter(p=>!q||(p.nome||'').toLowerCase().includes(q)).map(pr=>`<tr><td class="p-3"><div class="flex items-center gap-3"><img src="${pr.imagem||'https://placehold.co/50'}" class="w-12 h-12 object-contain border rounded"><div><span class="text-[10px] block">${pr.categoria||'Geral'}</span><b>${pr.nome}</b><span class="block text-[10px]">Ref: ${pr.ref||'---'}</span></div></div></td><td class="p-3 font-bold text-emerald-700">R$ ${parseFloat(pr.preco||0).toFixed(2)}</td><td class="p-3 text-center space-x-1"><button onclick="abrirFormProdutoCompleto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600 font-bold">Editar</button><button onclick="duplicarProduto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600">Duplicar</button><button onclick="if(confirm('Apagar?'))db.collection('produtos').doc('${pr.id}').delete()" class="text-red-500">X</button></td></tr>`).join('');}
+        function renderizarTabelaProdutosAdmin(){
+            const tb=document.getElementById('tabela-admin-produtos-body'),q=(document.getElementById('busca-produto-admin')?.value||'').toLowerCase();
+            if(!tb)return;
+            tb.innerHTML=adminProdutos.filter(p=>!q||(p.nome||'').toLowerCase().includes(q)).map(pr=>{
+                let valTxt=`R$ ${parseFloat(pr.preco||0).toFixed(2)}`;
+                if((pr.modoPreco||pr.outrosPrecos)==='Tabela por Quantidade')valTxt='<span class="text-blue-700 font-bold">Tabela Matriz</span>';
+                else if((pr.modoPreco||pr.outrosPrecos)==='Metro Quadrado (m²)')valTxt=`R$ ${parseFloat(pr.preco||0).toFixed(2)} / m²`;
+                return`<tr><td class="p-3"><div class="flex items-center gap-3"><img src="${pr.imagem||'https://placehold.co/50'}" class="w-12 h-12 object-contain border rounded"><div><span class="text-[10px] block">${pr.categoria||'Geral'}</span><b>${pr.nome}</b><span class="block text-[10px]">Ref: ${pr.ref||'---'}</span></div></div></td><td class="p-3 font-bold text-emerald-700">${valTxt}</td><td class="p-3 text-center space-x-1"><button onclick="abrirFormProdutoCompleto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600 font-bold">Editar</button><button onclick="duplicarProduto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600">Duplicar</button><button onclick="if(confirm('Apagar?'))db.collection('produtos').doc('${pr.id}').delete()" class="text-red-500">X</button></td></tr>`;
+            }).join('');
+        }
         function uploadImgProdutoSlot(idx,inp){if(inp.files[0])comprimirOuLerArquivo(inp.files[0],700,d=>{pfImagensTemp[idx]=d;atualizarSlotImgUrl(idx,d);if(idx===0)document.getElementById('pf-img0-url').value='(Arquivo)';});}
         function atualizarSlotImgUrl(idx,u){pfImagensTemp[idx]=u;const im=document.getElementById(`prev-pf-img${idx}`),ic=document.getElementById(`ico-pf-img${idx}`);if(!im||!ic)return;if(u){im.src=u;im.classList.remove('hidden');ic.classList.add('hidden');}else{im.classList.add('hidden');ic.classList.remove('hidden');}}
         function promptGabarito(ext){const u=prompt(`Link gabarito .${ext}:`,pfGabaritos[ext]||'');if(u!==null)pfGabaritos[ext]=u;}
+
+        function aoMudarTipoOuModoPreco(veioDoTipo=false){
+            const tp=document.getElementById('pf-tipo'), op=document.getElementById('pf-outros-precos');
+            if(veioDoTipo && tp.value==='Comunicação Visual (m²)' && op.value==='Nenhum') op.value='Metro Quadrado (m²)';
+            const modo=op.value;
+            document.getElementById('pf-box-tabela-precos').classList.toggle('hidden', modo!=='Tabela por Quantidade');
+            document.getElementById('pf-box-m2').classList.toggle('hidden', modo!=='Metro Quadrado (m²)' && tp.value!=='Comunicação Visual (m²)');
+            if(modo==='Tabela por Quantidade' && pfTabelaLinhas.length===0) preencherModeloTabelaCartao();
+        }
+        function renderizarLinhasTabelaPreco(){
+            const tb=document.getElementById('pf-tabela-linhas-body');if(!tb)return;
+            tb.innerHTML=pfTabelaLinhas.map((l,i)=>`<tr>
+                <td class="p-1.5"><input type="text" value="${l.quantidade||''}" oninput="pfTabelaLinhas[${i}].quantidade=this.value" placeholder="Ex: 100 un" class="w-full p-1.5 border rounded font-bold"></td>
+                <td class="p-1.5"><input type="number" step="0.01" value="${l.preco1??'0.00'}" oninput="pfTabelaLinhas[${i}].preco1=this.value" class="w-full p-1.5 border rounded"></td>
+                <td class="p-1.5"><input type="number" step="0.01" value="${l.preco2??'0.00'}" oninput="pfTabelaLinhas[${i}].preco2=this.value" class="w-full p-1.5 border border-emerald-400 rounded font-bold"></td>
+                <td class="p-1.5"><input type="number" step="0.01" value="${l.preco3??'0.00'}" oninput="pfTabelaLinhas[${i}].preco3=this.value" class="w-full p-1.5 border rounded"></td>
+                <td class="p-1.5 text-center"><button type="button" onclick="pfTabelaLinhas.splice(${i},1);renderizarLinhasTabelaPreco()" class="text-red-500 font-bold px-2">✕</button></td>
+            </tr>`).join('');
+        }
+        function adicionarLinhaTabelaPreco(){pfTabelaLinhas.push({quantidade:'',preco1:'0.00',preco2:'0.00',preco3:'0.00'});renderizarLinhasTabelaPreco();}
+        function preencherModeloTabelaCartao(){
+            pfTabelaLinhas=[
+                {quantidade:'100 un',preco1:'69.90',preco2:'55.90',preco3:'45.90'},
+                {quantidade:'250 un',preco1:'89.90',preco2:'72.90',preco3:'59.90'},
+                {quantidade:'500 un',preco1:'109.90',preco2:'89.90',preco3:'75.90'},
+                {quantidade:'1.000 un',preco1:'129.90',preco2:'105.90',preco3:'89.90'}
+            ];
+            renderizarLinhasTabelaPreco();
+        }
+        function toggleChipCampo(inputId, nome){
+            const inp=document.getElementById(inputId);if(!inp)return;
+            const lista=(inp.value||'').split(',').map(x=>x.trim()).filter(Boolean);
+            const idx=lista.findIndex(x=>x.toLowerCase()===nome.trim().toLowerCase());
+            if(idx>=0)lista.splice(idx,1);else lista.push(nome.trim());
+            inp.value=lista.join(', ');
+            renderizarChipsProdutoForm();
+        }
+        function renderizarChipsProdutoForm(){
+            const bxSrv=document.getElementById('chips-srv-adicionais-prod'), bxOpc=document.getElementById('chips-acab-opc-prod');
+            if(bxSrv){
+                const ativosSrv=(document.getElementById('pf-servicos-add')?.value||'').split(',').map(x=>x.trim().toLowerCase());
+                bxSrv.innerHTML=listaSrvAdicionais.map(s=>{
+                    const on=ativosSrv.includes((s.nome||'').trim().toLowerCase());
+                    return`<button type="button" onclick="toggleChipCampo('pf-servicos-add','${(s.nome||'').replace(/'/g,"\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${on?'bg-[#08009C] text-amber-300 border-[#08009C]':'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${on?'✓ ':''}${s.nome} (+R$ ${parseFloat(s.valor||0).toFixed(2)})</button>`;
+                }).join('');
+            }
+            if(bxOpc){
+                const ativosOpc=(document.getElementById('pf-acab-opc')?.value||'').split(',').map(x=>x.trim().toLowerCase());
+                bxOpc.innerHTML=listaAcabamentos.map(a=>{
+                    const on=ativosOpc.includes((a.nome||'').trim().toLowerCase());
+                    return`<button type="button" onclick="toggleChipCampo('pf-acab-opc','${(a.nome||'').replace(/'/g,"\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${on?'bg-[#08009C] text-amber-300 border-[#08009C]':'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${on?'✓ ':''}${a.nome} (+R$ ${parseFloat(a.valor||0).toFixed(2)})</button>`;
+                }).join('');
+            }
+        }
+
         function abrirFormProdutoCompleto(id=''){
             const p=id?adminProdutos.find(x=>x.id===id):null;
+            const normTxt=v=>Array.isArray(v)?v.join(', '):(v||'');
             document.getElementById('bread-prod-form').innerText=p?`Editar: ${p.nome}`:'+ Cadastro de produto';
             document.getElementById('pf-edit-id').value=p?p.id:'';
             document.getElementById('pf-categoria').value=p?(p.categoria||''):'';
             document.getElementById('pf-cat-sec').value=p?(p.catSec||''):'';
             document.getElementById('pf-nome').value=p?(p.nome||''):'';
             document.getElementById('cont-pf-nome').innerText=250-(p?(p.nome||'').length:0);
-            document.getElementById('pf-tipo').value=p?(p.tipo||'Padrão'):'Padrão';
+            document.getElementById('pf-tipo').value=p?(p.tipoProduto||p.tipo||'Padrão'):'Padrão';
             document.getElementById('pf-ref').value=p?(p.ref||''):Math.random().toString(36).substring(2,8);
             document.getElementById('pf-ncm').value=p?(p.ncm||''):'';
             document.getElementById('pf-origem').value=p?(p.origem||'Origem:'):'Origem:';
-            document.getElementById('pf-prazo').value=p?(p.prazo||''):'';
+            document.getElementById('pf-tamanho-arte').value=p?(p.tamanhoArte||''):'';
+            document.getElementById('pf-cores').value=p?(p.cores||''):'';
+            document.getElementById('pf-material').value=p?(p.material||''):'';
+            document.getElementById('pf-selo').value=p?(p.selo||''):'';
+            document.getElementById('pf-prazo').value=p?(p.prazoProducao||p.prazo||''):'';
             document.getElementById('pf-estoque').value=p?(p.estoque??100):100;
             document.getElementById('pf-ativo').checked=p?(p.ativo!==false):true;
             document.getElementById('pf-sob-consulta').checked=!!(p&&p.sobConsulta);
@@ -799,20 +927,34 @@
             document.getElementById('pf-rev5').value=p?(p.rev5??'0.00'):'0.00';
             document.getElementById('pf-rev6').value=p?(p.rev6??'0.00'):'0.00';
             document.getElementById('pf-centro').value=p?(p.centroProdutivo||''):'';
-            document.getElementById('pf-outros-precos').value=p?(p.outrosPrecos||'Nenhum'):'Nenhum';
-            document.getElementById('pf-servicos-add').value=p?(p.servicosAdicionais||''):'';
-            document.getElementById('pf-acab-obrig').value=p?(p.acabamentosObrig||''):'';
-            document.getElementById('pf-acab-opc').value=p?(p.acabamentosOpc||''):'';
-            document.getElementById('pf-acab-grupo').value=p?(p.acabamentosGrupo||''):'';
+            document.getElementById('pf-outros-precos').value=p?(p.modoPreco||p.outrosPrecos||'Nenhum'):'Nenhum';
+
+            const tab=p&&p.tabelaPrecos?p.tabelaPrecos:null;
+            document.getElementById('pf-tab-col1').value=tab?.col1||'Produção em: 12 horas';
+            document.getElementById('pf-tab-col2').value=tab?.col2||'Produção em: 24 horas';
+            document.getElementById('pf-tab-col3').value=tab?.col3||'Produção em: 48 horas';
+            pfTabelaLinhas=tab&&Array.isArray(tab.linhas)?tab.linhas.map(l=>({...l})):[];
+            renderizarLinhasTabelaPreco();
+
+            const m2=p&&p.m2Config?p.m2Config:{};
+            document.getElementById('pf-m2-min-area').value=m2.minArea??'0.50';
+            document.getElementById('pf-m2-min-valor').value=m2.minValor??'0.00';
+            document.getElementById('pf-m2-larg-padrao').value=m2.largPadrao??100;
+            document.getElementById('pf-m2-alt-padrao').value=m2.altPadrao??70;
+
+            document.getElementById('pf-servicos-add').value=normTxt(p?(p.servicosAdd||p.servicosAdicionais):'');
+            document.getElementById('pf-acab-obrig').value=normTxt(p?p.acabamentosObrig:'');
+            document.getElementById('pf-acab-opc').value=normTxt(p?p.acabamentosOpc:'');
+            document.getElementById('pf-acab-grupo').value=p?(p.acabGrupo||p.acabamentosGrupo||''):'';
             document.getElementById('pf-validade').value=p?(p.validade||''):'';
             document.getElementById('pf-add-arq').checked=!!(p&&p.adicionarArquivos);
             document.getElementById('pf-sem-anexo').checked=!!(p&&p.semAnexo);
-            document.getElementById('pf-qtd-min').value=p?(p.qtdMinima||''):'';
-            document.getElementById('pf-qtd-max').value=p?(p.qtdMaxima||''):'';
+            document.getElementById('pf-qtd-min').value=p?(p.qtdMin||p.qtdMinima||''):'';
+            document.getElementById('pf-qtd-max').value=p?(p.qtdMax||p.qtdMaxima||''):'';
             document.getElementById('pf-arte-val').value=p?(p.arteValor??'0.00'):'0.00';
             document.getElementById('pf-receb-arq').value=p?(p.recebimentoArquivos||'Padrão'):'Padrão';
             document.getElementById('pf-express-val').value=p?(p.expressValor??'0.00'):'0.00';
-            document.getElementById('pf-variacoes').value=p?(p.variacoes||''):'';
+            document.getElementById('pf-variacoes').value=normTxt(p?(p.variacoesVinculadas||p.variacoes):'');
             document.getElementById('pf-gtin').value=p?(p.gtin||''):'';
             document.getElementById('pf-marca').value=p?(p.marca||''):'';
             document.getElementById('pf-seo-tit').value=p?(p.seoTitulo||''):'';
@@ -824,33 +966,69 @@
             document.getElementById('pf-alt').value=p?(p.altura??10):10;
             document.getElementById('pf-larg').value=p?(p.largura??15):15;
             document.getElementById('pf-comp').value=p?(p.comprimento??20):20;
-            pfImagensTemp=p&&p.imagens?[...p.imagens]:[p?.imagem||'','','',''];
+            pfImagensTemp=p&&p.imagens?[...p.imagens]:[p?.imagem||'',...(p?.imagensExtras||[]),'','',''].slice(0,4);
             pfGabaritos=p&&p.gabaritos?{...p.gabaritos}:{cdr:p?.gabarito||'',psd:'',ai:''};
             document.getElementById('pf-img0-url').value=pfImagensTemp[0]?.startsWith('data:')?'(Arquivo)':(pfImagensTemp[0]||'');
             for(let i=0;i<4;i++)atualizarSlotImgUrl(i,pfImagensTemp[i]);
             document.getElementById('editor-visual-prod').innerHTML=p?(p.descricao||''):'';
             document.getElementById('editor-html-prod').value=p?(p.descricao||''):'';
+            aoMudarTipoOuModoPreco(false);
+            renderizarChipsProdutoForm();
             mudarAbaAdmin('produto-form');
         }
         async function salvarProdutoCompletoFirebase(e){
             e.preventDefault();
             const id=document.getElementById('pf-edit-id').value,h=document.getElementById('editor-html-prod');
+            const tipoVal=document.getElementById('pf-tipo').value;
+            const modoVal=document.getElementById('pf-outros-precos').value;
+            const prazoVal=document.getElementById('pf-prazo').value.trim();
+            const srvTxt=document.getElementById('pf-servicos-add').value.trim();
+            const acabObrigTxt=document.getElementById('pf-acab-obrig').value.trim();
+            const acabOpcTxt=document.getElementById('pf-acab-opc').value.trim();
+            const acabGrupoTxt=document.getElementById('pf-acab-grupo').value.trim();
+            const varTxt=document.getElementById('pf-variacoes').value.trim();
+            const qMin=document.getElementById('pf-qtd-min').value, qMax=document.getElementById('pf-qtd-max').value;
+
+            const tabelaPrecos=modoVal==='Tabela por Quantidade'?{
+                col1:document.getElementById('pf-tab-col1').value.trim()||'Produção em: 12 horas',
+                col2:document.getElementById('pf-tab-col2').value.trim()||'Produção em: 24 horas',
+                col3:document.getElementById('pf-tab-col3').value.trim()||'Produção em: 48 horas',
+                linhas:pfTabelaLinhas.filter(l=>(l.quantidade||'').trim()).map(l=>({
+                    quantidade:l.quantidade.trim(),
+                    preco1:parseFloat(l.preco1||0),
+                    preco2:parseFloat(l.preco2||0),
+                    preco3:parseFloat(l.preco3||0)
+                }))
+            }:null;
+
+            const m2Config={
+                minArea:parseFloat(document.getElementById('pf-m2-min-area').value||0.5),
+                minValor:parseFloat(document.getElementById('pf-m2-min-valor').value||0),
+                largPadrao:parseInt(document.getElementById('pf-m2-larg-padrao').value||100),
+                altPadrao:parseInt(document.getElementById('pf-m2-alt-padrao').value||70)
+            };
+
             const d={
                 nome:document.getElementById('pf-nome').value.trim(),categoria:document.getElementById('pf-categoria').value.trim(),catSec:document.getElementById('pf-cat-sec').value.trim(),
-                tipo:document.getElementById('pf-tipo').value,ref:document.getElementById('pf-ref').value.trim(),ncm:document.getElementById('pf-ncm').value.trim(),
-                origem:document.getElementById('pf-origem').value,prazo:document.getElementById('pf-prazo').value.trim(),estoque:parseInt(document.getElementById('pf-estoque').value||0),ativo:document.getElementById('pf-ativo').checked,
+                tipo:tipoVal,tipoProduto:tipoVal,ref:document.getElementById('pf-ref').value.trim(),ncm:document.getElementById('pf-ncm').value.trim(),
+                origem:document.getElementById('pf-origem').value,
+                tamanhoArte:document.getElementById('pf-tamanho-arte').value.trim(),cores:document.getElementById('pf-cores').value.trim(),
+                material:document.getElementById('pf-material').value.trim(),selo:document.getElementById('pf-selo').value,
+                prazo:prazoVal,prazoProducao:prazoVal,estoque:parseInt(document.getElementById('pf-estoque').value||0),ativo:document.getElementById('pf-ativo').checked,
                 sobConsulta:document.getElementById('pf-sob-consulta').checked,qtd:parseInt(document.getElementById('pf-qtd').value||1),
                 preco:parseFloat(document.getElementById('pf-preco').value||0),precoPromocional:parseFloat(document.getElementById('pf-promo').value||0),precoCusto:parseFloat(document.getElementById('pf-custo').value||0),
                 bronze:parseFloat(document.getElementById('pf-bronze').value||0),ouro:parseFloat(document.getElementById('pf-ouro').value||0),prata:parseFloat(document.getElementById('pf-prata').value||0),
                 rev4:parseFloat(document.getElementById('pf-rev4').value||0),rev5:parseFloat(document.getElementById('pf-rev5').value||0),rev6:parseFloat(document.getElementById('pf-rev6').value||0),
-                centroProdutivo:document.getElementById('pf-centro').value,outrosPrecos:document.getElementById('pf-outros-precos').value,
-                imagem:pfImagensTemp[0]||'',imagens:pfImagensTemp,gabarito:pfGabaritos.cdr||pfGabaritos.psd||pfGabaritos.ai||'',gabaritos:pfGabaritos,
-                servicosAdicionais:document.getElementById('pf-servicos-add').value.trim(),acabamentosObrig:document.getElementById('pf-acab-obrig').value.trim(),
-                acabamentosOpc:document.getElementById('pf-acab-opc').value.trim(),acabamentosGrupo:document.getElementById('pf-acab-grupo').value.trim(),
+                centroProdutivo:document.getElementById('pf-centro').value,outrosPrecos:modoVal,modoPreco:modoVal,
+                tabelaPrecos,m2Config,
+                imagem:pfImagensTemp[0]||'',imagens:pfImagensTemp,imagensExtras:pfImagensTemp.slice(1).filter(Boolean),
+                gabarito:pfGabaritos.cdr||pfGabaritos.psd||pfGabaritos.ai||'',gabaritos:pfGabaritos,
+                servicosAdicionais:srvTxt,servicosAdd:srvTxt,
+                acabamentosObrig:acabObrigTxt,acabamentosOpc:acabOpcTxt,acabamentosGrupo:acabGrupoTxt,acabGrupo:acabGrupoTxt,
                 validade:document.getElementById('pf-validade').value,adicionarArquivos:document.getElementById('pf-add-arq').checked,semAnexo:document.getElementById('pf-sem-anexo').checked,
-                qtdMinima:document.getElementById('pf-qtd-min').value,qtdMaxima:document.getElementById('pf-qtd-max').value,
+                qtdMinima:qMin,qtdMaxima:qMax,qtdMin:parseInt(qMin||1),qtdMax:parseInt(qMax||0),
                 arteValor:parseFloat(document.getElementById('pf-arte-val').value||0),recebimentoArquivos:document.getElementById('pf-receb-arq').value,expressValor:parseFloat(document.getElementById('pf-express-val').value||0),
-                variacoes:document.getElementById('pf-variacoes').value.trim(),gtin:document.getElementById('pf-gtin').value.trim(),marca:document.getElementById('pf-marca').value.trim(),
+                variacoes:varTxt,variacoesVinculadas:varTxt,gtin:document.getElementById('pf-gtin').value.trim(),marca:document.getElementById('pf-marca').value.trim(),
                 seoTitulo:document.getElementById('pf-seo-tit').value.trim(),seoKeywords:document.getElementById('pf-seo-key').value.trim(),seoDesc:document.getElementById('pf-seo-desc').value.trim(),
                 embalagem:document.getElementById('pf-embalagem').value,peso:parseFloat(document.getElementById('pf-peso').value||0),
                 altura:parseFloat(document.getElementById('pf-alt').value||0),largura:parseFloat(document.getElementById('pf-larg').value||0),comprimento:parseFloat(document.getElementById('pf-comp').value||0),
@@ -865,10 +1043,10 @@
         function exportarCsvProdutos(){baixarCsv("produtos.csv",adminProdutos.map(p=>`${p.nome};${p.categoria};${p.ref};${p.preco}`).join("\n"));}
         function importarCsvProdutos(){const f=document.getElementById('file-csv-produtos').files[0];if(!f)return;const r=new FileReader();r.onload=async e=>{for(const l of e.target.result.split(/\r?\n/).slice(1).filter(Boolean)){const[nome,cat,ref,preco]=l.split(';');if(nome)await db.collection("produtos").add({nome,categoria:cat||'Geral',ref:ref||'',preco:parseFloat(preco||0)});}alert("Importado!");};r.readAsText(f);}
 
-        db.collection("servicos_adicionais").onSnapshot(s=>{listaSrvAdicionais=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('tabela-srv-adicionais-body').innerHTML=listaSrvAdicionais.map(x=>`<tr><td class="p-3 font-bold">${x.nome}</td><td class="p-3">R$ ${parseFloat(x.valor||0).toFixed(2)}</td><td class="p-3 text-center"><button onclick="abrirFormSrvAdicional('${x.id}')" class="bg-[#2563eb] text-white px-3 py-1 rounded">Editar</button></td></tr>`).join('');});
-        function abrirFormSrvAdicional(id=''){const s=id?listaSrvAdicionais.find(x=>x.id===id):null;document.getElementById('sa-edit-id').value=s?s.id:'';document.getElementById('sa-nome').value=s?s.nome:'';document.getElementById('sa-valor').value=s?s.valor:0;atualizarAmostraSA();mudarAbaAdmin('servicos-adicionais-form');}
+        db.collection("servicos_adicionais").onSnapshot(s=>{listaSrvAdicionais=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('tabela-srv-adicionais-body').innerHTML=listaSrvAdicionais.map(x=>`<tr><td class="p-3 font-bold">${x.nome}</td><td class="p-3">R$ ${parseFloat(x.valor||0).toFixed(2)}</td><td class="p-3">${x.prazo||0} dia(s)</td><td class="p-3 text-center"><button onclick="abrirFormSrvAdicional('${x.id}')" class="bg-[#2563eb] text-white px-3 py-1 rounded">Editar</button></td></tr>`).join('');renderizarChipsProdutoForm();});
+        function abrirFormSrvAdicional(id=''){const s=id?listaSrvAdicionais.find(x=>x.id===id):null;document.getElementById('sa-edit-id').value=s?s.id:'';document.getElementById('sa-nome').value=s?s.nome:'';document.getElementById('sa-valor').value=s?s.valor:0;const pEl=document.getElementById('sa-prazo');if(pEl)pEl.value=s?(s.prazo||0):0;atualizarAmostraSA();mudarAbaAdmin('servicos-adicionais-form');}
         function atualizarAmostraSA(){const b=document.getElementById('sa-amostra-box');b.style.background=document.getElementById('sa-bg').value;b.style.color=document.getElementById('sa-txt').value;document.getElementById('sa-amostra-lbl').innerText=`${document.getElementById('sa-nome').value||'Serviço'} (+ R$ ${parseFloat(document.getElementById('sa-valor').value||0).toFixed(2)})`;}
-        async function salvarSrvAdicionalFirebase(e){e.preventDefault();const id=document.getElementById('sa-edit-id').value,d={nome:document.getElementById('sa-nome').value,valor:parseFloat(document.getElementById('sa-valor').value||0),bg:document.getElementById('sa-bg').value,txt:document.getElementById('sa-txt').value};if(id)await db.collection("servicos_adicionais").doc(id).update(d);else await db.collection("servicos_adicionais").add(d);mudarAbaAdmin('servicos-adicionais');}
+        async function salvarSrvAdicionalFirebase(e){e.preventDefault();const id=document.getElementById('sa-edit-id').value,d={nome:document.getElementById('sa-nome').value,valor:parseFloat(document.getElementById('sa-valor').value||0),prazo:parseInt(document.getElementById('sa-prazo')?.value||0),bg:document.getElementById('sa-bg').value,txt:document.getElementById('sa-txt').value};if(id)await db.collection("servicos_adicionais").doc(id).update(d);else await db.collection("servicos_adicionais").add(d);mudarAbaAdmin('servicos-adicionais');}
 
         db.collection("variacoes").onSnapshot(s=>{listaVariacoes=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('tabela-variacoes-body').innerHTML=listaVariacoes.map(v=>`<tr><td class="p-3 font-bold">${v.nome}</td><td class="p-3">${(v.tipos||[]).map(t=>`<span class="bg-slate-700 text-white text-[10px] px-1.5 py-0.5 rounded mr-1">${t.nome}</span>`).join('')}</td><td class="p-3 text-center"><button onclick="abrirFormVariacao('${v.id}')" class="bg-[#2563eb] text-white px-3 py-1 rounded">Editar</button></td></tr>`).join('');});
         function renderTiposVar(){document.getElementById('container-tipos-variacao').innerHTML=tiposVarTemp.map((t,i)=>`<div class="flex gap-2"><input value="${t.nome}" oninput="tiposVarTemp[${i}].nome=this.value" placeholder="Opção" class="p-1.5 border rounded flex-1"><input value="${t.valor}" oninput="tiposVarTemp[${i}].valor=this.value" placeholder="Valor" class="p-1.5 border rounded w-28"><button type="button" onclick="tiposVarTemp.splice(${i},1);renderTiposVar()" class="bg-[#db2777] text-white px-2.5 rounded">✕</button></div>`).join('');}
