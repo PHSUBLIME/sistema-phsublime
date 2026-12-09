@@ -45,6 +45,13 @@
         .aba-frete-btn.active { background-color: #316AC7; color: #ffffff; }
         .conteudo-html-descricao h2 { font-size: 1.1rem; font-weight: 800; color: #3b0764; margin-top: 1rem; margin-bottom: 0.5rem; }
         .conteudo-html-descricao p { font-size: 0.8rem; color: #475569; line-height: 1.5; margin-bottom: 0.5rem; }
+        .celula-matriz { cursor: pointer; transition: all 0.15s ease; border: 1px solid #e2e8f0; }
+        .celula-matriz:hover { background-color: #eff6ff; border-color: #316AC7; }
+        .celula-matriz.selecionada { background-color: #08009C !important; color: #ffffff !important; border-color: #fbbf24 !important; box-shadow: inset 0 0 0 2px #fbbf24; }
+        .celula-matriz.selecionada span { color: #fde047 !important; }
+        .thumb-prod-item.ativa { border-color: #08009C; box-shadow: 0 0 0 2px rgba(8,0,156,0.2); }
+        .badge-selo-card { position: absolute; top: 8px; left: 8px; background: #08009C; color: #fbbf24; font-size: 9px; font-weight: 900; padding: 3px 7px; border-radius: 5px; letter-spacing: 0.03em; text-transform: uppercase; z-index: 5; }
+        .subcat-lista { background-color: #f8fafc; border-left: 3px solid #316AC7; }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col justify-between selection:bg-blue-200 selection:text-blue-900 relative">
@@ -243,6 +250,181 @@
             <div id="conteudo-pagina-extra" class="conteudo-html-descricao text-sm text-slate-700 leading-relaxed"></div>
         </div>
 
+        <!-- 2B. PÁGINA COMPLETA DO PRODUTO -->
+        <div id="secao-produto" class="hidden space-y-5">
+            <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-2 flex-wrap min-w-0">
+                    <span id="prod-page-cat" class="bg-blue-100 text-blue-900 font-black text-[10px] px-2.5 py-1 rounded uppercase">CATEGORIA</span>
+                    <span id="prod-page-ref" class="bg-slate-100 text-slate-600 font-bold text-[11px] px-2.5 py-0.5 rounded font-mono">Ref: ---</span>
+                    <span id="prod-page-selo" class="hidden bg-amber-400 text-blue-950 font-black text-[10px] px-2.5 py-0.5 rounded uppercase"></span>
+                </div>
+                <button onclick="alternarAba('catalogo')" class="bg-[#08009C] hover:bg-blue-800 text-white font-bold text-xs px-4 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-arrow-left"></i> Voltar à Loja
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- COLUNA ESQUERDA: IMAGENS, FICHA TÉCNICA, GABARITOS E DESCRIÇÃO -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+                        <div id="prod-page-img-main" class="w-full h-64 sm:h-72 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center p-3 overflow-hidden"></div>
+                        <div id="prod-page-thumbs" class="grid grid-cols-4 gap-2"></div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm text-xs">
+                        <div class="bg-[#316AC7] text-white font-black px-4 py-2.5 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-amber-300"></i> Ficha Técnica
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                            <div class="px-4 py-2.5 flex justify-between gap-3"><span class="text-slate-500 font-semibold">Tamanho da Arte:</span><strong id="prod-ficha-tamanho" class="text-slate-800 text-right">-</strong></div>
+                            <div class="px-4 py-2.5 flex justify-between gap-3"><span class="text-slate-500 font-semibold">Cores:</span><strong id="prod-ficha-cores" class="text-slate-800 text-right">-</strong></div>
+                            <div class="px-4 py-2.5 flex justify-between gap-3"><span class="text-slate-500 font-semibold">Material:</span><strong id="prod-ficha-material" class="text-slate-800 text-right">-</strong></div>
+                            <div class="px-4 py-2.5 flex justify-between gap-3"><span class="text-slate-500 font-semibold">Prazo Base:</span><strong id="prod-ficha-prazo" class="text-emerald-700 text-right">-</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5 text-xs">
+                        <h4 class="font-black text-blue-900 uppercase flex items-center gap-2"><i class="fa-solid fa-download text-blue-600"></i> Gabaritos do Produto</h4>
+                        <div id="prod-page-gabaritos" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+                        <h4 class="font-black text-blue-900 text-xs uppercase border-b border-slate-100 pb-2">Descrição & Detalhes</h4>
+                        <div id="prod-page-desc-html" class="conteudo-html-descricao text-xs text-slate-700"></div>
+                    </div>
+                </div>
+
+                <!-- COLUNA DIREITA: CONFIGURADOR DE PREÇO, OPÇÕES E COMPRA -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm space-y-5">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 id="prod-page-titulo" class="text-lg sm:text-2xl font-black text-[#08009C] font-heading leading-snug">Nome do Produto</h2>
+                            <p id="prod-page-subpreco" class="text-xs text-slate-500 mt-1">Configure abaixo as opções de produção e acabamentos:</p>
+                        </div>
+
+                        <!-- MODO A: TABELA MATRIZ (QUANTIDADE x PRAZO) -->
+                        <div id="prod-box-matriz" class="hidden space-y-2">
+                            <label class="text-xs font-black text-blue-900 uppercase flex items-center gap-2">
+                                <i class="fa-solid fa-table-cells text-amber-500"></i> 1. Selecione a Quantidade e o Prazo de Produção:
+                            </label>
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-center text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-[#316AC7] text-white font-black text-[11px]">
+                                            <th class="p-2.5 text-left">QUANTIDADE</th>
+                                            <th id="prod-matriz-th1" class="p-2.5">Produção em: 12 horas</th>
+                                            <th id="prod-matriz-th2" class="p-2.5 bg-[#08009C] text-amber-300">Produção em: 24 horas</th>
+                                            <th id="prod-matriz-th3" class="p-2.5">Produção em: 48 horas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="prod-matriz-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- MODO B: CALCULADORA POR METRO QUADRADO (M²) -->
+                        <div id="prod-box-m2" class="hidden bg-blue-50/60 border border-blue-200 rounded-xl p-4 space-y-3 text-xs">
+                            <label class="font-black text-blue-900 uppercase flex items-center gap-2">
+                                <i class="fa-solid fa-ruler-combined text-amber-500"></i> 1. Informe as Medidas (Metro Quadrado - m²):
+                            </label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Largura (cm)</label>
+                                    <input type="number" id="prod-m2-larg" min="10" value="100" oninput="recalcularTotalProdutoPagina()" class="w-full p-2.5 border border-slate-300 rounded-lg font-bold text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Altura (cm)</label>
+                                    <input type="number" id="prod-m2-alt" min="10" value="70" oninput="recalcularTotalProdutoPagina()" class="w-full p-2.5 border border-slate-300 rounded-lg font-bold text-center bg-white">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Quantidade</label>
+                                    <input type="number" id="prod-m2-qtd" min="1" value="1" oninput="recalcularTotalProdutoPagina()" class="w-full p-2.5 border border-slate-300 rounded-lg font-bold text-center bg-white">
+                                </div>
+                            </div>
+                            <div id="prod-m2-resumo" class="bg-white border border-blue-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+                        </div>
+
+                        <!-- MODO C: PADRÃO / UNIDADE + VARIAÇÕES -->
+                        <div id="prod-box-padrao" class="hidden space-y-3 text-xs">
+                            <div id="prod-box-variacoes" class="hidden space-y-2">
+                                <label class="font-black text-blue-900 uppercase block">Escolha o Modelo / Variação:</label>
+                                <select id="prod-select-variacao" onchange="recalcularTotalProdutoPagina()" class="w-full p-2.5 border border-slate-300 rounded-xl font-bold bg-white"></select>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <div>
+                                    <span class="text-slate-500 font-bold block">Valor Unitário</span>
+                                    <strong id="prod-padrao-unit" class="text-lg font-black text-red-600">R$ 0,00</strong>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-slate-700">Quantidade:</span>
+                                    <button type="button" onclick="alterarQtdProdPagina(-1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-black">-</button>
+                                    <input type="number" id="prod-padrao-qtd" min="1" value="1" oninput="recalcularTotalProdutoPagina()" class="w-16 p-1.5 border border-slate-300 rounded-lg text-center font-black bg-white">
+                                    <button type="button" onclick="alterarQtdProdPagina(1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-black">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- IDENTIFICAÇÃO DO PEDIDO (40 CARACTERES) -->
+                        <div id="prod-box-identificacao" class="space-y-1.5 text-xs">
+                            <div class="flex justify-between items-center">
+                                <label class="font-black text-blue-900 uppercase">Identificação do Pedido / Nome da Arte:</label>
+                                <span class="text-[11px] text-slate-500">Restam <b id="prod-ident-cont">40</b> caracteres</span>
+                            </div>
+                            <input type="text" id="prod-identificacao-input" maxlength="40" oninput="document.getElementById('prod-ident-cont').innerText = 40 - this.value.length" placeholder="Ex: Cartão João Silva, Banner Promoção..." class="w-full p-2.5 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-blue-700">
+                        </div>
+
+                        <!-- ESCOLHA OBRIGATÓRIA (RADIO) -->
+                        <div id="prod-box-acab-obrig" class="hidden space-y-2 text-xs">
+                            <label class="font-black text-blue-900 uppercase block">Escolha Obrigatória <span class="text-red-600">*</span>:</label>
+                            <div id="prod-lista-acab-obrig" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                        </div>
+
+                        <!-- ACABAMENTOS OPCIONAIS (CHECKBOX) -->
+                        <div id="prod-box-acab-opc" class="hidden space-y-2 text-xs">
+                            <label class="font-black text-blue-900 uppercase block">Acabamentos Opcionais:</label>
+                            <div id="prod-lista-acab-opc" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                        </div>
+
+                        <!-- SERVIÇOS ADICIONAIS -->
+                        <div id="prod-box-servicos" class="hidden space-y-2 text-xs">
+                            <label class="font-black text-blue-900 uppercase block">Serviços Adicionais:</label>
+                            <div id="prod-lista-servicos" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                        </div>
+
+                        <!-- OBSERVAÇÃO DO ITEM -->
+                        <div class="space-y-1.5 text-xs">
+                            <label class="font-bold text-slate-700 block">Observações para Produção (Opcional):</label>
+                            <input type="text" id="prod-obs-item" placeholder="Ex: Furo centralizado no topo, cor predominante azul..." class="w-full p-2.5 border border-slate-300 rounded-xl">
+                        </div>
+
+                        <!-- PREVISÃO DE PRODUÇÃO E RESUMO FINANCEIRO -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-amber-900"><i class="fa-regular fa-clock text-amber-600 mr-1"></i> Previsão de Produção:</span>
+                            <strong id="prod-previsao-txt" class="text-amber-950 font-black">Calculando...</strong>
+                        </div>
+
+                        <div class="border-t-2 border-slate-100 pt-4 space-y-3">
+                            <div id="prod-resumo-detalhes" class="text-xs text-slate-600 space-y-1"></div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-black text-slate-800 uppercase">Valor Total do Item:</span>
+                                <strong id="prod-total-final-txt" class="text-2xl sm:text-3xl font-black text-red-600">R$ 0,00</strong>
+                            </div>
+
+                            <label class="flex items-start gap-2.5 text-xs bg-slate-50 border border-slate-200 p-3 rounded-xl cursor-pointer">
+                                <input type="checkbox" id="prod-aceite-termos" class="mt-0.5 accent-[#08009C] shrink-0">
+                                <span class="text-slate-700">
+                                    Li e concordo com os <button type="button" onclick="event.stopPropagation(); abrirModalTermos();" class="text-[#08009C] font-black underline hover:text-blue-700">Termos e Condições de Produção</button> da PHSUBLIME.
+                                </span>
+                            </label>
+
+                            <button type="button" onclick="confirmarAdicionarProdutoPagina()" class="w-full btn-comprar-custom text-white font-black text-sm py-4 rounded-xl shadow-xl uppercase tracking-wide flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cart-plus text-lg"></i> AVANÇAR / COMPRAR 🚀
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <!-- 3. CARRINHO E CHECKOUT -->
         <div id="secao-carrinho" class="hidden space-y-6">
             <div id="carrinho-vazio-msg" class="hidden bg-white border border-slate-200 p-8 sm:p-12 rounded-2xl text-center space-y-3 shadow-sm">
@@ -473,12 +655,64 @@
     <!-- MODAL ANEXAR ARTE -->
     <div id="modal-anexar-arquivos-item" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[1001] hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
-            <h3 class="text-base font-black text-blue-900 uppercase">Anexar Arquivo de Impressão</h3>
-            <p id="txt-modal-anexar-produto-nome" class="text-slate-600 font-bold"></p>
-            <input type="file" id="anexo-file-frente" class="w-full p-2 border rounded-lg">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h3 class="text-base font-black text-blue-900 uppercase"><i class="fa-solid fa-paperclip text-amber-500 mr-1"></i> Anexar Arquivo de Impressão</h3>
+                <button type="button" onclick="fecharModalAnexarArquivos()" class="text-slate-400 hover:text-slate-700 font-bold text-base">✕</button>
+            </div>
+            <p id="txt-modal-anexar-produto-nome" class="text-slate-700 font-bold bg-slate-50 p-2.5 rounded-lg border"></p>
+            <div class="space-y-3">
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Arquivo Frente (PDF, CDR, JPG, PNG):</label>
+                    <input type="file" id="anexo-file-frente" accept=".pdf,.jpg,.jpeg,.png,.cdr,.psd,.ai,.zip,.rar" class="w-full p-2 border rounded-lg bg-white">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Arquivo Verso (opcional):</label>
+                    <input type="file" id="anexo-file-verso" accept=".pdf,.jpg,.jpeg,.png,.cdr,.psd,.ai,.zip,.rar" class="w-full p-2 border rounded-lg bg-white">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Ou cole um Link do Drive / WeTransfer / Canva:</label>
+                    <input type="url" id="anexo-link-drive" placeholder="https://drive.google.com/..." class="w-full p-2.5 border rounded-lg">
+                </div>
+            </div>
+            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 p-2.5 rounded-lg">
+                Se o arquivo for pesado, confirme o nome/link aqui e envie também diretamente na conversa do WhatsApp ao finalizar o pedido.
+            </p>
             <div class="flex justify-end gap-2 pt-2 border-t">
-                <button type="button" onclick="fecharModalAnexarArquivos()" class="px-4 py-2 bg-slate-200 rounded font-bold">Cancelar</button>
-                <button type="button" onclick="salvarAnexoSimples()" class="px-5 py-2 bg-blue-900 text-white rounded font-bold uppercase">Confirmar</button>
+                <button type="button" onclick="fecharModalAnexarArquivos()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancelar</button>
+                <button type="button" onclick="salvarAnexoSimples()" class="px-5 py-2 bg-[#08009C] text-white rounded-lg font-bold uppercase">Confirmar Anexo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TERMOS E CONDIÇÕES -->
+    <div id="modal-termos-condicoes" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[1001] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 text-xs shadow-2xl">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-base font-black text-[#08009C] uppercase"><i class="fa-solid fa-file-contract text-amber-500 mr-1.5"></i> Termos e Condições de Produção</h3>
+                <button type="button" onclick="document.getElementById('modal-termos-condicoes').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-base">✕</button>
+            </div>
+            <div id="conteudo-modal-termos" class="conteudo-html-descricao max-h-80 overflow-y-auto pr-2 leading-relaxed text-slate-700"></div>
+            <div class="flex justify-end gap-2 pt-3 border-t">
+                <button type="button" onclick="document.getElementById('prod-aceite-termos').checked = true; document.getElementById('modal-termos-condicoes').classList.add('hidden');" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black uppercase">Li e Concordo ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP SUCESSO! AO ADICIONAR NO CARRINHO -->
+    <div id="modal-sucesso-carrinho" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[1001] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl border-t-4 border-emerald-500">
+            <div class="w-16 h-16 mx-auto bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-xl font-black text-emerald-700 uppercase font-heading">SUCESSO!</h3>
+            <p id="txt-sucesso-item-nome" class="text-xs text-slate-600 font-semibold leading-relaxed">Produto adicionado ao seu carrinho com sucesso.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <button type="button" onclick="document.getElementById('modal-sucesso-carrinho').classList.add('hidden'); alternarAba('catalogo');" class="px-4 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs rounded-xl uppercase">
+                    Continuar comprando
+                </button>
+                <button type="button" onclick="document.getElementById('modal-sucesso-carrinho').classList.add('hidden'); alternarAba('carrinho');" class="px-4 py-3 bg-[#08009C] hover:bg-blue-800 text-amber-300 font-black text-xs rounded-xl uppercase shadow-lg">
+                    Ir para o carrinho 🛒
+                </button>
             </div>
         </div>
     </div>
@@ -531,6 +765,22 @@
         let produtosFirebase = [];
         let produtosSupabase = [];
         let catalogoEstoque = [];
+        let acabamentosFirebase = [];
+        let servicosAdicionaisFirebase = [];
+        let variacoesFirebase = [];
+        let configGeraisLoja = { conteudoTermos: '' };
+        let produtoAtualPagina = null;
+        let selecaoMatrizPagina = null;
+        let subcatsAbertas = new Set();
+
+        function normalizarListaTexto(val) {
+            if (Array.isArray(val)) return val.map(x => String(x || '').trim()).filter(Boolean);
+            if (typeof val === 'string') return val.split(',').map(x => x.trim()).filter(Boolean);
+            return [];
+        }
+        function escJs(s) {
+            return escapeAttr(String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+        }
 
         let categoriaFiltro = '';
         let paginaAtual = 1;
@@ -642,6 +892,30 @@
         db.collection("categorias").onSnapshot(snap => {
             categoriasFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.ativo !== false);
             renderizarMenusCategorias(document.getElementById('input-filtro-categorias-sidebar')?.value || '');
+        });
+        db.collection("acabamentos").onSnapshot(snap => {
+            acabamentosFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (produtoAtualPagina && !document.getElementById('secao-produto').classList.contains('hidden')) {
+                abrirPaginaProduto(produtoAtualPagina.id, true);
+            }
+        });
+
+        db.collection("servicos_adicionais").onSnapshot(snap => {
+            servicosAdicionaisFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (produtoAtualPagina && !document.getElementById('secao-produto').classList.contains('hidden')) {
+                abrirPaginaProduto(produtoAtualPagina.id, true);
+            }
+        });
+
+        db.collection("variacoes").onSnapshot(snap => {
+            variacoesFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (produtoAtualPagina && !document.getElementById('secao-produto').classList.contains('hidden')) {
+                abrirPaginaProduto(produtoAtualPagina.id, true);
+            }
+        });
+
+        db.collection("configuracoes").doc("gerais").onSnapshot(doc => {
+            if (doc.exists) configGeraisLoja = { ...configGeraisLoja, ...doc.data() };
         });
 
         db.collection("formas_envio").onSnapshot(snap => {
@@ -792,11 +1066,50 @@
                 if (d.ativo === false) return;
                 const pNormal = parseFloat(d.preco || 0), pPromo = parseFloat(d.precoPromocional || 0);
                 const usarPromo = pPromo > 0 && pPromo < pNormal;
+                let precoExibicao = usarPromo ? pPromo : pNormal;
+
+                if (d.modoPreco === 'Tabela por Quantidade' && d.tabelaPrecos && Array.isArray(d.tabelaPrecos.linhas) && d.tabelaPrecos.linhas.length > 0) {
+                    const valoresTab = [];
+                    d.tabelaPrecos.linhas.forEach(l => {
+                        [l.preco1, l.preco2, l.preco3].forEach(v => {
+                            const n = parseFloat(v || 0);
+                            if (n > 0) valoresTab.push(n);
+                        });
+                    });
+                    if (valoresTab.length > 0 && precoExibicao <= 0) precoExibicao = Math.min(...valoresTab);
+                }
+
                 produtosFirebase.push({
-                    id: doc.id, nome: d.nome || 'Produto', categoria: d.categoria || 'Geral',
-                    preco: usarPromo ? pPromo : pNormal, precoDe: usarPromo ? pNormal : (d.precoDe || null),
-                    ref: d.ref || '---', imagem: formatarUrlImagem(d.imagem || ''), gabarito: d.gabarito || '',
-                    descricao: d.descricao || `<p>Produto: <strong>${escapeAttr(d.nome || '')}</strong></p>`
+                    id: doc.id,
+                    nome: d.nome || 'Produto',
+                    categoria: d.categoria || 'Geral',
+                    preco: precoExibicao,
+                    precoDe: usarPromo ? pNormal : (d.precoDe || null),
+                    ref: d.ref || '---',
+                    imagem: formatarUrlImagem(d.imagem || ''),
+                    imagensExtras: Array.isArray(d.imagensExtras) ? d.imagensExtras.map(formatarUrlImagem).filter(Boolean) : [],
+                    gabarito: d.gabarito || '',
+                    gabaritos: d.gabaritos || {},
+                    descricao: d.descricao || `<p>Produto: <strong>${escapeAttr(d.nome || '')}</strong></p>`,
+                    tipoProduto: d.tipoProduto || 'Padrão',
+                    modoPreco: d.modoPreco || 'Nenhum',
+                    tabelaPrecos: d.tabelaPrecos || null,
+                    m2Config: d.m2Config || { minArea: 0.5, minValor: 0, largPadrao: 100, altPadrao: 70 },
+                    tamanhoArte: d.tamanhoArte || '',
+                    cores: d.cores || '',
+                    material: d.material || '',
+                    selo: d.selo || '',
+                    prazoProducao: d.prazoProducao || '',
+                    acabamentosObrig: normalizarListaTexto(d.acabamentosObrig),
+                    acabamentosOpc: normalizarListaTexto(d.acabamentosOpc),
+                    acabGrupo: d.acabGrupo || '',
+                    servicosAdd: normalizarListaTexto(d.servicosAdd),
+                    variacoesVinculadas: normalizarListaTexto(d.variacoesVinculadas),
+                    arteValor: parseFloat(d.arteValor || 0),
+                    expressValor: parseFloat(d.expressValor || 0),
+                    semAnexo: !!d.semAnexo,
+                    qtdMin: parseInt(d.qtdMin || 1),
+                    qtdMax: parseInt(d.qtdMax || 0)
                 });
             });
             atualizarCatalogoUnificado();
@@ -825,6 +1138,12 @@
             } catch (err) { console.warn("Supabase indisponível no momento.", err); }
         }
 
+        function toggleSubcatSidebar(chave) {
+            if (subcatsAbertas.has(chave)) subcatsAbertas.delete(chave);
+            else subcatsAbertas.add(chave);
+            renderizarMenusCategorias(document.getElementById('input-filtro-categorias-sidebar')?.value || '');
+        }
+
         function renderizarMenusCategorias(filtroTexto = '') {
             const sbTodas = document.getElementById('lista-todas-categorias-sidebar'), sbMaisVend = document.getElementById('lista-mais-vendidos-sidebar'), termo = filtroTexto.toLowerCase().trim();
             if (sbMaisVend) {
@@ -837,14 +1156,55 @@
                     { k: 'camisa', n: 'Camisa, Camiseta & Blusa' }, { k: 'copo', n: 'Canecas, Copos & Taças' }
                 ];
                 const extrasMV = categoriasFirebase.filter(c => c.maisVend).map(c => ({ k: c.nome, n: c.nome, tag: 'DESTAQUE', cls: 'tag-novo' }));
-                sbMaisVend.innerHTML = [...extrasMV, ...padraoMV].map(m => `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escapeAttr(m.k)}')" class="px-4 py-2.5 hover:bg-blue-50 flex items-center justify-between"><span>${escapeAttr(m.n)}</span>${m.tag ? `<span class="${m.cls}">${m.tag}</span>` : `<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>`}</a></li>`).join('');
+                sbMaisVend.innerHTML = [...extrasMV, ...padraoMV].map(m => `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escJs(m.k)}')" class="px-4 py-2.5 hover:bg-blue-50 flex items-center justify-between"><span>${escapeAttr(m.n)}</span>${m.tag ? `<span class="${m.cls}">${m.tag}</span>` : `<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>`}</a></li>`).join('');
             }
             if (!sbTodas) return;
+
+            const mapaFilhos = new Map();
+            const nomesSubcats = new Set();
+            const paisDeFilhos = [];
+            categoriasFirebase.forEach(c => {
+                const nome = (c.nome || '').trim();
+                const pai = (c.pai || c.categoriaPai || '').trim();
+                if (nome && pai) {
+                    const paiKey = pai.toLowerCase();
+                    if (!mapaFilhos.has(paiKey)) mapaFilhos.set(paiKey, []);
+                    mapaFilhos.get(paiKey).push(nome);
+                    nomesSubcats.add(nome.toLowerCase());
+                    paisDeFilhos.push(pai);
+                }
+            });
+
             const categoriasFixas = ['Mochila Pirulito', 'Banner com tubete', 'ARTES', 'Cartão de Visita', 'Folheto, Folder e Flyer', 'Acrílico', 'Adesivo', 'Banner, Faixa, Lona e Painel', 'Blocos e Comandas', 'Canecas, Copos e Taças', 'DTF Transfer Digital', 'Raspadinha', 'Ventarola, Abanador e Leque'];
-            const catsAdmin = categoriasFirebase.map(c => (c.nome || '').trim()).filter(Boolean), catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(Boolean);
-            const todasCats = [...new Set([...catsAdmin, ...categoriasFixas, ...catsProds])];
+            const catsAdminPrincipais = categoriasFirebase.filter(c => !(c.pai || c.categoriaPai || '').trim()).map(c => (c.nome || '').trim()).filter(Boolean);
+            const catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(Boolean);
+            const todasCats = [...new Set([...catsAdminPrincipais, ...paisDeFilhos, ...categoriasFixas, ...catsProds])]
+                .filter(c => !nomesSubcats.has(c.toLowerCase()));
+
             let html = `<li><a href="javascript:void(0)" onclick="filtrarCategoria('')" class="py-2.5 px-4 block font-bold text-blue-900 hover:bg-blue-50 flex items-center justify-between"><span>Ver Todo o Catálogo</span><i class="fa-solid fa-border-all text-[10px]"></i></a></li>`;
-            todasCats.filter(c => !termo || c.toLowerCase().includes(termo)).forEach(cat => { html += `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escapeAttr(cat)}')" class="py-2 px-4 block font-semibold text-slate-700 hover:text-blue-900 hover:bg-blue-50">${escapeAttr(cat)}</a></li>`; });
+
+            todasCats.forEach(cat => {
+                const catKey = cat.toLowerCase();
+                const filhos = mapaFilhos.get(catKey) || [];
+                const paiBate = !termo || catKey.includes(termo);
+                const filhosQueBatem = termo ? filhos.filter(f => f.toLowerCase().includes(termo)) : filhos;
+                if (!paiBate && filhosQueBatem.length === 0) return;
+
+                const aberta = termo ? filhosQueBatem.length > 0 : subcatsAbertas.has(catKey);
+                if (filhos.length > 0) {
+                    html += `<li>
+                        <div class="flex items-center justify-between hover:bg-blue-50">
+                            <a href="javascript:void(0)" onclick="filtrarCategoria('${escJs(cat)}')" class="flex-1 py-2 px-4 font-semibold text-slate-700 hover:text-blue-900">${escapeAttr(cat)}</a>
+                            <button type="button" onclick="toggleSubcatSidebar('${escJs(catKey)}')" class="px-3 py-2 text-blue-800 hover:bg-blue-100 font-black" title="Ver subcategorias">
+                                <i class="fa-solid ${aberta ? 'fa-minus' : 'fa-plus'} text-[10px]"></i>
+                            </button>
+                        </div>
+                        ${aberta ? `<ul class="subcat-lista divide-y divide-slate-100">${(termo ? filhosQueBatem : filhos).map(f => `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escJs(f)}')" class="py-1.5 pl-6 pr-3 block text-[11px] font-semibold text-slate-600 hover:text-blue-900 hover:bg-blue-50">↳ ${escapeAttr(f)}</a></li>`).join('')}</ul>` : ''}
+                    </li>`;
+                } else {
+                    html += `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escJs(cat)}')" class="py-2 px-4 block font-semibold text-slate-700 hover:text-blue-900 hover:bg-blue-50">${escapeAttr(cat)}</a></li>`;
+                }
+            });
             sbTodas.innerHTML = html;
         }
         function filtrarCategoriasSidebar(texto) { renderizarMenusCategorias(texto); }
@@ -853,13 +1213,13 @@
             const c = document.getElementById('container-produtos-destaque-row'); if (!c) return;
             const btnTxt = escapeAttr(configLojaAdmin.btnTexto || 'COMPRAR'); c.innerHTML = '';
             catalogoEstoque.slice(0, 4).forEach(it => {
+                const seloHtml = it.selo ? `<span class="badge-selo-card">${escapeAttr(it.selo)}</span>` : '';
                 const imgTag = it.imagem
                     ? `<img referrerpolicy="no-referrer" src="${escapeAttr(it.imagem)}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'">`
                     : `<i class="fa-solid fa-box-open text-3xl text-blue-900/30"></i>`;
-                c.innerHTML += `<div class="bg-white rounded-xl p-2.5 sm:p-3 border flex flex-col justify-between shadow-sm min-w-0"><div class="w-full h-28 sm:h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${imgTag}</div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between gap-1 pt-2 border-t mt-2 flex-wrap"><strong class="text-red-600 font-black text-xs sm:text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2 py-1 rounded">${btnTxt}</button></div></div>`;
+                c.innerHTML += `<div class="bg-white rounded-xl p-2.5 sm:p-3 border flex flex-col justify-between shadow-sm min-w-0"><div class="relative w-full h-28 sm:h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer overflow-hidden" onclick="abrirPaginaProduto('${escJs(it.id)}')">${seloHtml}${imgTag}</div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirPaginaProduto('${escJs(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between gap-1 pt-2 border-t mt-2 flex-wrap"><strong class="text-red-600 font-black text-xs sm:text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="abrirPaginaProduto('${escJs(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2 py-1 rounded">${btnTxt}</button></div></div>`;
             });
         }
-
         function filtrarCategoria(cat) {
             abrirSidebarMobile(false);
             categoriaFiltro = (cat || '').toLowerCase(); paginaAtual = 1;
@@ -885,10 +1245,18 @@
             const container = document.getElementById('container-catalogo-grid'), paginacaoBox = document.getElementById('container-paginacao'), txtContador = document.getElementById('txt-contador-produtos');
             if (!container) return;
             const busca = (document.getElementById('input-busca-catalogo')?.value || '').toLowerCase().trim();
+
+            const subcatsDoFiltro = categoriaFiltro
+                ? categoriasFirebase.filter(c => (c.pai || c.categoriaPai || '').trim().toLowerCase() === categoriaFiltro).map(c => (c.nome || '').trim().toLowerCase()).filter(Boolean)
+                : [];
+
             let filtrados = catalogoEstoque.filter(item => {
                 const txt = `${item.nome} ${item.categoria} ${item.ref || ''}`.toLowerCase(), bateuBusca = !busca || txt.includes(busca);
                 let bateuCategoria = true;
-                if (categoriaFiltro && !busca) { const palavras = MAPA_PALAVRAS_CATEGORIA[categoriaFiltro] || [categoriaFiltro]; bateuCategoria = palavras.some(p => txt.includes(p)); }
+                if (categoriaFiltro && !busca) {
+                    const palavras = [...(MAPA_PALAVRAS_CATEGORIA[categoriaFiltro] || [categoriaFiltro]), ...subcatsDoFiltro];
+                    bateuCategoria = palavras.some(p => txt.includes(p));
+                }
                 return bateuBusca && bateuCategoria;
             });
 
@@ -909,13 +1277,14 @@
             container.innerHTML = '';
             itensPagina.forEach(item => {
                 const preco = parseFloat(item.preco || 0), precoDe = item.precoDe ? parseFloat(item.precoDe) : null;
+                const seloHtml = item.selo ? `<span class="badge-selo-card">${escapeAttr(item.selo)}</span>` : '';
                 const htmlImagem = item.imagem ? `<img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem)}" alt="${escapeAttr(item.nome)}" class="w-full h-full object-contain p-2" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-4xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
-                const htmlPrecoDe = precoDe ? `<span class="text-[11px] text-slate-400 line-through block">de: R$ ${precoDe.toFixed(2)} por:</span>` : `<span class="text-[10px] text-slate-400 block">a partir de:</span>`;
+                const htmlPrecoDe = precoDe ? `<span class="text-[11px] text-slate-400 line-through block">de: R$ ${precoDe.toFixed(2)} por:</span>` : `<span class="text-[10px] text-slate-400 block">${item.modoPreco === 'Metro Quadrado (m²)' ? 'a partir de (m²):' : 'a partir de:'}</span>`;
                 const linkGabarito = escapeAttr(obterLinkGabarito(item));
                 const attrDownload = item.gabarito ? 'download' : '';
                 const card = document.createElement('div');
                 card.className = "bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between min-w-0";
-                card.innerHTML = `<div class="space-y-2"><div class="w-full h-44 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center p-1 cursor-pointer overflow-hidden" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${htmlImagem}</div><span class="bg-blue-100 text-blue-900 text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block">${escapeAttr(item.categoria || 'Geral')}</span><h4 class="text-xs font-black text-blue-900 font-heading leading-snug line-clamp-2 cursor-pointer hover:text-blue-700 text-center" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${escapeAttr(item.nome)}</h4><div class="text-center">${htmlPrecoDe}</div></div><div class="pt-2 border-t border-slate-100 space-y-2"><div class="text-center"><strong class="text-red-600 font-black text-lg">R$ ${preco.toFixed(2)}</strong></div><div class="grid grid-cols-2 gap-2"><a href="${linkGabarito}" target="_blank" ${attrDownload} class="btn-gabarito text-[11px] py-2 rounded-lg font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-download"></i> Gabarito</a><button onclick="adicionarAoCarrinho('${escapeAttr(item.id)}')" class="btn-comprar-custom text-white font-black text-[11px] py-2 rounded-lg shadow uppercase flex items-center justify-center gap-1">${btnTxt}</button></div></div>`;
+                card.innerHTML = `<div class="space-y-2"><div class="relative w-full h-44 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center p-1 cursor-pointer overflow-hidden" onclick="abrirPaginaProduto('${escJs(item.id)}')">${seloHtml}${htmlImagem}</div><span class="bg-blue-100 text-blue-900 text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block">${escapeAttr(item.categoria || 'Geral')}</span><h4 class="text-xs font-black text-blue-900 font-heading leading-snug line-clamp-2 cursor-pointer hover:text-blue-700 text-center" onclick="abrirPaginaProduto('${escJs(item.id)}')">${escapeAttr(item.nome)}</h4><div class="text-center">${htmlPrecoDe}</div></div><div class="pt-2 border-t border-slate-100 space-y-2"><div class="text-center"><strong class="text-red-600 font-black text-lg">R$ ${preco.toFixed(2)}</strong></div><div class="grid grid-cols-2 gap-2"><a href="${linkGabarito}" target="_blank" ${attrDownload} class="btn-gabarito text-[11px] py-2 rounded-lg font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-download"></i> Gabarito</a><button onclick="abrirPaginaProduto('${escJs(item.id)}')" class="btn-comprar-custom text-white font-black text-[11px] py-2 rounded-lg shadow uppercase flex items-center justify-center gap-1">${btnTxt}</button></div></div>`;
                 container.appendChild(card);
             });
 
@@ -925,31 +1294,18 @@
                 paginacaoBox.innerHTML = htmlPag;
             } else if (paginacaoBox) paginacaoBox.innerHTML = '';
         }
-
         function mudarPagina(p) { paginaAtual = p; renderizarCatalogo(); window.scrollTo({ top: 350, behavior: 'smooth' }); }
 
-        function abrirModalDetalhes(id) {
-            const item = catalogoEstoque.find(p => String(p.id) === String(id)); if (!item) return;
-            document.getElementById('txt-modal-categoria').innerText = item.categoria || 'PRODUTO';
-            document.getElementById('txt-modal-titulo').innerText = item.nome;
-            document.getElementById('txt-modal-preco').innerText = `R$ ${parseFloat(item.preco || 0).toFixed(2)}`;
-            document.getElementById('txt-modal-ref').innerText = `Ref: ${item.ref || '---'}`;
-            document.getElementById('txt-modal-descricao-html').innerHTML = item.descricao || '<p>Produto de excelente qualidade gráfica PHSUBLIME.</p>';
-            const btnGab = document.getElementById('btn-modal-gabarito');
-            btnGab.href = obterLinkGabarito(item);
-            if (item.gabarito) btnGab.setAttribute('download', '');
-            else btnGab.removeAttribute('download');
-            document.getElementById('box-imagem-modal').innerHTML = item.imagem ? `<img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem)}" class="w-full h-full object-contain p-2" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-4xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
-            document.getElementById('btn-modal-adicionar-carrinho').onclick = () => { adicionarAoCarrinho(item.id); fecharModalDetalhes(); };
-            document.getElementById('modal-detalhes-produto').classList.remove('hidden');
-        }
+        function abrirModalDetalhes(id) { abrirPaginaProduto(id); }
         function fecharModalDetalhes() { document.getElementById('modal-detalhes-produto').classList.add('hidden'); }
 
         function adicionarAoCarrinho(id) {
             const item = catalogoEstoque.find(p => String(p.id) === String(id)); if (!item) return;
-            const existe = carrinho.find(c => String(c.id) === String(id));
-            if (existe) existe.qtd += 1; else carrinho.push({ id: String(item.id), nome: item.nome, preco: parseFloat(item.preco || 0), qtd: 1, imagem: item.imagem || '' });
-            salvarCarrinho(); mostrarToast(`${item.nome} adicionado ao carrinho!`);
+            const existe = carrinho.find(c => String(c.id) === String(id) && !c.detalheResumo && !c.identificacao);
+            if (existe) existe.qtd += 1;
+            else carrinho.push({ id: String(item.id), nome: item.nome, preco: parseFloat(item.preco || 0), qtd: 1, imagem: item.imagem || '' });
+            salvarCarrinho();
+            mostrarToast(`${item.nome} adicionado ao carrinho!`);
         }
 
         function salvarCarrinho() {
@@ -962,7 +1318,10 @@
             const box = document.getElementById('conteudo-carrinho-lateral'), totalEl = document.getElementById('cart-drawer-total'); if (!box) return;
             if (carrinho.length === 0) { box.innerHTML = `<p class="text-slate-400 text-center py-10">Seu carrinho está vazio.</p>`; if (totalEl) totalEl.innerText = 'R$ 0,00'; return; }
             let html = '', soma = 0;
-            carrinho.forEach((it, idx) => { const sub = it.preco * it.qtd; soma += sub; html += `<div class="pt-3 flex items-center justify-between gap-2"><div class="flex-1 min-w-0"><strong class="block text-white truncate">${escapeAttr(it.nome)}</strong><span class="text-slate-400">${it.qtd}x R$ ${it.preco.toFixed(2)} = <b class="text-emerald-400">R$ ${sub.toFixed(2)}</b></span></div><button onclick="removerDoCarrinho(${idx})" class="text-red-400 hover:text-red-300 px-2 py-1 font-bold shrink-0">✕</button></div>`; });
+            carrinho.forEach((it, idx) => {
+                const sub = it.preco * it.qtd; soma += sub;
+                html += `<div class="pt-3 flex items-center justify-between gap-2"><div class="flex-1 min-w-0"><strong class="block text-white truncate">${escapeAttr(it.nome)}</strong>${it.identificacao ? `<span class="text-[10px] text-amber-300 block truncate">Ident: ${escapeAttr(it.identificacao)}</span>` : ''}${it.detalheResumo ? `<span class="text-[10px] text-slate-300 block truncate">${escapeAttr(it.detalheResumo)}</span>` : ''}<span class="text-slate-400">${it.qtd}x R$ ${it.preco.toFixed(2)} = <b class="text-emerald-400">R$ ${sub.toFixed(2)}</b></span></div><button onclick="removerDoCarrinho(${idx})" class="text-red-400 hover:text-red-300 px-2 py-1 font-bold shrink-0">✕</button></div>`;
+            });
             box.innerHTML = html; if (totalEl) totalEl.innerText = `R$ ${soma.toFixed(2)}`;
         }
 
@@ -971,10 +1330,380 @@
             document.getElementById('secao-catalogo').classList.toggle('hidden', aba !== 'catalogo');
             document.getElementById('secao-carrinho').classList.toggle('hidden', aba !== 'carrinho');
             document.getElementById('secao-pagina-extra').classList.toggle('hidden', aba !== 'pagina-extra');
+            document.getElementById('secao-produto').classList.toggle('hidden', aba !== 'produto');
             if (aba === 'carrinho') { renderizarCarrinho(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            else if (aba === 'produto') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        }
+
+        function resolverOpcaoAcabamento(nome) {
+            const enc = acabamentosFirebase.find(a => (a.nome || '').trim().toLowerCase() === nome.trim().toLowerCase());
+            if (enc) return { nome: enc.nome, tipo: enc.tipo || 'Fixo', valor: parseFloat(enc.valor || 0), prazo: parseInt(enc.prazo || 0) };
+            return { nome: nome.trim(), tipo: 'Fixo', valor: 0, prazo: 0 };
+        }
+
+        function extrairDiasUteis(texto) {
+            const s = String(texto || '').toLowerCase();
+            if (!s) return 2;
+            const mHora = s.match(/(\d+)\s*hora/);
+            if (mHora) return Math.max(1, Math.ceil(parseInt(mHora[1]) / 24));
+            const mDia = s.match(/(\d+)/);
+            return mDia ? Math.max(1, parseInt(mDia[1])) : 2;
+        }
+
+        function somarDiasUteis(dias) {
+            const d = new Date();
+            let rest = Math.max(1, parseInt(dias || 1));
+            while (rest > 0) {
+                d.setDate(d.getDate() + 1);
+                if (d.getDay() !== 0 && d.getDay() !== 6) rest--;
+            }
+            return d.toLocaleDateString('pt-BR');
+        }
+
+        function trocarImagemPrincipalProduto(url, thumbEl) {
+            const box = document.getElementById('prod-page-img-main');
+            if (box) box.innerHTML = url ? `<img referrerpolicy="no-referrer" src="${escapeAttr(url)}" class="w-full h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-5xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-5xl text-blue-900/30"></i>`;
+            document.querySelectorAll('.thumb-prod-item').forEach(el => el.classList.remove('ativa'));
+            if (thumbEl) thumbEl.classList.add('ativa');
+        }
+
+        function abrirPaginaProduto(id, apenasAtualizarListas = false) {
+            const item = catalogoEstoque.find(p => String(p.id) === String(id));
+            if (!item) return;
+            produtoAtualPagina = item;
+
+            if (!apenasAtualizarListas) {
+                selecaoMatrizPagina = null;
+                document.getElementById('prod-identificacao-input').value = '';
+                document.getElementById('prod-ident-cont').innerText = '40';
+                document.getElementById('prod-obs-item').value = '';
+                document.getElementById('prod-aceite-termos').checked = false;
+            }
+
+            document.getElementById('txt-breadcrumb-categoria').innerText = `${item.categoria || 'Produtos'} › ${item.nome}`;
+            document.getElementById('prod-page-cat').innerText = item.categoria || 'PRODUTO';
+            document.getElementById('prod-page-ref').innerText = `Ref: ${item.ref || '---'}`;
+            const seloEl = document.getElementById('prod-page-selo');
+            if (item.selo) { seloEl.innerText = item.selo; seloEl.classList.remove('hidden'); } else seloEl.classList.add('hidden');
+            document.getElementById('prod-page-titulo').innerText = item.nome;
+
+            // Galeria de imagens
+            const imgs = [...new Set([item.imagem, ...(item.imagensExtras || [])].filter(Boolean))];
+            trocarImagemPrincipalProduto(imgs[0] || '', null);
+            const thumbsBox = document.getElementById('prod-page-thumbs');
+            if (imgs.length > 1) {
+                thumbsBox.innerHTML = imgs.map((u, i) => `<div onclick="trocarImagemPrincipalProduto('${escJs(u)}', this)" class="thumb-prod-item ${i === 0 ? 'ativa' : ''} h-16 border-2 border-slate-200 rounded-lg bg-slate-50 p-1 cursor-pointer flex items-center justify-center overflow-hidden"><img referrerpolicy="no-referrer" src="${escapeAttr(u)}" class="max-h-full object-contain"></div>`).join('');
+            } else thumbsBox.innerHTML = '';
+
+            // Ficha Técnica
+            document.getElementById('prod-ficha-tamanho').innerText = item.tamanhoArte || 'Consultar gabarito';
+            document.getElementById('prod-ficha-cores').innerText = item.cores || 'Colorido (CMYK)';
+            document.getElementById('prod-ficha-material').innerText = item.material || item.categoria || 'Padrão PHSUBLIME';
+            document.getElementById('prod-ficha-prazo').innerText = item.prazoProducao || '2 dias úteis';
+            document.getElementById('prod-page-desc-html').innerHTML = item.descricao || '<p>Produto gráfico de alta qualidade PHSUBLIME.</p>';
+
+            // Gabaritos (.cdr, .psd, .ai ou link padrão / WhatsApp)
+            const gabs = item.gabaritos || {};
+            let htmlGabs = '';
+            if (gabs.cdr) htmlGabs += `<a href="${escapeAttr(gabs.cdr)}" target="_blank" download class="px-3 py-2 bg-emerald-600 text-white font-bold rounded-lg flex items-center gap-1"><i class="fa-solid fa-download"></i> Corel (.cdr)</a>`;
+            if (gabs.psd) htmlGabs += `<a href="${escapeAttr(gabs.psd)}" target="_blank" download class="px-3 py-2 bg-blue-600 text-white font-bold rounded-lg flex items-center gap-1"><i class="fa-solid fa-download"></i> Photoshop (.psd)</a>`;
+            if (gabs.ai) htmlGabs += `<a href="${escapeAttr(gabs.ai)}" target="_blank" download class="px-3 py-2 bg-amber-600 text-white font-bold rounded-lg flex items-center gap-1"><i class="fa-solid fa-download"></i> Illustrator (.ai)</a>`;
+            if (!htmlGabs) {
+                htmlGabs = `<a href="${escapeAttr(obterLinkGabarito(item))}" target="_blank" ${item.gabarito ? 'download' : ''} class="btn-gabarito px-4 py-2 font-bold rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-download"></i> ${item.gabarito ? 'Baixar Gabarito' : 'Solicitar Gabarito no WhatsApp'}</a>`;
+            }
+            document.getElementById('prod-page-gabaritos').innerHTML = htmlGabs;
+
+            // Modo de Preço: Matriz vs M² vs Padrão
+            const ehMatriz = item.modoPreco === 'Tabela por Quantidade' && item.tabelaPrecos && Array.isArray(item.tabelaPrecos.linhas) && item.tabelaPrecos.linhas.length > 0;
+            const ehM2 = !ehMatriz && (item.modoPreco === 'Metro Quadrado (m²)' || (item.tipoProduto || '').includes('m²'));
+
+            document.getElementById('prod-box-matriz').classList.toggle('hidden', !ehMatriz);
+            document.getElementById('prod-box-m2').classList.toggle('hidden', !ehM2);
+            document.getElementById('prod-box-padrao').classList.toggle('hidden', ehMatriz || ehM2);
+
+            if (ehMatriz) {
+                const tab = item.tabelaPrecos;
+                document.getElementById('prod-matriz-th1').innerText = tab.col1 || 'Produção em: 12 horas';
+                document.getElementById('prod-matriz-th2').innerText = tab.col2 || 'Produção em: 24 horas';
+                document.getElementById('prod-matriz-th3').innerText = tab.col3 || 'Produção em: 48 horas';
+                const tbody = document.getElementById('prod-matriz-tbody');
+                tbody.innerHTML = '';
+                let primeiraCelula = null;
+                tab.linhas.forEach((linha, rIdx) => {
+                    const cel = (cIdx, val) => {
+                        const v = parseFloat(val || 0);
+                        if (v <= 0) return `<td class="p-2.5 text-slate-300 border border-slate-200">—</td>`;
+                        if (!primeiraCelula || (cIdx === 2 && selecaoMatrizPagina === null && primeiraCelula.cIdx !== 2)) {
+                            primeiraCelula = { rIdx, cIdx };
+                        }
+                        return `<td id="matriz-cel-${rIdx}-${cIdx}" onclick="selecionarCelulaMatriz(${rIdx}, ${cIdx})" class="celula-matriz p-2.5 font-black text-slate-800">R$ ${v.toFixed(2)}<span class="block text-[9px] font-semibold text-slate-400">Selecionar</span></td>`;
+                    };
+                    tbody.innerHTML += `<tr><td class="p-2.5 text-left font-black text-blue-900 bg-slate-50 border border-slate-200">${escapeAttr(linha.quantidade || '')}</td>${cel(1, linha.preco1)}${cel(2, linha.preco2)}${cel(3, linha.preco3)}</tr>`;
+                });
+                if (!selecaoMatrizPagina && primeiraCelula) selecionarCelulaMatriz(primeiraCelula.rIdx, primeiraCelula.cIdx);
+            } else if (ehM2 && !apenasAtualizarListas) {
+                const m2 = item.m2Config || {};
+                document.getElementById('prod-m2-larg').value = m2.largPadrao || 100;
+                document.getElementById('prod-m2-alt').value = m2.altPadrao || 70;
+                document.getElementById('prod-m2-qtd').value = Math.max(1, item.qtdMin || 1);
+            } else if (!ehMatriz && !ehM2) {
+                document.getElementById('prod-padrao-unit').innerText = `R$ ${parseFloat(item.preco || 0).toFixed(2)}`;
+                const qtdEl = document.getElementById('prod-padrao-qtd');
+                qtdEl.min = Math.max(1, item.qtdMin || 1);
+                if (item.qtdMax > 0) qtdEl.max = item.qtdMax; else qtdEl.removeAttribute('max');
+                if (!apenasAtualizarListas) qtdEl.value = Math.max(1, item.qtdMin || 1);
+
+                // Variações
+                const boxVar = document.getElementById('prod-box-variacoes'), selVar = document.getElementById('prod-select-variacao');
+                const listaOpVar = [];
+                (item.variacoesVinculadas || []).forEach(vNome => {
+                    const enc = variacoesFirebase.find(v => (v.nome || '').trim().toLowerCase() === vNome.toLowerCase());
+                    if (enc && Array.isArray(enc.tipos)) enc.tipos.forEach(t => listaOpVar.push({ label: `${enc.nome}: ${t.nome}`, extra: parseFloat(t.valor || 0) }));
+                    else listaOpVar.push({ label: vNome, extra: 0 });
+                });
+                if (listaOpVar.length > 0) {
+                    boxVar.classList.remove('hidden');
+                    selVar.innerHTML = listaOpVar.map(o => `<option value="${escapeAttr(o.label)}" data-extra="${o.extra}">${escapeAttr(o.label)}${o.extra > 0 ? ` (+ R$ ${o.extra.toFixed(2)})` : ''}</option>`).join('');
+                } else {
+                    boxVar.classList.add('hidden');
+                    selVar.innerHTML = '';
+                }
+            }
+
+            // Escolha Obrigatória
+            const boxObrig = document.getElementById('prod-box-acab-obrig'), listObrig = document.getElementById('prod-lista-acab-obrig');
+            const opcoesObrig = (item.acabamentosObrig || []).map(resolverOpcaoAcabamento);
+            if (opcoesObrig.length > 0) {
+                boxObrig.classList.remove('hidden');
+                listObrig.innerHTML = opcoesObrig.map((op, i) => `
+                    <label class="flex items-center justify-between gap-2 p-2.5 border rounded-xl cursor-pointer hover:border-blue-500 bg-slate-50">
+                        <span class="flex items-center gap-2 font-bold text-slate-800">
+                            <input type="radio" name="prod_acab_obrig" value="${escapeAttr(op.nome)}" data-tipo="${escapeAttr(op.tipo)}" data-valor="${op.valor}" data-prazo="${op.prazo}" ${i === 0 ? 'checked' : ''} onchange="recalcularTotalProdutoPagina()" class="accent-[#08009C]">
+                            ${escapeAttr(op.nome)}
+                        </span>
+                        <strong class="text-emerald-700 font-black">${op.valor > 0 ? `+ R$ ${op.valor.toFixed(2)}` : 'Incluso'}</strong>
+                    </label>`).join('');
+            } else { boxObrig.classList.add('hidden'); listObrig.innerHTML = ''; }
+
+            // Acabamentos Opcionais (por nomes ligados + por grupo)
+            const nomesOpc = [...(item.acabamentosOpc || [])];
+            if (item.acabGrupo) {
+                acabamentosFirebase.filter(a => (a.nomeInterno || '').trim().toLowerCase() === item.acabGrupo.trim().toLowerCase()).forEach(a => {
+                    if (!nomesOpc.some(n => n.toLowerCase() === (a.nome || '').trim().toLowerCase())) nomesOpc.push(a.nome);
+                });
+            }
+            const opcoesOpc = nomesOpc.map(resolverOpcaoAcabamento);
+            const boxOpc = document.getElementById('prod-box-acab-opc'), listOpc = document.getElementById('prod-lista-acab-opc');
+            if (opcoesOpc.length > 0) {
+                boxOpc.classList.remove('hidden');
+                listOpc.innerHTML = opcoesOpc.map(op => `
+                    <label class="flex items-center justify-between gap-2 p-2.5 border rounded-xl cursor-pointer hover:border-blue-500 bg-white">
+                        <span class="flex items-center gap-2 font-bold text-slate-800">
+                            <input type="checkbox" class="chk-acab-opc accent-[#08009C]" value="${escapeAttr(op.nome)}" data-tipo="${escapeAttr(op.tipo)}" data-valor="${op.valor}" data-prazo="${op.prazo}" onchange="recalcularTotalProdutoPagina()">
+                            <span>${escapeAttr(op.nome)}${op.prazo > 0 ? `<small class="block text-[10px] text-amber-700 font-normal">+${op.prazo} dia(s) útil(eis)</small>` : ''}</span>
+                        </span>
+                        <strong class="text-blue-900 font-black shrink-0">${op.valor > 0 ? `+ R$ ${op.valor.toFixed(2)}${op.tipo === 'Por m²' ? '/m²' : ''}` : 'Grátis'}</strong>
+                    </label>`).join('');
+            } else { boxOpc.classList.add('hidden'); listOpc.innerHTML = ''; }
+
+            // Serviços Adicionais
+            const srvsLista = [];
+            (item.servicosAdd || []).forEach(nome => {
+                const enc = servicosAdicionaisFirebase.find(s => (s.nome || '').trim().toLowerCase() === nome.toLowerCase());
+                if (enc) srvsLista.push({ nome: enc.nome, valor: parseFloat(enc.valor || 0), prazo: parseInt(enc.prazo || 0) });
+                else srvsLista.push({ nome, valor: 0, prazo: 0 });
+            });
+            if (item.arteValor > 0 && !srvsLista.some(s => s.nome.toLowerCase().includes('arte'))) srvsLista.push({ nome: 'Desenvolvimento de Arte', valor: item.arteValor, prazo: 1 });
+            if (item.expressValor > 0 && !srvsLista.some(s => s.nome.toLowerCase().includes('express'))) srvsLista.push({ nome: 'Produção Express', valor: item.expressValor, prazo: 0 });
+
+            const boxSrv = document.getElementById('prod-box-servicos'), listSrv = document.getElementById('prod-lista-servicos');
+            if (srvsLista.length > 0) {
+                boxSrv.classList.remove('hidden');
+                listSrv.innerHTML = srvsLista.map(sv => `
+                    <label class="flex items-center justify-between gap-2 p-2.5 border rounded-xl cursor-pointer hover:border-blue-500 bg-white">
+                        <span class="flex items-center gap-2 font-bold text-slate-800">
+                            <input type="checkbox" class="chk-srv-add accent-[#08009C]" value="${escapeAttr(sv.nome)}" data-valor="${sv.valor}" data-prazo="${sv.prazo}" onchange="recalcularTotalProdutoPagina()">
+                            <span>${escapeAttr(sv.nome)}</span>
+                        </span>
+                        <strong class="text-blue-900 font-black shrink-0">${sv.valor > 0 ? `+ R$ ${sv.valor.toFixed(2)}` : 'Grátis'}</strong>
+                    </label>`).join('');
+            } else { boxSrv.classList.add('hidden'); listSrv.innerHTML = ''; }
+
+            recalcularTotalProdutoPagina();
+            if (!apenasAtualizarListas) alternarAba('produto');
+        }
+
+        function selecionarCelulaMatriz(rIdx, cIdx) {
+            if (!produtoAtualPagina || !produtoAtualPagina.tabelaPrecos) return;
+            const tab = produtoAtualPagina.tabelaPrecos;
+            const linha = tab.linhas[rIdx];
+            if (!linha) return;
+            const precoBase = parseFloat(linha[`preco${cIdx}`] || 0);
+            if (precoBase <= 0) return;
+            const prazoLabel = tab[`col${cIdx}`] || (cIdx === 1 ? '12 horas' : cIdx === 2 ? '24 horas' : '48 horas');
+            selecaoMatrizPagina = { rIdx, cIdx, qtdLabel: linha.quantidade || '', prazoLabel, precoBase, diasPrazo: extrairDiasUteis(prazoLabel) };
+            document.querySelectorAll('.celula-matriz').forEach(c => c.classList.remove('selecionada'));
+            const el = document.getElementById(`matriz-cel-${rIdx}-${cIdx}`);
+            if (el) el.classList.add('selecionada');
+            recalcularTotalProdutoPagina();
+        }
+
+        function alterarQtdProdPagina(delta) {
+            const inp = document.getElementById('prod-padrao-qtd');
+            if (!inp) return;
+            const min = parseInt(inp.min || 1), max = parseInt(inp.max || 0);
+            let val = (parseInt(inp.value || min) + delta);
+            val = Math.max(min, val);
+            if (max > 0) val = Math.min(max, val);
+            inp.value = val;
+            recalcularTotalProdutoPagina();
+        }
+
+        function calcularExtraAcabamento(tipo, val, areaTotal, qtdRef) {
+            const v = parseFloat(val || 0);
+            if (tipo === 'Por m²') return v * Math.max(1, areaTotal);
+            if (tipo === 'Unitário') return v * Math.max(1, qtdRef);
+            return v;
+        }
+
+        function recalcularTotalProdutoPagina() {
+            const item = produtoAtualPagina;
+            if (!item) return { totalFinal: 0 };
+
+            const ehMatriz = !document.getElementById('prod-box-matriz').classList.contains('hidden');
+            const ehM2 = !document.getElementById('prod-box-m2').classList.contains('hidden');
+
+            let baseTotal = 0, areaTotal = 1, qtdUnidadesCalc = 1, diasBase = extrairDiasUteis(item.prazoProducao || '2 dias úteis');
+            let detalheResumo = '', prazoExib = item.prazoProducao || '2 dias úteis';
+
+            if (ehMatriz && selecaoMatrizPagina) {
+                baseTotal = selecaoMatrizPagina.precoBase;
+                diasBase = selecaoMatrizPagina.diasPrazo;
+                prazoExib = selecaoMatrizPagina.prazoLabel;
+                detalheResumo = `${selecaoMatrizPagina.qtdLabel} | ${selecaoMatrizPagina.prazoLabel}`;
+            } else if (ehM2) {
+                const larg = Math.max(10, parseFloat(document.getElementById('prod-m2-larg').value || 100));
+                const alt = Math.max(10, parseFloat(document.getElementById('prod-m2-alt').value || 70));
+                const qtd = Math.max(1, parseInt(document.getElementById('prod-m2-qtd').value || 1));
+                const m2Cfg = item.m2Config || {};
+                const areaUnit = (larg / 100) * (alt / 100);
+                areaTotal = Math.max(areaUnit * qtd, parseFloat(m2Cfg.minArea || 0));
+                const precoM2 = parseFloat(item.preco || 0);
+                baseTotal = Math.max(areaTotal * precoM2, parseFloat(m2Cfg.minValor || 0));
+                qtdUnidadesCalc = qtd;
+                detalheResumo = `${larg}x${alt}cm (${areaTotal.toFixed(2)}m²) | Qtd: ${qtd} un`;
+                document.getElementById('prod-m2-resumo').innerHTML = `<span>Área total: <b>${areaTotal.toFixed(2)} m²</b> (R$ ${precoM2.toFixed(2)}/m²)</span><strong class="text-blue-900">Subtotal medida: R$ ${baseTotal.toFixed(2)}</strong>`;
+            } else {
+                const qtd = Math.max(parseInt(item.qtdMin || 1), parseInt(document.getElementById('prod-padrao-qtd').value || 1));
+                const selVar = document.getElementById('prod-select-variacao');
+                const optVar = selVar && selVar.selectedOptions.length ? selVar.selectedOptions[0] : null;
+                const extraVar = optVar ? parseFloat(optVar.dataset.extra || 0) : 0;
+                const unit = parseFloat(item.preco || 0) + extraVar;
+                document.getElementById('prod-padrao-unit').innerText = `R$ ${unit.toFixed(2)}`;
+                baseTotal = unit * qtd;
+                qtdUnidadesCalc = qtd;
+                detalheResumo = optVar ? `${optVar.value} | Qtd: ${qtd} un` : `Qtd: ${qtd} un`;
+            }
+
+            let somaAcab = 0, diasExtras = 0;
+            const acabNomes = [];
+            const radObrig = document.querySelector('input[name="prod_acab_obrig"]:checked');
+            if (radObrig) {
+                somaAcab += calcularExtraAcabamento(radObrig.dataset.tipo, radObrig.dataset.valor, areaTotal, qtdUnidadesCalc);
+                diasExtras += parseInt(radObrig.dataset.prazo || 0);
+                acabNomes.push(radObrig.value);
+            }
+            document.querySelectorAll('.chk-acab-opc:checked').forEach(chk => {
+                somaAcab += calcularExtraAcabamento(chk.dataset.tipo, chk.dataset.valor, areaTotal, qtdUnidadesCalc);
+                diasExtras += parseInt(chk.dataset.prazo || 0);
+                acabNomes.push(chk.value);
+            });
+
+            let somaSrv = 0;
+            const srvNomes = [];
+            document.querySelectorAll('.chk-srv-add:checked').forEach(chk => {
+                somaSrv += parseFloat(chk.dataset.valor || 0);
+                diasExtras += parseInt(chk.dataset.prazo || 0);
+                srvNomes.push(chk.value);
+            });
+
+            const totalFinal = Number((baseTotal + somaAcab + somaSrv).toFixed(2));
+            const totalDias = diasBase + diasExtras;
+            const dataPrev = somarDiasUteis(totalDias);
+
+            document.getElementById('prod-previsao-txt').innerText = `${prazoExib} — entrega estimada para ${dataPrev}`;
+            document.getElementById('prod-total-final-txt').innerText = `R$ ${totalFinal.toFixed(2)}`;
+            document.getElementById('prod-resumo-detalhes').innerHTML = `
+                <div class="flex justify-between"><span>Base (${escapeAttr(detalheResumo || 'Item')}):</span><b>R$ ${baseTotal.toFixed(2)}</b></div>
+                ${somaAcab > 0 ? `<div class="flex justify-between text-blue-800"><span>Acabamentos:</span><b>+ R$ ${somaAcab.toFixed(2)}</b></div>` : ''}
+                ${somaSrv > 0 ? `<div class="flex justify-between text-blue-800"><span>Serviços Adicionais:</span><b>+ R$ ${somaSrv.toFixed(2)}</b></div>` : ''}
+            `;
+
+            return {
+                ehMatriz, ehM2, baseTotal, somaAcab, somaSrv, totalFinal,
+                qtdUnidadesCalc, detalheResumo,
+                acabamentosTexto: acabNomes.join(', '),
+                servicosTexto: srvNomes.join(', '),
+                prazoTexto: `${prazoExib} (Prev: ${dataPrev})`
+            };
+        }
+
+        function abrirModalTermos() {
+            const htmlPadrao = `<h2>Condições Gerais de Produção — PHSUBLIME</h2>
+                <p>1. O prazo de produção começa a contar após a confirmação do pagamento e aprovação/envio correto do arquivo até às 18h em dia útil.</p>
+                <p>2. Variações de tonalidade de até 10% entre tela e material impresso são normais nos processos gráficos.</p>
+                <p>3. Confira sempre textos, telefones, medidas e margens de corte usando o gabarito antes do envio final da arte.</p>`;
+            document.getElementById('conteudo-modal-termos').innerHTML = (configGeraisLoja.conteudoTermos && configGeraisLoja.conteudoTermos.trim()) ? configGeraisLoja.conteudoTermos : htmlPadrao;
+            document.getElementById('modal-termos-condicoes').classList.remove('hidden');
+        }
+
+        function confirmarAdicionarProdutoPagina() {
+            if (!produtoAtualPagina) return;
+            if (!document.getElementById('prod-aceite-termos').checked) {
+                alert('Por favor, marque que leu e concorda com os Termos e Condições antes de avançar.');
+                document.getElementById('prod-aceite-termos').focus();
+                return;
+            }
+            const calc = recalcularTotalProdutoPagina();
+            if (calc.totalFinal <= 0) {
+                alert('Selecione uma quantidade/opção válida antes de adicionar ao carrinho.');
+                return;
+            }
+
+            const identificacao = (document.getElementById('prod-identificacao-input').value || '').trim();
+            const observacaoItem = (document.getElementById('prod-obs-item').value || '').trim();
+            const ehUnitarioPuro = !calc.ehMatriz && !calc.ehM2;
+            const qtdCarrinho = ehUnitarioPuro ? calc.qtdUnidadesCalc : 1;
+            const precoUnitCarrinho = ehUnitarioPuro ? Number((calc.totalFinal / qtdCarrinho).toFixed(2)) : calc.totalFinal;
+
+            carrinho.push({
+                id: String(produtoAtualPagina.id),
+                nome: produtoAtualPagina.nome,
+                preco: precoUnitCarrinho,
+                qtd: qtdCarrinho,
+                imagem: produtoAtualPagina.imagem || '',
+                identificacao,
+                detalheResumo: calc.detalheResumo,
+                acabamentosTexto: calc.acabamentosTexto,
+                servicosTexto: calc.servicosTexto,
+                prazoTexto: calc.prazoTexto,
+                observacaoItem,
+                arquivoNome: ''
+            });
+            salvarCarrinho();
+
+            document.getElementById('txt-sucesso-item-nome').innerHTML = `<strong>${escapeAttr(produtoAtualPagina.nome)}</strong>${identificacao ? `<br>Identificação: <b>${escapeAttr(identificacao)}</b>` : ''}<br>Valor: <b class="text-emerald-700">R$ ${calc.totalFinal.toFixed(2)}</b>`;
+            document.getElementById('modal-sucesso-carrinho').classList.remove('hidden');
         }
         function alterarQtdCarrinho(idx, novaQtd) { if (carrinho[idx]) { carrinho[idx].qtd = Math.max(1, novaQtd); salvarCarrinho(); renderizarCarrinho(); } }
         function removerDoCarrinho(idx) { carrinho.splice(idx, 1); salvarCarrinho(); renderizarCarrinho(); }
+
+        function atualizarObsItemCarrinho(idx, val) {
+            if (carrinho[idx]) {
+                carrinho[idx].observacaoItem = val;
+                salvarCarrinho();
+            }
+        }
 
         function renderizarCarrinho() {
             const msgVazio = document.getElementById('carrinho-vazio-msg'), boxConteudo = document.getElementById('carrinho-conteudo-box'), tabela = document.getElementById('tabela-itens-carrinho'), listaMobile = document.getElementById('lista-itens-carrinho-mobile');
@@ -987,32 +1716,56 @@
             let subtotalGeral = 0;
             carrinho.forEach((item, idx) => {
                 const sub = item.preco * item.qtd; subtotalGeral += sub;
+                const infoExtras = [
+                    item.identificacao ? `<span class="text-blue-800 font-bold block">Ident.: ${escapeAttr(item.identificacao)}</span>` : '',
+                    item.detalheResumo ? `<span class="text-slate-600 block">${escapeAttr(item.detalheResumo)}</span>` : '',
+                    item.acabamentosTexto ? `<span class="text-slate-500 block">Acab.: ${escapeAttr(item.acabamentosTexto)}</span>` : '',
+                    item.servicosTexto ? `<span class="text-slate-500 block">Serv.: ${escapeAttr(item.servicosTexto)}</span>` : '',
+                    item.prazoTexto ? `<span class="text-amber-700 font-semibold block">Prev.: ${escapeAttr(item.prazoTexto)}</span>` : '',
+                    item.arquivoNome ? `<span class="text-emerald-700 font-bold block"><i class="fa-solid fa-check-circle"></i> ${escapeAttr(item.arquivoNome)}</span>` : ''
+                ].filter(Boolean).join('');
 
                 if (tabela) {
-                    tabela.innerHTML += `<tr><td class="py-3 px-4"><div class="flex items-center gap-3"><img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-10 h-10 object-contain rounded border bg-white p-0.5" onerror="this.style.display='none'"><div><strong class="font-bold text-slate-800 block">${escapeAttr(item.nome)}</strong><span class="text-[10px] text-slate-400">R$ ${item.preco.toFixed(2)} un.</span></div></div></td><td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td><td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1 bg-blue-900 text-amber-300 font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> Anexar Arte</button></td><td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td><td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td></tr>`;
+                    tabela.innerHTML += `<tr>
+                        <td class="py-3 px-4">
+                            <div class="flex items-start gap-3">
+                                <img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-12 h-12 object-contain rounded border bg-white p-0.5 shrink-0" onerror="this.style.display='none'">
+                                <div class="space-y-1 min-w-0">
+                                    <strong class="font-bold text-slate-800 block">${escapeAttr(item.nome)}</strong>
+                                    <div class="text-[10px] leading-snug">${infoExtras || `<span>R$ ${item.preco.toFixed(2)} un.</span>`}</div>
+                                    <input type="text" value="${escapeAttr(item.observacaoItem || '')}" onchange="atualizarObsItemCarrinho(${idx}, this.value)" placeholder="Obs. para este item..." class="mt-1 w-full px-2 py-1 border rounded text-[10px] bg-slate-50">
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td>
+                        <td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 ${item.arquivoNome ? 'bg-emerald-600 text-white' : 'bg-blue-900 text-amber-300'} font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> ${item.arquivoNome ? 'Alterar Arte' : 'Anexar Arte'}</button></td>
+                        <td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td>
+                    </tr>`;
                 }
 
                 if (listaMobile) {
                     listaMobile.innerHTML += `
-                        <div class="p-3.5 space-y-3 text-xs">
+                        <div class="p-3.5 space-y-2.5 text-xs">
                             <div class="flex items-start justify-between gap-2.5">
-                                <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="flex items-start gap-2.5 min-w-0">
                                     <img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-12 h-12 object-contain rounded-lg border bg-white p-0.5 shrink-0" onerror="this.style.display='none'">
-                                    <div class="min-w-0">
+                                    <div class="min-w-0 space-y-0.5">
                                         <strong class="font-bold text-slate-800 block leading-snug break-words">${escapeAttr(item.nome)}</strong>
-                                        <span class="text-[11px] text-slate-500">R$ ${item.preco.toFixed(2)} un.</span>
+                                        <div class="text-[11px] leading-snug">${infoExtras || `<span class="text-slate-500">R$ ${item.preco.toFixed(2)} un.</span>`}</div>
                                     </div>
                                 </div>
                                 <button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-black px-2 py-1 bg-red-50 rounded-lg shrink-0">✕</button>
                             </div>
+                            <input type="text" value="${escapeAttr(item.observacaoItem || '')}" onchange="atualizarObsItemCarrinho(${idx}, this.value)" placeholder="Obs. para este item..." class="w-full px-2.5 py-1.5 border rounded-lg text-[11px] bg-slate-50">
                             <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
                                 <div class="flex items-center gap-1.5">
                                     <button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-7 h-7 bg-slate-200 text-slate-800 rounded-lg font-black">-</button>
                                     <span class="w-7 text-center font-black text-sm">${item.qtd}</span>
                                     <button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-7 h-7 bg-slate-200 text-slate-800 rounded-lg font-black">+</button>
                                 </div>
-                                <button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 bg-blue-900 text-amber-300 font-bold rounded-lg text-[11px] flex items-center gap-1">
-                                    <i class="fa-solid fa-paperclip"></i> Anexar Arte
+                                <button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 ${item.arquivoNome ? 'bg-emerald-600 text-white' : 'bg-blue-900 text-amber-300'} font-bold rounded-lg text-[11px] flex items-center gap-1">
+                                    <i class="fa-solid fa-paperclip"></i> ${item.arquivoNome ? 'Arte Anexada' : 'Anexar Arte'}
                                 </button>
                                 <strong class="font-black text-emerald-700 text-sm">R$ ${sub.toFixed(2)}</strong>
                             </div>
@@ -1119,9 +1872,36 @@
         }
         function copiarChavePix() { navigator.clipboard.writeText(PIX_CHAVE_ATUAL); mostrarToast(`Chave PIX (${PIX_CHAVE_ATUAL}) copiada!`); }
 
-        function abrirModalAnexarArquivos(idx) { itemAnexoIdCorrente = idx; const item = carrinho[idx]; document.getElementById('txt-modal-anexar-produto-nome').innerText = item ? item.nome : ''; document.getElementById('modal-anexar-arquivos-item').classList.remove('hidden'); }
+        function abrirModalAnexarArquivos(idx) {
+            itemAnexoIdCorrente = idx;
+            const item = carrinho[idx];
+            document.getElementById('txt-modal-anexar-produto-nome').innerText = item ? `${item.nome}${item.identificacao ? ' — ' + item.identificacao : ''}` : '';
+            document.getElementById('anexo-file-frente').value = '';
+            document.getElementById('anexo-file-verso').value = '';
+            document.getElementById('anexo-link-drive').value = item?.arquivoLink || '';
+            document.getElementById('modal-anexar-arquivos-item').classList.remove('hidden');
+        }
         function fecharModalAnexarArquivos() { document.getElementById('modal-anexar-arquivos-item').classList.add('hidden'); }
-        function salvarAnexoSimples() { mostrarToast("Arquivo selecionado! Envie no WhatsApp ao finalizar."); fecharModalAnexarArquivos(); }
+        function salvarAnexoSimples() {
+            if (itemAnexoIdCorrente === null || !carrinho[itemAnexoIdCorrente]) return fecharModalAnexarArquivos();
+            const fFrente = document.getElementById('anexo-file-frente')?.files?.[0]?.name || '';
+            const fVerso = document.getElementById('anexo-file-verso')?.files?.[0]?.name || '';
+            const linkDrive = (document.getElementById('anexo-link-drive')?.value || '').trim();
+            const partes = [];
+            if (fFrente) partes.push(`Frente: ${fFrente}`);
+            if (fVerso) partes.push(`Verso: ${fVerso}`);
+            if (linkDrive) partes.push(`Link: ${linkDrive}`);
+            if (partes.length === 0) {
+                alert('Selecione pelo menos um arquivo ou informe o link da arte.');
+                return;
+            }
+            carrinho[itemAnexoIdCorrente].arquivoNome = partes.join(' | ');
+            carrinho[itemAnexoIdCorrente].arquivoLink = linkDrive;
+            salvarCarrinho();
+            renderizarCarrinho();
+            mostrarToast("Arte registrada! Envie também no WhatsApp ao finalizar.");
+            fecharModalAnexarArquivos();
+        }
 
         async function confirmarPedidoEEnviarWhatsapp(e) {
             if (e) e.preventDefault();
@@ -1173,11 +1953,15 @@
 
                 try {
                     const fatorDesconto = (100 - descontoCupomPorcentagem) / 100;
-                    const itensMP = carrinho.map(it => ({
-                        nome: descontoCupomPorcentagem > 0 ? `${it.nome} (${descontoCupomPorcentagem}% OFF)` : it.nome,
-                        qtd: it.qtd,
-                        preco: Number((it.preco * fatorDesconto).toFixed(2))
-                    }));
+                    const itensMP = carrinho.map(it => {
+                        const extraNome = [it.identificacao, it.detalheResumo].filter(Boolean).join(' - ');
+                        const tituloBase = extraNome ? `${it.nome} (${extraNome})` : it.nome;
+                        return {
+                            nome: descontoCupomPorcentagem > 0 ? `${tituloBase} (${descontoCupomPorcentagem}% OFF)` : tituloBase,
+                            qtd: it.qtd,
+                            preco: Number((it.preco * fatorDesconto).toFixed(2))
+                        };
+                    });
 
                     if (valorTaxaCartao > 0) {
                         itensMP.push({
@@ -1243,14 +2027,22 @@
             if (codigoCupomAplicado) msg += `🎟️ *Cupom:* ${codigoCupomAplicado} (${descontoCupomPorcentagem}% OFF)\n`;
             if (obs) msg += `📝 *Obs:* ${obs}\n`;
             msg += `\n📦 *ITENS DO PEDIDO:*\n`;
-            carrinho.forEach((it, idx) => { msg += `${idx + 1}. *${it.nome}* (${it.qtd}x) - R$ ${(it.preco * it.qtd).toFixed(2)}\n`; });
+            carrinho.forEach((it, idx) => {
+                msg += `${idx + 1}. *${it.nome}* (${it.qtd}x) - R$ ${(it.preco * it.qtd).toFixed(2)}\n`;
+                if (it.identificacao) msg += `   🏷️ Ident.: ${it.identificacao}\n`;
+                if (it.detalheResumo) msg += `   📐 Opções: ${it.detalheResumo}\n`;
+                if (it.acabamentosTexto) msg += `   ✨ Acabamentos: ${it.acabamentosTexto}\n`;
+                if (it.servicosTexto) msg += `   🛠️ Serviços: ${it.servicosTexto}\n`;
+                if (it.prazoTexto) msg += `   ⏱️ Previsão: ${it.prazoTexto}\n`;
+                if (it.arquivoNome) msg += `   📎 Arte: ${it.arquivoNome}\n`;
+                if (it.observacaoItem) msg += `   📝 Obs item: ${it.observacaoItem}\n`;
+            });
             msg += `\n🚚 *Frete:* R$ ${opcaoFreteSelecionada.valor.toFixed(2)}\n💰 *TOTAL DO PEDIDO: R$ ${total.toFixed(2)}*`;
 
             localStorage.removeItem('phsublime_carrinho'); carrinho = []; salvarCarrinho();
             window.open(`https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(msg)}`, '_blank');
             alternarAba('catalogo'); mostrarToast(`Pedido #${codigo} enviado com sucesso!`);
         }
-
         async function verificarRetornoMercadoPago() {
             const params = new URLSearchParams(window.location.search);
             const mpStatus = params.get('mp_status') || params.get('status');
