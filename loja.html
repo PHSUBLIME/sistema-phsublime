@@ -1509,13 +1509,18 @@
         }
 
         function alternarAba(aba) {
+            if (aba === 'minha-conta' && !clienteLogado) {
+                abrirModalAuth('login');
+                return;
+            }
             abrirSidebarMobile(false);
             document.getElementById('secao-catalogo').classList.toggle('hidden', aba !== 'catalogo');
             document.getElementById('secao-carrinho').classList.toggle('hidden', aba !== 'carrinho');
             document.getElementById('secao-pagina-extra').classList.toggle('hidden', aba !== 'pagina-extra');
             document.getElementById('secao-produto').classList.toggle('hidden', aba !== 'produto');
-            if (aba === 'carrinho') { renderizarCarrinho(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-            else if (aba === 'produto') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            document.getElementById('secao-minha-conta').classList.toggle('hidden', aba !== 'minha-conta');
+            if (aba === 'carrinho') { atualizarUIClienteLogado(); renderizarCarrinho(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            else if (aba === 'produto' || aba === 'minha-conta') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
         }
 
         function resolverOpcaoAcabamento(nome) {
@@ -2092,6 +2097,11 @@
         async function confirmarPedidoEEnviarWhatsapp(e) {
             if (e) e.preventDefault();
             if (carrinho.length === 0) return mostrarToast("Seu carrinho está vazio!");
+            if (!clienteLogado) {
+                alert("Faça seu login ou cadastro antes de finalizar o pedido!");
+                document.getElementById('box-checkout-auth')?.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
             const nome = document.getElementById('checkout-nome').value.trim(), doc = document.getElementById('checkout-doc').value.trim(), wpp = document.getElementById('checkout-wpp').value.trim();
             const cep = document.getElementById('checkout-cep').value.trim(), rua = document.getElementById('checkout-rua').value.trim(), num = document.getElementById('checkout-numero').value.trim();
             const comp = document.getElementById('checkout-complemento').value.trim(), bairro = document.getElementById('checkout-bairro').value.trim(), cidade = document.getElementById('checkout-cidade').value.trim(), uf = document.getElementById('checkout-uf').value.trim(), obs = document.getElementById('checkout-obs').value.trim();
@@ -2108,9 +2118,17 @@
             const valorTaxaCartao = calcularTaxaCartao(baseAntesTaxa);
             const total = Number((baseAntesTaxa + valorTaxaCartao).toFixed(2));
             const codigo = `PH-${Date.now().toString().slice(-6)}`;
+            const docLimpo = doc.replace(/\D/g, '');
 
             const pedidoObj = {
-                codigo, cliente_nome: nome, cliente_doc: doc, cliente_wpp: wpp, endereco,
+                codigo,
+                cliente_id: clienteLogado.id,
+                cliente_nome: nome,
+                cliente_doc: doc,
+                cliente_doc_limpo: docLimpo,
+                cliente_email: clienteLogado.email || '',
+                cliente_wpp: wpp,
+                endereco,
                 forma_pagamento: formaPagamentoSelecionadaLoja, valor_taxa_cartao: valorTaxaCartao,
                 valor_total: total, status: 'Aguardando Pagamento',
                 itens: carrinho, cupom: codigoCupomAplicado || '', observacao: obs || '',
@@ -2121,13 +2139,13 @@
             try {
                 const refPedido = await db.collection("pedidos").add(pedidoObj);
                 pedidoDocId = refPedido.id;
-                const docIdSeguro = doc.replace(/[^a-zA-Z0-9.-]/g, '_');
-                await db.collection("clientes").doc(docIdSeguro).set({
-                    tipo: doc.replace(/\D/g, '').length > 11 ? 'Pessoa Jurídica' : 'Pessoa Física',
-                    nome, documento: doc, whatsapp: wpp, cep, logradouro: rua, cidade, uf: uf.toUpperCase()
+                const cliIdSalvar = clienteLogado.id || docLimpo || doc.replace(/[^a-zA-Z0-9.-]/g, '_');
+                await db.collection("clientes").doc(cliIdSalvar).set({
+                    tipo: docLimpo.length > 11 ? 'Pessoa Jurídica' : 'Pessoa Física',
+                    nome, documento: doc, documentoLimpo: docLimpo, whatsapp: wpp,
+                    cep, logradouro: rua, numero: num, complemento: comp, bairro, cidade, uf: uf.toUpperCase()
                 }, { merge: true });
             } catch (err) { console.error("Erro ao gravar no Firebase:", err); }
-
             // === FLUXO MERCADO PAGO (CARTÃO DE CRÉDITO) ===
             if (formaPagamentoSelecionadaLoja !== 'PIX') {
                 const btn = document.getElementById('btn-finalizar-pedido');
@@ -2288,14 +2306,412 @@
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
+        // === SISTEMA DE CONTA, LOGIN, CADASTRO E MEUS PEDIDOS ===
+        let clienteLogado = null;
+        let unsubClienteLogado = null, unsubPedidosId = null, unsubPedidosDoc = null, unsubPedidosDocLimpo = null, unsubHistCreditos = null;
+        let mapaPedId = new Map(), mapaPedDoc = new Map(), mapaPedDocLimpo = new Map();
+        let pedidosClienteLogado = [], histCreditosCliente = [];
+
+        async function hashSenhaCliente(texto) {
+            const s = String(texto || '');
+            if (window.crypto && window.crypto.subtle) {
+                const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h = 0;
+            for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+            return 'fb_' + Math.abs(h).toString(16);
+        }
+
+        function formatarDocComPontuacao(limpo) {
+            if (limpo.length === 11) return limpo.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+            if (limpo.length === 14) return limpo.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+            return limpo;
+        }
+
+        function abrirModalAuth(aba = 'login') {
+            alternarAbaAuthModal(aba);
+            document.getElementById('modal-auth-cliente').classList.remove('hidden');
+        }
+        function fecharModalAuth() {
+            document.getElementById('modal-auth-cliente').classList.add('hidden');
+        }
+
+        function alternarAbaAuthModal(aba) {
+            const ehLogin = aba === 'login';
+            document.getElementById('form-mod-login').classList.toggle('hidden', !ehLogin);
+            document.getElementById('form-mod-cadastro').classList.toggle('hidden', ehLogin);
+            document.getElementById('btn-mod-aba-login').className = ehLogin ? 'py-2 rounded-lg font-black uppercase bg-[#08009C] text-amber-300 shadow' : 'py-2 rounded-lg font-bold uppercase text-slate-600';
+            document.getElementById('btn-mod-aba-cad').className = !ehLogin ? 'py-2 rounded-lg font-black uppercase bg-[#08009C] text-amber-300 shadow' : 'py-2 rounded-lg font-bold uppercase text-slate-600';
+        }
+
+        function alternarAbaAuthCheckout(aba) {
+            const ehLogin = aba === 'login';
+            document.getElementById('form-chk-login').classList.toggle('hidden', !ehLogin);
+            document.getElementById('form-chk-cadastro').classList.toggle('hidden', ehLogin);
+            document.getElementById('btn-chk-aba-login').className = ehLogin ? 'py-2.5 rounded-lg font-black uppercase bg-[#08009C] text-amber-300 shadow' : 'py-2.5 rounded-lg font-bold uppercase text-slate-600 hover:text-slate-900';
+            document.getElementById('btn-chk-aba-cad').className = !ehLogin ? 'py-2.5 rounded-lg font-black uppercase bg-[#08009C] text-amber-300 shadow' : 'py-2.5 rounded-lg font-bold uppercase text-slate-600 hover:text-slate-900';
+        }
+
+        function alternarTipoPessoaForm(prefixo) {
+            const tipo = document.querySelector(`input[name="${prefixo}_cad_tipo"]:checked`)?.value || 'Pessoa Física';
+            const pj = tipo === 'Pessoa Jurídica';
+            document.getElementById(`lbl-${prefixo}-cad-nome`).innerText = pj ? 'Razão Social / Nome Fantasia *' : 'Nome Completo *';
+            document.getElementById(`lbl-${prefixo}-cad-doc`).innerText = pj ? 'CNPJ *' : 'CPF *';
+        }
+
+        async function buscarCepPrefixo(val, prefixo) {
+            const cep = String(val || '').replace(/\D/g, '');
+            if (cep.length !== 8) return;
+            try {
+                const data = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
+                if (!data.erro) {
+                    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+                    setV(`${prefixo}-rua`, data.logradouro);
+                    setV(`${prefixo}-bairro`, data.bairro);
+                    setV(`${prefixo}-cidade`, data.localidade);
+                    setV(`${prefixo}-uf`, data.uf);
+                    document.getElementById(`${prefixo}-numero`)?.focus();
+                }
+            } catch (e) {}
+        }
+
+        function solicitarResetSenhaWpp() {
+            const ident = (document.getElementById('chk-login-ident')?.value || document.getElementById('mod-login-ident')?.value || '').trim();
+            const msg = `Olá! Esqueci minha senha de acesso na loja PHSUBLIME.${ident ? ` Meu e-mail/CPF é: ${ident}` : ''} Pode me ajudar a redefinir?`;
+            window.open(`https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        async function encontrarClientePorIdentificador(ident) {
+            const raw = String(ident || '').trim();
+            if (!raw) return null;
+            if (raw.includes('@')) {
+                const emailLow = raw.toLowerCase();
+                let s = await db.collection("clientes").where("email", "==", emailLow).limit(1).get();
+                if (s.empty && emailLow !== raw) s = await db.collection("clientes").where("email", "==", raw).limit(1).get();
+                if (!s.empty) return { id: s.docs[0].id, data: s.docs[0].data() };
+                return null;
+            }
+            const limpo = raw.replace(/\D/g, '');
+            if (limpo) {
+                let s = await db.collection("clientes").where("documentoLimpo", "==", limpo).limit(1).get();
+                if (!s.empty) return { id: s.docs[0].id, data: s.docs[0].data() };
+                const fmt = formatarDocComPontuacao(limpo);
+                s = await db.collection("clientes").where("documento", "==", fmt).limit(1).get();
+                if (!s.empty) return { id: s.docs[0].id, data: s.docs[0].data() };
+            }
+            let sRaw = await db.collection("clientes").where("documento", "==", raw).limit(1).get();
+            if (!sRaw.empty) return { id: sRaw.docs[0].id, data: sRaw.docs[0].data() };
+
+            for (const candId of [...new Set([limpo, raw.replace(/[^a-zA-Z0-9.-]/g, '_')].filter(Boolean))]) {
+                const docSnap = await db.collection("clientes").doc(candId).get();
+                if (docSnap.exists) return { id: docSnap.id, data: docSnap.data() };
+            }
+            return null;
+        }
+
+        async function fazerLoginCliente(e, origem) {
+            if (e) e.preventDefault();
+            const ident = document.getElementById(`${origem}-login-ident`).value.trim();
+            const senha = document.getElementById(`${origem}-login-senha`).value;
+            if (!ident || !senha) return;
+
+            try {
+                const enc = await encontrarClientePorIdentificador(ident);
+                if (!enc) {
+                    alert("Cadastro não encontrado com este E-mail ou CPF/CNPJ. Clique em 'Criar Cadastro' para se cadastrar!");
+                    return;
+                }
+                if (!enc.data.senhaHash) {
+                    alert("Este cadastro foi feito antes do sistema de senha. Vá na aba 'Criar Cadastro' e preencha seus dados com este mesmo CPF/CNPJ para criar sua senha e manter seu histórico!");
+                    if (origem === 'chk') alternarAbaAuthCheckout('cadastro'); else alternarAbaAuthModal('cadastro');
+                    return;
+                }
+                const hashDigitada = await hashSenhaCliente(senha);
+                if (hashDigitada !== enc.data.senhaHash) {
+                    alert("Senha incorreta! Confira sua senha ou clique em 'Esqueci minha senha'.");
+                    return;
+                }
+                conectarSessaoCliente(enc.id, enc.data);
+                if (origem === 'mod') fecharModalAuth();
+                mostrarToast(`Bem-vindo(a), ${(enc.data.nome || 'Cliente').split(' ')[0]}!`);
+            } catch (err) {
+                console.error("Erro no login:", err);
+                alert("Não foi possível verificar seu login agora. Tente novamente.");
+            }
+        }
+
+        async function cadastrarClienteLoja(e, origem) {
+            if (e) e.preventDefault();
+            const tipo = document.querySelector(`input[name="${origem}_cad_tipo"]:checked`)?.value || 'Pessoa Física';
+            const nome = document.getElementById(`${origem}-cad-nome`).value.trim();
+            const doc = document.getElementById(`${origem}-cad-doc`).value.trim();
+            const wpp = document.getElementById(`${origem}-cad-wpp`).value.trim();
+            const email = document.getElementById(`${origem}-cad-email`).value.trim().toLowerCase();
+            const senha = document.getElementById(`${origem}-cad-senha`).value;
+            const cep = document.getElementById(`${origem}-cad-cep`).value.trim();
+            const rua = document.getElementById(`${origem}-cad-rua`).value.trim();
+            const numero = document.getElementById(`${origem}-cad-numero`).value.trim();
+            const comp = document.getElementById(`${origem}-cad-comp`).value.trim();
+            const bairro = document.getElementById(`${origem}-cad-bairro`).value.trim();
+            const cidade = document.getElementById(`${origem}-cad-cidade`).value.trim();
+            const uf = document.getElementById(`${origem}-cad-uf`).value.trim().toUpperCase();
+
+            const docLimpo = doc.replace(/\D/g, '');
+            if (docLimpo.length < 11) { alert("Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido!"); return; }
+            if (senha.length < 4) { alert("Crie uma senha com pelo menos 4 caracteres."); return; }
+
+            try {
+                const porDoc = await encontrarClientePorIdentificador(doc);
+                const porEmail = await encontrarClientePorIdentificador(email);
+
+                if (porDoc && porDoc.data.senhaHash) {
+                    alert("Já existe uma conta cadastrada com este CPF/CNPJ! Faça login na aba 'Entrar'.");
+                    if (origem === 'chk') alternarAbaAuthCheckout('login'); else alternarAbaAuthModal('login');
+                    return;
+                }
+                if (porEmail && porEmail.data.senhaHash && (!porDoc || porEmail.id !== porDoc.id)) {
+                    alert("Já existe uma conta cadastrada com este E-mail! Faça login na aba 'Entrar'.");
+                    if (origem === 'chk') alternarAbaAuthCheckout('login'); else alternarAbaAuthModal('login');
+                    return;
+                }
+
+                const senhaHash = await hashSenhaCliente(senha);
+                const cliId = porDoc ? porDoc.id : (docLimpo || doc.replace(/[^a-zA-Z0-9.-]/g, '_'));
+                const dadosSalvar = {
+                    tipo, nome, documento: formatarDocComPontuacao(docLimpo) || doc, documentoLimpo: docLimpo,
+                    whatsapp: wpp, email, senhaHash,
+                    cep, logradouro: rua, numero, complemento: comp, bairro, cidade, uf,
+                    creditos: porDoc ? parseFloat(porDoc.data.creditos || 0) : 0,
+                    criadoEm: (porDoc && porDoc.data.criadoEm) ? porDoc.data.criadoEm : firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection("clientes").doc(cliId).set(dadosSalvar, { merge: true });
+                conectarSessaoCliente(cliId, dadosSalvar);
+                if (origem === 'mod') fecharModalAuth();
+                mostrarToast("Cadastro concluído! Pagamento liberado.");
+            } catch (err) {
+                console.error("Erro ao cadastrar:", err);
+                alert("Erro ao concluir cadastro. Tente novamente.");
+            }
+        }
+
+        function limparListenersCliente() {
+            [unsubClienteLogado, unsubPedidosId, unsubPedidosDoc, unsubPedidosDocLimpo, unsubHistCreditos].forEach(fn => { if (typeof fn === 'function') fn(); });
+            unsubClienteLogado = unsubPedidosId = unsubPedidosDoc = unsubPedidosDocLimpo = unsubHistCreditos = null;
+            mapaPedId.clear(); mapaPedDoc.clear(); mapaPedDocLimpo.clear();
+        }
+
+        function mesclarERenderizarPedidosCliente() {
+            const mapa = new Map();
+            [mapaPedId, mapaPedDoc, mapaPedDocLimpo].forEach(m => m.forEach((v, k) => mapa.set(k, v)));
+            pedidosClienteLogado = Array.from(mapa.values()).sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+            renderizarMeusPedidos();
+        }
+
+        function conectarSessaoCliente(id, dados) {
+            limparListenersCliente();
+            clienteLogado = { id, ...dados };
+            localStorage.setItem('phsublime_cliente_id', id);
+            localStorage.setItem('phsublime_cliente_hash', dados.senhaHash || '');
+            atualizarUIClienteLogado();
+
+            unsubClienteLogado = db.collection("clientes").doc(id).onSnapshot(doc => {
+                if (!doc.exists) return;
+                clienteLogado = { id: doc.id, ...doc.data() };
+                atualizarUIClienteLogado();
+            });
+
+            unsubPedidosId = db.collection("pedidos").where("cliente_id", "==", id).onSnapshot(s => {
+                mapaPedId.clear(); s.forEach(d => mapaPedId.set(d.id, { id: d.id, ...d.data() }));
+                mesclarERenderizarPedidosCliente();
+            });
+            if (dados.documento) {
+                unsubPedidosDoc = db.collection("pedidos").where("cliente_doc", "==", dados.documento).onSnapshot(s => {
+                    mapaPedDoc.clear(); s.forEach(d => mapaPedDoc.set(d.id, { id: d.id, ...d.data() }));
+                    mesclarERenderizarPedidosCliente();
+                });
+            }
+            const limpo = (dados.documentoLimpo || String(dados.documento || '').replace(/\D/g, ''));
+            if (limpo) {
+                unsubPedidosDocLimpo = db.collection("pedidos").where("cliente_doc_limpo", "==", limpo).onSnapshot(s => {
+                    mapaPedDocLimpo.clear(); s.forEach(d => mapaPedDocLimpo.set(d.id, { id: d.id, ...d.data() }));
+                    mesclarERenderizarPedidosCliente();
+                });
+            }
+            unsubHistCreditos = db.collection("historico_creditos").where("clienteId", "==", id).onSnapshot(s => {
+                histCreditosCliente = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+                renderizarCreditosCliente();
+            });
+        }
+
+        async function restaurarSessaoCliente() {
+            const id = localStorage.getItem('phsublime_cliente_id');
+            const hash = localStorage.getItem('phsublime_cliente_hash');
+            if (!id || !hash) { atualizarUIClienteLogado(); return; }
+            try {
+                const snap = await db.collection("clientes").doc(id).get();
+                if (snap.exists && snap.data().senhaHash === hash) conectarSessaoCliente(snap.id, snap.data());
+                else sairContaCliente(false);
+            } catch (e) { atualizarUIClienteLogado(); }
+        }
+
+        function sairContaCliente(avisar = true) {
+            limparListenersCliente();
+            clienteLogado = null;
+            pedidosClienteLogado = [];
+            histCreditosCliente = [];
+            localStorage.removeItem('phsublime_cliente_id');
+            localStorage.removeItem('phsublime_cliente_hash');
+            atualizarUIClienteLogado();
+            if (!document.getElementById('secao-minha-conta').classList.contains('hidden')) alternarAba('catalogo');
+            if (avisar) mostrarToast("Você saiu da sua conta.");
+        }
+
+        function atualizarUIClienteLogado() {
+            const logado = !!clienteLogado;
+            document.getElementById('btn-topo-entrar')?.classList.toggle('hidden', logado);
+            document.getElementById('btn-topo-minha-conta')?.classList.toggle('hidden', !logado);
+            document.getElementById('box-checkout-auth')?.classList.toggle('hidden', logado);
+            document.getElementById('box-checkout-dados-logado')?.classList.toggle('hidden', !logado);
+            document.getElementById('box-pagamento-bloqueado')?.classList.toggle('hidden', logado);
+            document.getElementById('box-pagamento-liberado')?.classList.toggle('hidden', !logado);
+
+            if (!logado) return;
+            const primeiroNome = (clienteLogado.nome || 'Cliente').trim().split(' ')[0];
+            const elTopo = document.getElementById('txt-topo-nome-cliente');
+            if (elTopo) elTopo.innerText = `Olá, ${primeiroNome}`;
+            const badgeChk = document.getElementById('badge-cli-logado-chk');
+            if (badgeChk) badgeChk.innerText = `✓ ${clienteLogado.nome || 'Conectado'}`;
+
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+            setVal('checkout-nome', clienteLogado.nome);
+            setVal('checkout-doc', clienteLogado.documento);
+            setVal('checkout-wpp', clienteLogado.whatsapp);
+            setVal('checkout-cep', clienteLogado.cep);
+            setVal('checkout-rua', clienteLogado.logradouro);
+            setVal('checkout-numero', clienteLogado.numero);
+            setVal('checkout-complemento', clienteLogado.complemento);
+            setVal('checkout-bairro', clienteLogado.bairro);
+            setVal('checkout-cidade', clienteLogado.cidade);
+            setVal('checkout-uf', clienteLogado.uf);
+
+            document.getElementById('mc-cabecalho-nome').innerText = clienteLogado.nome || 'Minha Conta';
+            document.getElementById('mc-cabecalho-doc').innerText = `${clienteLogado.documento || ''} ${clienteLogado.email ? '| ' + clienteLogado.email : ''}`;
+            setVal('mc-dados-nome', clienteLogado.nome);
+            setVal('mc-dados-doc', clienteLogado.documento);
+            setVal('mc-dados-wpp', clienteLogado.whatsapp);
+            setVal('mc-dados-email', clienteLogado.email);
+            setVal('mc-dados-cep', clienteLogado.cep);
+            setVal('mc-dados-rua', clienteLogado.logradouro);
+            setVal('mc-dados-numero', clienteLogado.numero);
+            setVal('mc-dados-comp', clienteLogado.complemento);
+            setVal('mc-dados-bairro', clienteLogado.bairro);
+            setVal('mc-dados-cidade', clienteLogado.cidade);
+            setVal('mc-dados-uf', clienteLogado.uf);
+            renderizarCreditosCliente();
+        }
+
+        function mudarAbaMinhaConta(aba) {
+            ['pedidos', 'dados', 'creditos'].forEach(a => {
+                document.getElementById(`mc-painel-${a}`)?.classList.toggle('hidden', a !== aba);
+                document.getElementById(`btn-mc-tab-${a}`).className = a === aba
+                    ? 'px-4 py-2.5 rounded-xl font-black bg-[#08009C] text-amber-300 shadow'
+                    : 'px-4 py-2.5 rounded-xl font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+            });
+        }
+
+        function renderizarMeusPedidos() {
+            const box = document.getElementById('mc-lista-pedidos');
+            if (!box) return;
+            if (pedidosClienteLogado.length === 0) {
+                box.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3 text-xs"><i class="fa-solid fa-box-open text-4xl text-slate-300 block"></i><h4 class="font-black text-slate-700 uppercase">Você ainda não fez nenhum pedido</h4><button onclick="alternarAba('catalogo')" class="bg-[#08009C] text-amber-300 font-black px-5 py-2.5 rounded-xl uppercase">Explorar Produtos</button></div>`;
+                return;
+            }
+            box.innerHTML = pedidosClienteLogado.map(p => {
+                const st = p.status || 'Aguardando Pagamento';
+                const corSt = st === 'Concluído' ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                    : st === 'Em Produção' ? 'bg-sky-100 text-sky-800 border-sky-300'
+                    : st === 'Em Transporte' ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
+                    : st === 'Em Análise' ? 'bg-amber-100 text-amber-800 border-amber-300'
+                    : 'bg-red-100 text-red-800 border-red-300';
+                const itensHtml = (p.itens || []).map(it => {
+                    const extras = [it.identificacao ? `Ident.: ${it.identificacao}` : '', it.detalheResumo, it.acabamentosTexto ? `Acab.: ${it.acabamentosTexto}` : '', it.servicosTexto ? `Serv.: ${it.servicosTexto}` : ''].filter(Boolean).join(' | ');
+                    return `<div class="flex justify-between gap-2 text-xs py-1.5 border-b border-slate-100 last:border-0"><div><b class="text-slate-800">${escapeAttr(it.nome)}</b> (${it.qtd}x)${extras ? `<span class="block text-[10px] text-slate-500">${escapeAttr(extras)}</span>` : ''}</div><strong class="text-slate-700 shrink-0">R$ ${(parseFloat(it.preco || 0) * (it.qtd || 1)).toFixed(2)}</strong></div>`;
+                }).join('');
+                const msgWpp = encodeURIComponent(`Olá! Gostaria de falar sobre o meu pedido #${p.codigo || ''} (${clienteLogado?.nome || ''}).`);
+                return `<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div><strong class="text-sm font-black text-[#08009C]">Pedido #${escapeAttr(p.codigo || '---')}</strong><span class="block text-[11px] text-slate-500">Data: ${escapeAttr(p.dataTexto || '-')} | Pagamento: ${escapeAttr(p.forma_pagamento || 'PIX')}</span></div>
+                        <span class="px-3 py-1 rounded-full text-[11px] font-black border ${corSt}">${escapeAttr(st)}</span>
+                    </div>
+                    <div>${itensHtml}</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <div><span class="text-[11px] text-slate-500 block">${escapeAttr(p.endereco || '')}</span><strong class="text-base font-black text-emerald-700">Total: R$ ${parseFloat(p.valor_total || 0).toFixed(2)}</strong></div>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${msgWpp}" target="_blank" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg"><i class="fa-brands fa-whatsapp mr-1"></i> Falar sobre Pedido</a>
+                            <button type="button" onclick="pedirNovamente('${escJs(p.id)}')" class="px-3 py-2 bg-[#08009C] hover:bg-blue-800 text-amber-300 font-black rounded-lg uppercase">Pedir Novamente</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function pedirNovamente(pedidoId) {
+            const p = pedidosClienteLogado.find(x => x.id === pedidoId);
+            if (!p || !Array.isArray(p.itens) || p.itens.length === 0) return;
+            p.itens.forEach(it => carrinho.push({ ...it, arquivoNome: '' }));
+            salvarCarrinho();
+            alternarAba('carrinho');
+            mostrarToast(`Itens do pedido #${p.codigo || ''} adicionados ao carrinho!`);
+        }
+
+        async function salvarDadosMinhaConta(e) {
+            e.preventDefault();
+            if (!clienteLogado) return;
+            const novaSenha = document.getElementById('mc-dados-nova-senha').value;
+            const dados = {
+                nome: document.getElementById('mc-dados-nome').value.trim(),
+                whatsapp: document.getElementById('mc-dados-wpp').value.trim(),
+                email: document.getElementById('mc-dados-email').value.trim().toLowerCase(),
+                cep: document.getElementById('mc-dados-cep').value.trim(),
+                logradouro: document.getElementById('mc-dados-rua').value.trim(),
+                numero: document.getElementById('mc-dados-numero').value.trim(),
+                complemento: document.getElementById('mc-dados-comp').value.trim(),
+                bairro: document.getElementById('mc-dados-bairro').value.trim(),
+                cidade: document.getElementById('mc-dados-cidade').value.trim(),
+                uf: document.getElementById('mc-dados-uf').value.trim().toUpperCase()
+            };
+            if (novaSenha && novaSenha.length >= 4) {
+                dados.senhaHash = await hashSenhaCliente(novaSenha);
+                localStorage.setItem('phsublime_cliente_hash', dados.senhaHash);
+            }
+            await db.collection("clientes").doc(clienteLogado.id).set(dados, { merge: true });
+            document.getElementById('mc-dados-nova-senha').value = '';
+            mostrarToast("Dados atualizados com sucesso!");
+        }
+
+        function renderizarCreditosCliente() {
+            const elSaldo = document.getElementById('mc-saldo-creditos');
+            const elHist = document.getElementById('mc-lista-hist-creditos');
+            if (elSaldo) elSaldo.innerText = `R$ ${parseFloat(clienteLogado?.creditos || 0).toFixed(2)}`;
+            if (elHist) {
+                elHist.innerHTML = histCreditosCliente.length === 0
+                    ? '<p class="text-slate-400 py-4 text-center">Nenhuma movimentação de crédito registrada.</p>'
+                    : histCreditosCliente.map(h => `<div class="py-2.5 flex justify-between items-center"><div><b class="block text-slate-800">${escapeAttr(h.desc || 'Movimentação')}</b><span class="text-[10px] text-slate-500">${escapeAttr(h.data || '-')}</span></div><strong class="${h.acao === 'add' ? 'text-emerald-700' : 'text-red-600'}">${h.acao === 'add' ? '+' : '-'} R$ ${parseFloat(h.valor || 0).toFixed(2)}</strong></div>`).join('');
+            }
+        }
+
         window.addEventListener('pageshow', function () {
             carrinho = JSON.parse(localStorage.getItem('phsublime_carrinho') || '[]');
             salvarCarrinho();
             selecionarFormaPagamentoLoja(formaPagamentoSelecionadaLoja);
+            atualizarUIClienteLogado();
         });
 
         window.onload = async function () {
             renderizarBanners(); renderizarMiniBanners(); salvarCarrinho(); atualizarCatalogoUnificado();
+            await restaurarSessaoCliente();
             await verificarRetornoMercadoPago();
             await carregarProdutosSupabase();
         };
