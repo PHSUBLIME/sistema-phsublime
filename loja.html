@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title></title>
+    <title>PHSUBLIME - Gráfica Digital Online</title>
 
-    <link id="site-favicon" rel="icon" type="image/x-icon" href="https://.sistograf.net/storage/logos/favicon.ico">
+    <link id="site-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308009C'/%3E%3Cpath d='M12 44h40l-4-22-10 9-6-13-6 13-10-9-4 22zm2 4h36v4H14v-4z' fill='%23fbbf24'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -83,12 +83,13 @@
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
                     <a href="javascript:void(0)" onclick="filtrarCategoria('')" class="flex items-center gap-2.5 group min-w-0">
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center bg-white rounded-xl p-1 shadow-md group-hover:scale-105 transition-all">
-                            <img id="logo-loja-img" referrerpolicy="no-referrer" src="https://.sistograf.net/storage/logos/logosistema.png" alt="" class="w-full h-full object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-crown text-blue-900 text-2xl\'></i>'">
+                        <div id="logo-loja-box" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center bg-white rounded-xl p-1 shadow-md group-hover:scale-105 transition-all">
+                            <img id="logo-loja-img" referrerpolicy="no-referrer" src="" alt="PHSUBLIME" class="w-full h-full object-contain hidden" onload="this.classList.remove('hidden'); document.getElementById('logo-loja-icone').classList.add('hidden');" onerror="this.classList.add('hidden'); document.getElementById('logo-loja-icone').classList.remove('hidden');">
+                            <i id="logo-loja-icone" class="fa-solid fa-crown text-blue-900 text-2xl"></i>
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <h1 id="loja-titulo-header" class="text-base sm:text-2xl font-black tracking-wider text-white font-heading leading-tight truncate"></h1>
+                                <h1 id="loja-titulo-header" class="text-base sm:text-2xl font-black tracking-wider text-white font-heading leading-tight truncate">PHSUBLIME</h1>
                                 <span class="text-[9px] sm:text-[10px] bg-amber-400 text-blue-950 font-black px-1.5 sm:px-2 py-0.5 rounded uppercase tracking-wider shrink-0">GRÁFICA</span>
                             </div>
                             <span class="text-[11px] sm:text-xs text-blue-100 font-medium block truncate">SUA GRÁFICA ONLINE DIGITAL</span>
@@ -429,7 +430,7 @@
                 <div class="space-y-2">
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">ATENDIMENTO</h4>
                     <p id="footer-wpp-txt" class="text-slate-200 font-bold text-sm">(21) 98614-7221</p>
-                    <p id="footer-email-txt" class="text-slate-200 font-medium break-all">5149@gmail.com</p>
+                    <p id="footer-email-txt" class="text-slate-200 font-medium break-all">phsublime5149@gmail.com</p>
                 </div>
                 <div class="space-y-3">
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">PAGAMENTO & SEGURANÇA</h4>
@@ -439,7 +440,7 @@
         </div>
         <div class="bg-custom-barra-rodape text-white py-3 text-center text-xs font-semibold">
             <div class="max-w-[1536px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-                <span id="footer-copyright">© Copyright 2026  - Todos os direitos reservados</span>
+                <span id="footer-copyright">© Copyright 2026 PHSUBLIME - Todos os direitos reservados</span>
                 <a id="footer-wpp-suporte" href="https://wa.me/5521986147221" target="_blank" class="text-white hover:underline flex items-center gap-1 font-bold"><i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp Suporte</a>
             </div>
         </div>
@@ -463,7 +464,7 @@
             <div id="txt-modal-descricao-html" class="conteudo-html-descricao max-h-72 overflow-y-auto pr-2 border-b border-slate-100 pb-4"></div>
             <div class="flex flex-wrap justify-end gap-3 pt-2">
                 <button onclick="fecharModalDetalhes()" class="px-5 py-2.5 bg-slate-200 text-slate-800 font-bold rounded-xl text-xs hover:bg-slate-300 transition-all">Fechar</button>
-                <a id="btn-modal-gabarito" href="#" download class="btn-gabarito px-5 py-2.5 font-bold rounded-xl text-xs shadow flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Baixar Gabarito</a>
+                <a id="btn-modal-gabarito" href="#" target="_blank" class="btn-gabarito px-5 py-2.5 font-bold rounded-xl text-xs shadow flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Gabarito</a>
                 <button id="btn-modal-adicionar-carrinho" onclick="" class="btn-comprar-custom text-white font-black px-6 py-2.5 rounded-xl text-xs shadow-md transition-all flex items-center gap-2 uppercase">COMPRAR 🚀</button>
             </div>
         </div>
@@ -496,16 +497,13 @@
         const MP_CHECKOUT_URL = 'https://wkjbhnahvievkeytcpuc.supabase.co/functions/v1/hyper-handler';
 
         // === TAXA DO CARTÃO / MERCADO PAGO ===
-        // Coloque aqui a taxa (%) cobrada pelo Mercado Pago na sua conta (ex: 4.98 para receber na hora).
-        // Com USAR_CALCULO_LIQUIDO_MP = true, o sistema calcula o valor exato para cair 100% líquido na sua conta!
         const TAXA_MP_CARTAO_PCT = 4.98;
         const USAR_CALCULO_LIQUIDO_MP = true;
 
-        const firebaseConfig = { apiKey: "AIzaSyDsX1qq1tpVe-rFO553O7PquLtudtiPOjQ", authDomain: "-loja.firebaseapp.com", projectId: "-loja", storageBucket: "-loja.firebasestorage.app", messagingSenderId: "485350253108", appId: "1:485350253108:web:a4676a99a3f43cb721e061" };
+        const firebaseConfig = { apiKey: "AIzaSyDsX1qq1tpVe-rFO553O7PquLtudtiPOjQ", authDomain: "phsublime-loja.firebaseapp.com", projectId: "phsublime-loja", storageBucket: "phsublime-loja.firebasestorage.app", messagingSenderId: "485350253108", appId: "1:485350253108:web:a4676a99a3f43cb721e061" };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        const GABARITO_PADRAO = 'https://.sistograf.net/storage/produtos/2490/arquivos/20250930_Captura-de-tela-2024-09-12-095957.ai';
         const ITENS_POR_PAGINA = 24;
 
         let WHATSAPP_ATENDIMENTO = '5521986147221';
@@ -526,38 +524,17 @@
             'dtf': ['dtf', 'transfer'], 'raspadinha': ['raspadinha'], 'ventarola': ['ventarola', 'abanador', 'leque']
         };
 
-        const CATALOGO_FALLBACK = [
-            { id: '2490', nome: 'Mini Banner 240g 25x35cm', categoria: 'Banner com tubete', preco: 21.90, precoDe: null, ref: 'sign101fp', imagem: 'https://.sistograf.net/storage/produtos/2490/img/20250917_0_8.jpg', descricao: '<p><strong>KIT 10 MINI BANNERS PERSONALIZADOS – LONA 300g</strong><br>Tamanho: 25x35 cm cada banner.<br>Acabamento: Hastes plásticas + cordão.</p>' },
-            { id: '2491', nome: 'Mini Banner | 40x60cm', categoria: 'Banner com tubete', preco: 28.90, precoDe: 47.90, ref: 'sign102', imagem: 'https://.sistograf.net/storage/produtos/2490/img/20250917_0_8.jpg', descricao: '<p>Mini Banner 40x60cm impresso em lona com tubete e cordão.</p>' },
-            { id: '2492', nome: 'Mini Banner | 44x64cm', categoria: 'Banner com tubete', preco: 31.90, precoDe: 49.90, ref: 'sign103', imagem: 'https://.sistograf.net/storage/produtos/2490/img/20250917_0_8.jpg', descricao: '<p>Mini Banner 44x64cm impresso em lona com tubete e cordão.</p>' },
-            { id: '2493', nome: 'Lona 240g | 50X70cm', categoria: 'Banner com tubete', preco: 38.71, precoDe: null, ref: 'sign104', imagem: 'https://.sistograf.net/storage/produtos/2490/img/20250917_0_8.jpg', descricao: '<p>Lona 240g no formato 50x70cm impresso em alta definição.</p>' },
-            { id: '487', nome: 'Roll UP Lona + Base 80x210cm', categoria: 'Banner com tubete', preco: 580.57, precoDe: null, ref: 'roll001', imagem: 'https://.com.br/20220928_0_rollup.png', descricao: '<p>Roll UP completo com estrutura de alumínio e lona 80x210cm.</p>' },
-            { id: '2477', nome: 'Raspadinha | Modelo Trevo | 4/4', categoria: 'Raspadinha', preco: 0.93, precoDe: null, ref: 'rasp001', imagem: 'https://.sistograf.net/storage/produtos/2477/img/20250911_0_20250815_0_Thumb-Raspadinha-Trevo-4x4Thumb01.png', descricao: '<p>Raspadinha personalizada Modelo Trevo 4x4 cores.</p>' },
-            { id: '1406', nome: 'Copo Long Drink | 350ml | Rosa', categoria: 'Copo', preco: 4.79, precoDe: null, ref: 'ldr001', imagem: 'https://.sistograf.net/storage/produtos/1406/img/20250911_0_20220813_0_LongDrinkRosaBebêSólido.png', descricao: '<p>Copo Long Drink 350ml Rosa Sólido com personalização.</p>' }
-        ];
-
-        const BANNERS_PADRAO = [
-            { imagem: 'https://.sistograf.net/storage/banners/animacao/20250909_OFERTAS ESPECIAIS.jpg' },
-            { imagem: 'https://.sistograf.net/storage/banners/animacao/20250909_sss.gif' },
-            { imagem: 'https://.sistograf.net/storage/banners/animacao/20260115_banner site d.jpg' }
-        ];
-        const MINI_BANNERS_PADRAO = [
-            { imagem: 'https://sistema.graficonauta.com.br/storage/banners/mini_banner/20250228_mini-banner-indique-e-ganhe.png' },
-            { imagem: 'https://sistema.graficonauta.com.br/storage/banners/mini_banner/20250228_mini-banner-GANHE DESCONTOS EXTRAS.png' },
-            { imagem: 'https://sistema.graficonauta.com.br/storage/banners/mini_banner/20260120_mini_banner_camisa_polo_500x200.png' }
-        ];
-
-        let bannersCarrossel = [...BANNERS_PADRAO];
-        let miniBannersParados = [...MINI_BANNERS_PADRAO];
+        let bannersCarrossel = [];
+        let miniBannersParados = [];
         let categoriasFirebase = [];
         let paginasExtrasFirebase = [];
         let produtosFirebase = [];
         let produtosSupabase = [];
-        let catalogoEstoque = [...CATALOGO_FALLBACK];
+        let catalogoEstoque = [];
 
         let categoriaFiltro = '';
         let paginaAtual = 1;
-        let carrinho = JSON.parse(localStorage.getItem('_carrinho') || '[]');
+        let carrinho = JSON.parse(localStorage.getItem('phsublime_carrinho') || '[]');
         let itemAnexoIdCorrente = null;
         let bannerIndiceAtual = 0;
         let opcaoFreteSelecionada = { tipo: 'entrega', nome: 'PH Entrega Expressa', valor: 7.90 };
@@ -570,6 +547,12 @@
             const ov = document.getElementById('overlay-sidebar-mobile');
             if (sb) sb.classList.toggle('-translate-x-full', !abrir);
             if (ov) ov.classList.toggle('hidden', !abrir);
+        }
+
+        function obterLinkGabarito(item) {
+            if (item && item.gabarito) return item.gabarito;
+            const nome = item ? item.nome : 'produto';
+            return `https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(`Olá! Gostaria de solicitar o gabarito do produto: ${nome}`)}`;
         }
 
         function calcularTaxaCartao(baseValor) {
@@ -588,7 +571,7 @@
         function formatarUrlImagem(url) {
             if (!url) return '';
             if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
-            return `https://.com.br/${url.startsWith('/') ? url.slice(1) : url}`;
+            return url;
         }
         function mostrarToast(msg) {
             const toast = document.getElementById('toast'), msgEl = document.getElementById('toast-message');
@@ -649,10 +632,8 @@
             const ativos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
                 .filter(b => b.ativo !== false && b.imagem)
                 .sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999));
-            const anim = ativos.filter(b => (b.tipo || 'Animação') === 'Animação');
-            const mini = ativos.filter(b => b.tipo === 'Mini banner');
-            bannersCarrossel = anim.length > 0 ? anim : [...BANNERS_PADRAO];
-            miniBannersParados = mini.length > 0 ? mini : [...MINI_BANNERS_PADRAO];
+            bannersCarrossel = ativos.filter(b => (b.tipo || 'Animação') === 'Animação');
+            miniBannersParados = ativos.filter(b => b.tipo === 'Mini banner');
             bannerIndiceAtual = 0;
             renderizarBanners();
             renderizarMiniBanners();
@@ -701,7 +682,7 @@
                 box.innerHTML = `
                     <label class="flex items-center justify-between gap-2 p-3 border-2 border-emerald-500 bg-emerald-50/50 rounded-xl cursor-pointer">
                         <div>
-                            <span class="flex items-center gap-2 font-black text-emerald-950"><input type="radio" name="radio_balcao" checked onchange="selecionarFrete('balcao', ' Seropédica', 0)" class="accent-emerald-700 shrink-0">  Seropédica (Balcão Presencial)</span>
+                            <span class="flex items-center gap-2 font-black text-emerald-950"><input type="radio" name="radio_balcao" checked onchange="selecionarFrete('balcao', 'PHSUBLIME Seropédica', 0)" class="accent-emerald-700 shrink-0"> PHSUBLIME Seropédica (Balcão Presencial)</span>
                             <span class="text-[11px] text-slate-600 block pl-5">Rua Marcílio Dias, nº 24 - Campo Lindo - Seropédica / RJ</span>
                         </div>
                         <strong class="text-emerald-700 font-black uppercase shrink-0">Grátis</strong>
@@ -741,19 +722,28 @@
         }
 
         // BANNERS
+        function bannerPadraoHtml() {
+            return `<div class="w-full basis-full shrink-0"><div class="w-full h-[170px] sm:h-[260px] bg-gradient-to-r from-[#075669] via-blue-900 to-indigo-900 flex flex-col items-center justify-center text-white p-6 text-center"><span class="text-xl sm:text-3xl font-black tracking-wide font-heading">PHSUBLIME GRÁFICA DIGITAL</span><span class="text-xs sm:text-sm text-amber-300 font-semibold mt-2">Qualidade e agilidade em impressão digital, brindes e comunicação visual</span></div></div>`;
+        }
         function tratarErroBanner(imgEl, idx) {
             if (bannersCarrossel.length > 1) {
                 bannersCarrossel.splice(idx, 1);
                 bannerIndiceAtual = 0;
                 renderizarBanners();
             } else {
-                imgEl.outerHTML = `<div class="w-full h-[180px] sm:h-[280px] bg-gradient-to-r from-[#075669] via-blue-900 to-indigo-900 flex flex-col items-center justify-center text-white p-6 text-center"><span class="text-xl sm:text-3xl font-black tracking-wide font-heading"> GRÁFICA DIGITAL</span><span class="text-xs sm:text-sm text-amber-300 font-semibold mt-2">Qualidade e agilidade em impressão digital, brindes e comunicação visual</span></div>`;
+                bannersCarrossel = [];
+                renderizarBanners();
             }
         }
         function renderizarBanners() {
             const container = document.getElementById('banner-slider-container'), dots = document.getElementById('banner-dots');
             if (!container) return;
             container.innerHTML = ''; if (dots) dots.innerHTML = '';
+            if (bannersCarrossel.length === 0) {
+                container.innerHTML = bannerPadraoHtml();
+                container.style.transform = 'translateX(0%)';
+                return;
+            }
             bannersCarrossel.forEach((b, i) => {
                 const imgUrl = b.imagem || b.img || '';
                 const imgHtml = `<img referrerpolicy="no-referrer" src="${escapeAttr(imgUrl)}" alt="Banner ${i+1}" class="w-full max-w-full h-auto block" onerror="tratarErroBanner(this, ${i})">`;
@@ -777,6 +767,7 @@
         setInterval(() => mudarBanner(1), 5000);
         function renderizarMiniBanners() {
             const c = document.getElementById('container-mini-banners'); if (!c) return;
+            if (!miniBannersParados.length) { c.innerHTML = ''; return; }
             c.innerHTML = miniBannersParados.map(m => {
                 const img = `<img referrerpolicy="no-referrer" src="${escapeAttr(m.imagem || m.img || '')}" class="w-full h-auto block" onerror="this.closest('.mini-banner-card').style.display='none'">`;
                 return `<div class="mini-banner-card rounded-xl overflow-hidden shadow bg-white">${m.linkUrl ? `<a href="${escapeAttr(m.linkUrl)}" target="${escapeAttr(m.target || '_self')}">${img}</a>` : img}</div>`;
@@ -785,7 +776,7 @@
 
         // CATÁLOGO UNIFICADO
         function atualizarCatalogoUnificado() {
-            const combinado = [...produtosFirebase, ...produtosSupabase, ...CATALOGO_FALLBACK];
+            const combinado = [...produtosFirebase, ...produtosSupabase];
             const mapaUnico = new Map();
             combinado.forEach(p => { const chave = String(p.id); if (!mapaUnico.has(chave)) mapaUnico.set(chave, p); });
             catalogoEstoque = Array.from(mapaUnico.values());
@@ -862,7 +853,10 @@
             const c = document.getElementById('container-produtos-destaque-row'); if (!c) return;
             const btnTxt = escapeAttr(configLojaAdmin.btnTexto || 'COMPRAR'); c.innerHTML = '';
             catalogoEstoque.slice(0, 4).forEach(it => {
-                c.innerHTML += `<div class="bg-white rounded-xl p-2.5 sm:p-3 border flex flex-col justify-between shadow-sm min-w-0"><div class="w-full h-28 sm:h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')"><img referrerpolicy="no-referrer" src="${escapeAttr(it.imagem || 'https://placehold.co/150')}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'"></div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between gap-1 pt-2 border-t mt-2 flex-wrap"><strong class="text-red-600 font-black text-xs sm:text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2 py-1 rounded">${btnTxt}</button></div></div>`;
+                const imgTag = it.imagem
+                    ? `<img referrerpolicy="no-referrer" src="${escapeAttr(it.imagem)}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'">`
+                    : `<i class="fa-solid fa-box-open text-3xl text-blue-900/30"></i>`;
+                c.innerHTML += `<div class="bg-white rounded-xl p-2.5 sm:p-3 border flex flex-col justify-between shadow-sm min-w-0"><div class="w-full h-28 sm:h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${imgTag}</div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between gap-1 pt-2 border-t mt-2 flex-wrap"><strong class="text-red-600 font-black text-xs sm:text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2 py-1 rounded">${btnTxt}</button></div></div>`;
             });
         }
 
@@ -917,10 +911,11 @@
                 const preco = parseFloat(item.preco || 0), precoDe = item.precoDe ? parseFloat(item.precoDe) : null;
                 const htmlImagem = item.imagem ? `<img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem)}" alt="${escapeAttr(item.nome)}" class="w-full h-full object-contain p-2" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-4xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
                 const htmlPrecoDe = precoDe ? `<span class="text-[11px] text-slate-400 line-through block">de: R$ ${precoDe.toFixed(2)} por:</span>` : `<span class="text-[10px] text-slate-400 block">a partir de:</span>`;
-                const linkGabarito = escapeAttr(item.gabarito || GABARITO_PADRAO);
+                const linkGabarito = escapeAttr(obterLinkGabarito(item));
+                const attrDownload = item.gabarito ? 'download' : '';
                 const card = document.createElement('div');
                 card.className = "bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between min-w-0";
-                card.innerHTML = `<div class="space-y-2"><div class="w-full h-44 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center p-1 cursor-pointer overflow-hidden" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${htmlImagem}</div><span class="bg-blue-100 text-blue-900 text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block">${escapeAttr(item.categoria || 'Geral')}</span><h4 class="text-xs font-black text-blue-900 font-heading leading-snug line-clamp-2 cursor-pointer hover:text-blue-700 text-center" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${escapeAttr(item.nome)}</h4><div class="text-center">${htmlPrecoDe}</div></div><div class="pt-2 border-t border-slate-100 space-y-2"><div class="text-center"><strong class="text-red-600 font-black text-lg">R$ ${preco.toFixed(2)}</strong></div><div class="grid grid-cols-2 gap-2"><a href="${linkGabarito}" target="_blank" download class="btn-gabarito text-[11px] py-2 rounded-lg font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-download"></i> Gabarito</a><button onclick="adicionarAoCarrinho('${escapeAttr(item.id)}')" class="btn-comprar-custom text-white font-black text-[11px] py-2 rounded-lg shadow uppercase flex items-center justify-center gap-1">${btnTxt}</button></div></div>`;
+                card.innerHTML = `<div class="space-y-2"><div class="w-full h-44 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center p-1 cursor-pointer overflow-hidden" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${htmlImagem}</div><span class="bg-blue-100 text-blue-900 text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block">${escapeAttr(item.categoria || 'Geral')}</span><h4 class="text-xs font-black text-blue-900 font-heading leading-snug line-clamp-2 cursor-pointer hover:text-blue-700 text-center" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${escapeAttr(item.nome)}</h4><div class="text-center">${htmlPrecoDe}</div></div><div class="pt-2 border-t border-slate-100 space-y-2"><div class="text-center"><strong class="text-red-600 font-black text-lg">R$ ${preco.toFixed(2)}</strong></div><div class="grid grid-cols-2 gap-2"><a href="${linkGabarito}" target="_blank" ${attrDownload} class="btn-gabarito text-[11px] py-2 rounded-lg font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-download"></i> Gabarito</a><button onclick="adicionarAoCarrinho('${escapeAttr(item.id)}')" class="btn-comprar-custom text-white font-black text-[11px] py-2 rounded-lg shadow uppercase flex items-center justify-center gap-1">${btnTxt}</button></div></div>`;
                 container.appendChild(card);
             });
 
@@ -939,9 +934,12 @@
             document.getElementById('txt-modal-titulo').innerText = item.nome;
             document.getElementById('txt-modal-preco').innerText = `R$ ${parseFloat(item.preco || 0).toFixed(2)}`;
             document.getElementById('txt-modal-ref').innerText = `Ref: ${item.ref || '---'}`;
-            document.getElementById('txt-modal-descricao-html').innerHTML = item.descricao || '<p>Produto de excelente qualidade gráfica .</p>';
-            document.getElementById('btn-modal-gabarito').href = item.gabarito || GABARITO_PADRAO;
-            document.getElementById('box-imagem-modal').innerHTML = item.imagem ? `<img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem)}" class="w-full h-full object-contain p-2">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
+            document.getElementById('txt-modal-descricao-html').innerHTML = item.descricao || '<p>Produto de excelente qualidade gráfica PHSUBLIME.</p>';
+            const btnGab = document.getElementById('btn-modal-gabarito');
+            btnGab.href = obterLinkGabarito(item);
+            if (item.gabarito) btnGab.setAttribute('download', '');
+            else btnGab.removeAttribute('download');
+            document.getElementById('box-imagem-modal').innerHTML = item.imagem ? `<img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem)}" class="w-full h-full object-contain p-2" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-4xl text-blue-900/30\\'></i>'">` : `<i class="fa-solid fa-box-open text-4xl text-blue-900/30"></i>`;
             document.getElementById('btn-modal-adicionar-carrinho').onclick = () => { adicionarAoCarrinho(item.id); fecharModalDetalhes(); };
             document.getElementById('modal-detalhes-produto').classList.remove('hidden');
         }
@@ -955,7 +953,7 @@
         }
 
         function salvarCarrinho() {
-            localStorage.setItem('_carrinho', JSON.stringify(carrinho));
+            localStorage.setItem('phsublime_carrinho', JSON.stringify(carrinho));
             const tot = carrinho.reduce((s, i) => s + i.qtd, 0), badge = document.getElementById('badge-carrinho-qtd');
             if (badge) badge.innerText = tot; renderizarCarrinhoLateral();
         }
@@ -1215,7 +1213,7 @@
                         });
                     }
 
-                    localStorage.removeItem('_carrinho');
+                    localStorage.removeItem('phsublime_carrinho');
                     carrinho = [];
                     salvarCarrinho();
                     window.location.href = data.init_point;
@@ -1241,14 +1239,14 @@
             }
 
             // === FLUXO PIX / WHATSAPP ===
-            let msg = `*NOVO PEDIDO #${codigo} -  GRÁFICA*\n\n👤 *Cliente:* ${nome} (${doc})\n📱 *WhatsApp:* ${wpp}\n📍 *Entrega:* ${opcaoFreteSelecionada.nome}\n🏠 *Endereço:* ${endereco}\n💳 *Pagamento:* ${formaPagamentoSelecionadaLoja}\n`;
+            let msg = `*NOVO PEDIDO #${codigo} - PHSUBLIME GRÁFICA*\n\n👤 *Cliente:* ${nome} (${doc})\n📱 *WhatsApp:* ${wpp}\n📍 *Entrega:* ${opcaoFreteSelecionada.nome}\n🏠 *Endereço:* ${endereco}\n💳 *Pagamento:* ${formaPagamentoSelecionadaLoja}\n`;
             if (codigoCupomAplicado) msg += `🎟️ *Cupom:* ${codigoCupomAplicado} (${descontoCupomPorcentagem}% OFF)\n`;
             if (obs) msg += `📝 *Obs:* ${obs}\n`;
             msg += `\n📦 *ITENS DO PEDIDO:*\n`;
             carrinho.forEach((it, idx) => { msg += `${idx + 1}. *${it.nome}* (${it.qtd}x) - R$ ${(it.preco * it.qtd).toFixed(2)}\n`; });
             msg += `\n🚚 *Frete:* R$ ${opcaoFreteSelecionada.valor.toFixed(2)}\n💰 *TOTAL DO PEDIDO: R$ ${total.toFixed(2)}*`;
 
-            localStorage.removeItem('_carrinho'); carrinho = []; salvarCarrinho();
+            localStorage.removeItem('phsublime_carrinho'); carrinho = []; salvarCarrinho();
             window.open(`https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(msg)}`, '_blank');
             alternarAba('catalogo'); mostrarToast(`Pedido #${codigo} enviado com sucesso!`);
         }
@@ -1313,7 +1311,7 @@
         }
 
         window.addEventListener('pageshow', function () {
-            carrinho = JSON.parse(localStorage.getItem('_carrinho') || '[]');
+            carrinho = JSON.parse(localStorage.getItem('phsublime_carrinho') || '[]');
             salvarCarrinho();
             selecionarFormaPagamentoLoja(formaPagamentoSelecionadaLoja);
         });
