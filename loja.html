@@ -373,12 +373,6 @@
                             <input type="text" id="prod-identificacao-input" maxlength="40" oninput="document.getElementById('prod-ident-cont').innerText = 40 - this.value.length" placeholder="Ex: Cartão João Silva, Banner Promoção..." class="w-full p-2.5 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:border-blue-700">
                         </div>
 
-                        <!-- ESCOLHA OBRIGATÓRIA (RADIO) -->
-                        <div id="prod-box-acab-obrig" class="hidden space-y-2 text-xs">
-                            <label class="font-black text-blue-900 uppercase block">Escolha Obrigatória <span class="text-red-600">*</span>:</label>
-                            <div id="prod-lista-acab-obrig" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-                        </div>
-
                         <!-- ACABAMENTOS OPCIONAIS (CHECKBOX) -->
                         <div id="prod-box-acab-opc" class="hidden space-y-2 text-xs">
                             <label class="font-black text-blue-900 uppercase block">Acabamentos Opcionais:</label>
@@ -389,12 +383,6 @@
                         <div id="prod-box-servicos" class="hidden space-y-2 text-xs">
                             <label class="font-black text-blue-900 uppercase block">Serviços Adicionais:</label>
                             <div id="prod-lista-servicos" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-                        </div>
-
-                        <!-- OBSERVAÇÃO DO ITEM -->
-                        <div class="space-y-1.5 text-xs">
-                            <label class="font-bold text-slate-700 block">Observações para Produção (Opcional):</label>
-                            <input type="text" id="prod-obs-item" placeholder="Ex: Furo centralizado no topo, cor predominante azul..." class="w-full p-2.5 border border-slate-300 rounded-xl">
                         </div>
 
                         <!-- PREVISÃO DE PRODUÇÃO E RESUMO FINANCEIRO -->
@@ -1343,11 +1331,11 @@
 
         function extrairDiasUteis(texto) {
             const s = String(texto || '').toLowerCase();
-            if (!s) return 2;
+            if (!s) return 4;
             const mHora = s.match(/(\d+)\s*hora/);
             if (mHora) return Math.max(1, Math.ceil(parseInt(mHora[1]) / 24));
             const mDia = s.match(/(\d+)/);
-            return mDia ? Math.max(1, parseInt(mDia[1])) : 2;
+            return mDia ? Math.max(1, parseInt(mDia[1])) : 4;
         }
 
         function somarDiasUteis(dias) {
@@ -1376,7 +1364,6 @@
                 selecaoMatrizPagina = null;
                 document.getElementById('prod-identificacao-input').value = '';
                 document.getElementById('prod-ident-cont').innerText = '40';
-                document.getElementById('prod-obs-item').value = '';
                 document.getElementById('prod-aceite-termos').checked = false;
             }
 
@@ -1399,7 +1386,7 @@
             document.getElementById('prod-ficha-tamanho').innerText = item.tamanhoArte || 'Consultar gabarito';
             document.getElementById('prod-ficha-cores').innerText = item.cores || 'Colorido (CMYK)';
             document.getElementById('prod-ficha-material').innerText = item.material || item.categoria || 'Padrão PHSUBLIME';
-            document.getElementById('prod-ficha-prazo').innerText = item.prazoProducao || '2 dias úteis';
+            document.getElementById('prod-ficha-prazo').innerText = item.prazoProducao || '4 dias úteis';
             document.getElementById('prod-page-desc-html').innerHTML = item.descricao || '<p>Produto gráfico de alta qualidade PHSUBLIME.</p>';
 
             // Gabaritos (.cdr, .psd, .ai ou link padrão / WhatsApp)
@@ -1469,21 +1456,6 @@
                     selVar.innerHTML = '';
                 }
             }
-
-            // Escolha Obrigatória
-            const boxObrig = document.getElementById('prod-box-acab-obrig'), listObrig = document.getElementById('prod-lista-acab-obrig');
-            const opcoesObrig = (item.acabamentosObrig || []).map(resolverOpcaoAcabamento);
-            if (opcoesObrig.length > 0) {
-                boxObrig.classList.remove('hidden');
-                listObrig.innerHTML = opcoesObrig.map((op, i) => `
-                    <label class="flex items-center justify-between gap-2 p-2.5 border rounded-xl cursor-pointer hover:border-blue-500 bg-slate-50">
-                        <span class="flex items-center gap-2 font-bold text-slate-800">
-                            <input type="radio" name="prod_acab_obrig" value="${escapeAttr(op.nome)}" data-tipo="${escapeAttr(op.tipo)}" data-valor="${op.valor}" data-prazo="${op.prazo}" ${i === 0 ? 'checked' : ''} onchange="recalcularTotalProdutoPagina()" class="accent-[#08009C]">
-                            ${escapeAttr(op.nome)}
-                        </span>
-                        <strong class="text-emerald-700 font-black">${op.valor > 0 ? `+ R$ ${op.valor.toFixed(2)}` : 'Incluso'}</strong>
-                    </label>`).join('');
-            } else { boxObrig.classList.add('hidden'); listObrig.innerHTML = ''; }
 
             // Acabamentos Opcionais (por nomes ligados + por grupo)
             const nomesOpc = [...(item.acabamentosOpc || [])];
@@ -1573,8 +1545,8 @@
             const ehMatriz = !document.getElementById('prod-box-matriz').classList.contains('hidden');
             const ehM2 = !document.getElementById('prod-box-m2').classList.contains('hidden');
 
-            let baseTotal = 0, areaTotal = 1, qtdUnidadesCalc = 1, diasBase = extrairDiasUteis(item.prazoProducao || '2 dias úteis');
-            let detalheResumo = '', prazoExib = item.prazoProducao || '2 dias úteis';
+            let baseTotal = 0, areaTotal = 1, qtdUnidadesCalc = 1, diasBase = extrairDiasUteis(item.prazoProducao || '4 dias úteis');
+            let detalheResumo = '', prazoExib = item.prazoProducao || '4 dias úteis';
 
             if (ehMatriz && selecaoMatrizPagina) {
                 baseTotal = selecaoMatrizPagina.precoBase;
@@ -1671,7 +1643,7 @@
             }
 
             const identificacao = (document.getElementById('prod-identificacao-input').value || '').trim();
-            const observacaoItem = (document.getElementById('prod-obs-item').value || '').trim();
+            const observacaoItem = '';
             const ehUnitarioPuro = !calc.ehMatriz && !calc.ehM2;
             const qtdCarrinho = ehUnitarioPuro ? calc.qtdUnidadesCalc : 1;
             const precoUnitCarrinho = ehUnitarioPuro ? Number((calc.totalFinal / qtdCarrinho).toFixed(2)) : calc.totalFinal;
@@ -1798,7 +1770,7 @@
             }
             calcularPrevisao();
         }
-        function calcularPrevisao() { const d = new Date(); d.setDate(d.getDate() + 2); const el = document.getElementById('txt-previsao-producao-data'); if (el) el.innerText = d.toLocaleDateString('pt-BR'); }
+       function calcularPrevisao() { const el = document.getElementById('txt-previsao-producao-data'); if (el) el.innerText = `4 dias úteis (${somarDiasUteis(4)})`; }
 
         async function aplicarCupomDesconto() {
             const codigo = (document.getElementById('input-cupom-carrinho').value || '').trim().toUpperCase(), msg = document.getElementById('msg-cupom-status');
