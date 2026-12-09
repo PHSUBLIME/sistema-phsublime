@@ -1059,12 +1059,11 @@
                 if (d.modoPreco === 'Tabela por Quantidade' && d.tabelaPrecos && Array.isArray(d.tabelaPrecos.linhas) && d.tabelaPrecos.linhas.length > 0) {
                     const valoresTab = [];
                     d.tabelaPrecos.linhas.forEach(l => {
-                        [l.preco1, l.preco2, l.preco3].forEach(v => {
-                            const n = parseFloat(v || 0);
-                            if (n > 0) valoresTab.push(n);
-                        });
+                        if (d.tabelaPrecos.ativa1 !== false && parseFloat(l.preco1 || 0) > 0) valoresTab.push(parseFloat(l.preco1));
+                        if (d.tabelaPrecos.ativa2 !== false && parseFloat(l.preco2 || 0) > 0) valoresTab.push(parseFloat(l.preco2));
+                        if (d.tabelaPrecos.ativa3 !== false && parseFloat(l.preco3 || 0) > 0) valoresTab.push(parseFloat(l.preco3));
                     });
-                    if (valoresTab.length > 0 && precoExibicao <= 0) precoExibicao = Math.min(...valoresTab);
+                    if (valoresTab.length > 0) precoExibicao = Math.min(...valoresTab);
                 }
 
                 produtosFirebase.push({
@@ -1410,9 +1409,23 @@
 
             if (ehMatriz) {
                 const tab = item.tabelaPrecos;
-                document.getElementById('prod-matriz-th1').innerText = tab.col1 || 'Produção em: 12 horas';
-                document.getElementById('prod-matriz-th2').innerText = tab.col2 || 'Produção em: 24 horas';
-                document.getElementById('prod-matriz-th3').innerText = tab.col3 || 'Produção em: 48 horas';
+                const at1 = tab.ativa1 !== false && tab.linhas.some(l => parseFloat(l.preco1 || 0) > 0);
+                const at2 = tab.ativa2 !== false && tab.linhas.some(l => parseFloat(l.preco2 || 0) > 0);
+                const at3 = tab.ativa3 !== false && tab.linhas.some(l => parseFloat(l.preco3 || 0) > 0);
+
+                const th1 = document.getElementById('prod-matriz-th1');
+                const th2 = document.getElementById('prod-matriz-th2');
+                const th3 = document.getElementById('prod-matriz-th3');
+                th1.innerText = tab.col1 || 'Produção em: 12 horas';
+                th2.innerText = tab.col2 || 'Produção em: 24 horas';
+                th3.innerText = tab.col3 || 'Produção em: 48 horas';
+                th1.classList.toggle('hidden', !at1);
+                th2.classList.toggle('hidden', !at2);
+                th3.classList.toggle('hidden', !at3);
+
+                const selAtiva = selecaoMatrizPagina && ((selecaoMatrizPagina.cIdx === 1 && at1) || (selecaoMatrizPagina.cIdx === 2 && at2) || (selecaoMatrizPagina.cIdx === 3 && at3));
+                if (!selAtiva) selecaoMatrizPagina = null;
+
                 const tbody = document.getElementById('prod-matriz-tbody');
                 tbody.innerHTML = '';
                 let primeiraCelula = null;
@@ -1420,14 +1433,19 @@
                     const cel = (cIdx, val) => {
                         const v = parseFloat(val || 0);
                         if (v <= 0) return `<td class="p-2.5 text-slate-300 border border-slate-200">—</td>`;
-                        if (!primeiraCelula || (cIdx === 2 && selecaoMatrizPagina === null && primeiraCelula.cIdx !== 2)) {
+                        if (!primeiraCelula || (cIdx === 2 && !selecaoMatrizPagina && primeiraCelula.cIdx !== 2)) {
                             primeiraCelula = { rIdx, cIdx };
                         }
                         return `<td id="matriz-cel-${rIdx}-${cIdx}" onclick="selecionarCelulaMatriz(${rIdx}, ${cIdx})" class="celula-matriz p-2.5 font-black text-slate-800">R$ ${v.toFixed(2)}<span class="block text-[9px] font-semibold text-slate-400">Selecionar</span></td>`;
                     };
-                    tbody.innerHTML += `<tr><td class="p-2.5 text-left font-black text-blue-900 bg-slate-50 border border-slate-200">${escapeAttr(linha.quantidade || '')}</td>${cel(1, linha.preco1)}${cel(2, linha.preco2)}${cel(3, linha.preco3)}</tr>`;
+                    tbody.innerHTML += `<tr><td class="p-2.5 text-left font-black text-blue-900 bg-slate-50 border border-slate-200">${escapeAttr(linha.quantidade || '')}</td>${at1 ? cel(1, linha.preco1) : ''}${at2 ? cel(2, linha.preco2) : ''}${at3 ? cel(3, linha.preco3) : ''}</tr>`;
                 });
-                if (!selecaoMatrizPagina && primeiraCelula) selecionarCelulaMatriz(primeiraCelula.rIdx, primeiraCelula.cIdx);
+                if (!selecaoMatrizPagina && primeiraCelula) {
+                    selecionarCelulaMatriz(primeiraCelula.rIdx, primeiraCelula.cIdx);
+                } else if (selecaoMatrizPagina) {
+                    const elSel = document.getElementById(`matriz-cel-${selecaoMatrizPagina.rIdx}-${selecaoMatrizPagina.cIdx}`);
+                    if (elSel) elSel.classList.add('selecionada');
+                }
             } else if (ehM2 && !apenasAtualizarListas) {
                 const m2 = item.m2Config || {};
                 document.getElementById('prod-m2-larg').value = m2.largPadrao || 100;
