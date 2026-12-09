@@ -235,9 +235,9 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div><label class="font-semibold block mb-1">Prazo Coluna 1:</label><input type="text" id="pf-tab-col1" value="Produção em: 12 horas" class="w-full p-1.5 border rounded bg-white"></div>
-                                <div><label class="font-semibold block mb-1 text-emerald-700">Prazo Coluna 2 (Recomendado):</label><input type="text" id="pf-tab-col2" value="Produção em: 24 horas" class="w-full p-1.5 border rounded bg-white font-bold"></div>
-                                <div><label class="font-semibold block mb-1">Prazo Coluna 3:</label><input type="text" id="pf-tab-col3" value="Produção em: 48 horas" class="w-full p-1.5 border rounded bg-white"></div>
+                                <div><label class="font-semibold flex items-center justify-between mb-1"><span>Prazo Coluna 1:</span><span class="text-blue-800 cursor-pointer"><input type="checkbox" id="pf-tab-at1" checked class="accent-blue-700"> Ativa</span></label><input type="text" id="pf-tab-col1" value="Produção em: 12 horas" class="w-full p-1.5 border rounded bg-white"></div>
+                                <div><label class="font-semibold flex items-center justify-between mb-1 text-emerald-700"><span>Prazo Coluna 2 (Recomendado):</span><span class="cursor-pointer"><input type="checkbox" id="pf-tab-at2" checked class="accent-emerald-700"> Ativa</span></label><input type="text" id="pf-tab-col2" value="Produção em: 24 horas" class="w-full p-1.5 border rounded bg-white font-bold"></div>
+                                <div><label class="font-semibold flex items-center justify-between mb-1"><span>Prazo Coluna 3:</span><span class="text-blue-800 cursor-pointer"><input type="checkbox" id="pf-tab-at3" checked class="accent-blue-700"> Ativa</span></label><input type="text" id="pf-tab-col3" value="Produção em: 48 horas" class="w-full p-1.5 border rounded bg-white"></div>
                             </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border bg-white rounded">
@@ -933,6 +933,9 @@
             document.getElementById('pf-tab-col1').value=tab?.col1||'Produção em: 12 horas';
             document.getElementById('pf-tab-col2').value=tab?.col2||'Produção em: 24 horas';
             document.getElementById('pf-tab-col3').value=tab?.col3||'Produção em: 48 horas';
+            document.getElementById('pf-tab-at1').checked=tab?tab.ativa1!==false:true;
+            document.getElementById('pf-tab-at2').checked=tab?tab.ativa2!==false:true;
+            document.getElementById('pf-tab-at3').checked=tab?tab.ativa3!==false:true;
             pfTabelaLinhas=tab&&Array.isArray(tab.linhas)?tab.linhas.map(l=>({...l})):[];
             renderizarLinhasTabelaPreco();
 
@@ -990,6 +993,9 @@
             const qMin=document.getElementById('pf-qtd-min').value, qMax=document.getElementById('pf-qtd-max').value;
 
             const tabelaPrecos=modoVal==='Tabela por Quantidade'?{
+                ativa1:document.getElementById('pf-tab-at1').checked,
+                ativa2:document.getElementById('pf-tab-at2').checked,
+                ativa3:document.getElementById('pf-tab-at3').checked,
                 col1:document.getElementById('pf-tab-col1').value.trim()||'Produção em: 12 horas',
                 col2:document.getElementById('pf-tab-col2').value.trim()||'Produção em: 24 horas',
                 col3:document.getElementById('pf-tab-col3').value.trim()||'Produção em: 48 horas',
