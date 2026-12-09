@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PHSUBLIME - Gráfica Digital Online</title>
+    <title>PHSUBLIME</title>
 
     <link id="site-favicon" rel="icon" type="image/x-icon" href="https://phsublime.sistograf.net/storage/logos/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -22,12 +22,15 @@
             --cor-botao-comprar: #08009C;
             --cor-botao-gabarito: #2563eb;
         }
+        html, body { max-width: 100%; overflow-x: clip; }
         body { font-family: 'Open Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
         h1, h2, h3, h4, .font-heading { font-family: 'Roboto', sans-serif; }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #e2e8f0; }
         ::-webkit-scrollbar-thumb { background: #1c0792; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #08009c; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .bg-custom-cabecalho { background-color: var(--cor-cabecalho) !important; }
         .bg-custom-menu { background-color: var(--cor-menu) !important; }
         .bg-custom-rodape { background-color: var(--cor-rodape) !important; }
@@ -38,7 +41,7 @@
         .btn-gabarito:hover { filter: brightness(0.9); }
         .tag-promocao { background-color: #1818FF; color: #FFED00; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 3px; }
         .tag-novo { background-color: #1900A9; color: #FFFFFF; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 3px; }
-        .aba-frete-btn { border: 2px solid #316AC7; border-bottom: none; padding: 8px 16px; font-weight: 800; font-size: 12px; text-transform: uppercase; border-radius: 8px 8px 0 0; background-color: #f1f5f9; color: #316AC7; cursor: pointer; transition: all 0.2s; }
+        .aba-frete-btn { border: 2px solid #316AC7; border-bottom: none; padding: 8px 12px; font-weight: 800; font-size: 11px; text-transform: uppercase; border-radius: 8px 8px 0 0; background-color: #f1f5f9; color: #316AC7; cursor: pointer; transition: all 0.2s; }
         .aba-frete-btn.active { background-color: #316AC7; color: #ffffff; }
         .conteudo-html-descricao h2 { font-size: 1.1rem; font-weight: 800; color: #3b0764; margin-top: 1rem; margin-bottom: 0.5rem; }
         .conteudo-html-descricao p { font-size: 0.8rem; color: #475569; line-height: 1.5; margin-bottom: 0.5rem; }
@@ -46,8 +49,11 @@
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col justify-between selection:bg-blue-200 selection:text-blue-900 relative">
 
+    <!-- FUNDO ESCURO DO MENU MOBILE (3 BARRINHAS) -->
+    <div id="overlay-sidebar-mobile" onclick="abrirSidebarMobile(false)" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[998] hidden lg:hidden"></div>
+
     <!-- GAVETA LATERAL DE CARRINHO RÁPIDO -->
-    <div id="aba-lateral-carrinho" class="fixed top-0 right-0 w-80 sm:w-96 h-full bg-slate-900/95 backdrop-blur-md text-white z-[1000] shadow-2xl transition-transform duration-300 translate-x-full flex flex-col justify-between p-4 border-l border-blue-800">
+    <div id="aba-lateral-carrinho" class="fixed top-0 right-0 w-80 max-w-[90vw] sm:w-96 h-full bg-slate-900/95 backdrop-blur-md text-white z-[1000] shadow-2xl transition-transform duration-300 translate-x-full flex flex-col justify-between p-4 border-l border-blue-800">
         <div class="space-y-4 flex-1 flex flex-col overflow-hidden">
             <div class="flex items-center justify-between border-b border-slate-700 pb-3">
                 <span class="font-black text-sm uppercase flex items-center gap-2 text-amber-400">
@@ -70,24 +76,31 @@
 
     <!-- CABEÇALHO PRINCIPAL -->
     <header id="header-principal" class="bg-custom-cabecalho text-white shadow-xl relative z-30 border-b-4 border-amber-400">
-        <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
-            <a href="javascript:void(0)" onclick="filtrarCategoria('')" class="flex items-center gap-3 group shrink-0">
-                <div class="w-12 h-12 shrink-0 flex items-center justify-center bg-white rounded-xl p-1 shadow-md group-hover:scale-105 transition-all">
-                    <img id="logo-loja-img" referrerpolicy="no-referrer" src="https://phsublime.sistograf.net/storage/logos/logosistema.png" alt="PHSUBLIME" class="w-full h-full object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-crown text-blue-900 text-2xl\'></i>'">
+        <div class="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="w-full md:w-auto flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="abrirSidebarMobile(true)" aria-label="Abrir categorias e mais vendidos" class="lg:hidden bg-blue-950/60 hover:bg-blue-950 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/20 shadow">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <a href="javascript:void(0)" onclick="filtrarCategoria('')" class="flex items-center gap-2.5 group min-w-0">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center bg-white rounded-xl p-1 shadow-md group-hover:scale-105 transition-all">
+                            <img id="logo-loja-img" referrerpolicy="no-referrer" src="https://phsublime.sistograf.net/storage/logos/logosistema.png" alt="PHSUBLIME" class="w-full h-full object-contain" onerror="this.outerHTML='<i class=\'fa-solid fa-crown text-blue-900 text-2xl\'></i>'">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h1 id="loja-titulo-header" class="text-base sm:text-2xl font-black tracking-wider text-white font-heading leading-tight truncate">PHSUBLIME</h1>
+                                <span class="text-[9px] sm:text-[10px] bg-amber-400 text-blue-950 font-black px-1.5 sm:px-2 py-0.5 rounded uppercase tracking-wider shrink-0">GRÁFICA</span>
+                            </div>
+                            <span class="text-[11px] sm:text-xs text-blue-100 font-medium block truncate">SUA GRÁFICA ONLINE DIGITAL</span>
+                        </div>
+                    </a>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 id="loja-titulo-header" class="text-xl sm:text-2xl font-black tracking-wider text-white font-heading">PHSUBLIME</h1>
-                        <span class="text-[10px] bg-amber-400 text-blue-950 font-black px-2 py-0.5 rounded uppercase tracking-wider">GRÁFICA</span>
-                    </div>
-                    <span class="text-xs text-blue-100 font-medium block">SUA GRÁFICA ONLINE DIGITAL</span>
-                </div>
-            </a>
+            </div>
 
             <div class="w-full md:w-1/3 relative">
                 <div class="flex items-center bg-white rounded-lg overflow-hidden shadow-inner border border-slate-300">
-                    <input type="text" id="input-busca-catalogo" onkeyup="buscarComDebounce()" placeholder="Buscar produtos, lonas, cartões, copos, DTF..." class="w-full px-4 py-2.5 text-slate-800 text-xs sm:text-sm focus:outline-none font-semibold">
-                    <button onclick="buscarComDebounce()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 px-4 py-2.5 font-bold transition-all flex items-center gap-1.5">
+                    <input type="text" id="input-busca-catalogo" onkeyup="buscarComDebounce()" placeholder="Buscar produtos, lonas, cartões, copos, DTF..." class="w-full min-w-0 px-3 sm:px-4 py-2.5 text-slate-800 text-xs sm:text-sm focus:outline-none font-semibold">
+                    <button onclick="buscarComDebounce()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 px-4 py-2.5 font-bold transition-all flex items-center gap-1.5 shrink-0">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </div>
@@ -111,16 +124,20 @@
         </div>
 
         <nav class="bg-custom-menu border-t border-blue-800 text-xs font-bold text-white">
-            <div class="max-w-[1536px] mx-auto px-2 sm:px-4 flex items-center justify-between">
-                <div id="container-menu-categorias-topo" class="flex items-center text-[10px] sm:text-xs overflow-x-auto whitespace-nowrap">
-                    <button onclick="filtrarCategoria('')" class="px-4 py-2.5 hover:bg-blue-800 text-amber-300 border-b-2 border-amber-400 transition-all">INÍCIO</button>
-                    <button onclick="filtrarCategoria('tubete')" class="px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all">BANNER COM TUBETE</button>
-                    <button onclick="filtrarCategoria('cartao')" class="px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all">CARTÃO DE VISITA</button>
-                    <button onclick="filtrarCategoria('folheto')" class="px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all">FOLHETOS & FLYERS</button>
-                    <button onclick="filtrarCategoria('adesivo')" class="px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all">ADESIVOS</button>
-                    <button onclick="filtrarCategoria('copo')" class="px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all">CANECAS & COPOS</button>
+            <div class="max-w-[1536px] mx-auto px-2 sm:px-4 flex items-center justify-between gap-1">
+                <button onclick="abrirSidebarMobile(true)" class="lg:hidden shrink-0 px-3 py-2.5 bg-blue-950/70 text-amber-300 flex items-center gap-1.5 text-[11px] font-black border-r border-blue-800">
+                    <i class="fa-solid fa-bars"></i>
+                    <span>MENU</span>
+                </button>
+                <div id="container-menu-categorias-topo" class="flex-1 flex items-center text-[10px] sm:text-xs overflow-x-auto no-scrollbar whitespace-nowrap">
+                    <button onclick="filtrarCategoria('')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 text-amber-300 border-b-2 border-amber-400 transition-all shrink-0">INÍCIO</button>
+                    <button onclick="filtrarCategoria('tubete')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">BANNER COM TUBETE</button>
+                    <button onclick="filtrarCategoria('cartao')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">CARTÃO DE VISITA</button>
+                    <button onclick="filtrarCategoria('folheto')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">FOLHETOS & FLYERS</button>
+                    <button onclick="filtrarCategoria('adesivo')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">ADESIVOS</button>
+                    <button onclick="filtrarCategoria('copo')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">CANECAS & COPOS</button>
                 </div>
-                <div class="hidden lg:flex items-center gap-2 text-[11px] text-amber-300 font-semibold px-2">
+                <div class="hidden lg:flex items-center gap-2 text-[11px] text-amber-300 font-semibold px-2 shrink-0">
                     <i class="fa-regular fa-clock"></i>
                     <span id="txt-horario-topo">Atendimento Segunda a Sexta 8h às 18h</span>
                 </div>
@@ -129,7 +146,7 @@
     </header>
 
     <!-- AVISO DE RETORNO / ERRO MERCADO PAGO -->
-    <div id="banner-retorno-mp" class="hidden max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+    <div id="banner-retorno-mp" class="hidden max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 w-full">
         <div id="banner-retorno-mp-box" class="p-4 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-sm">
             <span id="banner-retorno-mp-texto"></span>
             <button onclick="document.getElementById('banner-retorno-mp').classList.add('hidden')" class="px-2.5 py-1 rounded bg-white/70 hover:bg-white text-slate-800">✕</button>
@@ -138,20 +155,28 @@
 
     <!-- BREADCRUMB -->
     <div class="bg-white border-b border-slate-200 py-2">
-        <div class="max-w-[1536px] mx-auto px-4 text-xs font-semibold text-slate-500 flex items-center gap-2">
-            <a href="javascript:void(0)" onclick="filtrarCategoria('')" class="hover:text-blue-900">Home</a>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-            <span id="txt-breadcrumb-categoria" class="text-blue-900 font-bold">Todos os Produtos</span>
+        <div class="max-w-[1536px] mx-auto px-3 sm:px-4 text-xs font-semibold text-slate-500 flex items-center gap-2 overflow-hidden">
+            <a href="javascript:void(0)" onclick="filtrarCategoria('')" class="hover:text-blue-900 shrink-0">Home</a>
+            <i class="fa-solid fa-chevron-right text-[10px] shrink-0"></i>
+            <span id="txt-breadcrumb-categoria" class="text-blue-900 font-bold truncate">Todos os Produtos</span>
         </div>
     </div>
 
     <!-- CONTEÚDO PRINCIPAL -->
-    <main class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1">
+    <main class="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 w-full flex-1">
 
         <!-- 1. CATÁLOGO -->
         <div id="secao-catalogo" class="space-y-6">
-            <div id="layout-corpo-flex" class="flex flex-col lg:flex-row gap-6 pt-2">
-                <aside id="sidebar-loja" class="w-full lg:w-72 shrink-0 space-y-4">
+            <div id="layout-corpo-flex" class="flex flex-col lg:flex-row gap-6 pt-1 sm:pt-2">
+                <!-- SIDEBAR: NO CELULAR VIRA GAVETA LATERAL ABERTA PELAS 3 BARRINHAS -->
+                <aside id="sidebar-loja" class="fixed inset-y-0 left-0 z-[999] w-80 max-w-[85vw] bg-slate-100 p-4 overflow-y-auto shadow-2xl transform -translate-x-full transition-transform duration-300 space-y-4 lg:static lg:z-auto lg:w-72 lg:max-w-none lg:bg-transparent lg:p-0 lg:overflow-visible lg:shadow-none lg:translate-x-0 shrink-0">
+                    <div class="flex items-center justify-between bg-[#08009C] text-white px-4 py-3 rounded-xl shadow lg:hidden">
+                        <span class="font-black text-xs uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-bars text-amber-400"></i> Categorias & Mais Vendidos
+                        </span>
+                        <button onclick="abrirSidebarMobile(false)" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg">✕</button>
+                    </div>
+
                     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="bg-[#316AC7] text-white font-black text-xs px-3 py-2 uppercase tracking-wider flex items-center justify-between">
                             <span>PESQUISAR CATEGORIAS</span>
@@ -179,7 +204,8 @@
                     </div>
                 </aside>
 
-                <div class="flex-1 min-w-0 space-y-6">
+                <div class="flex-1 min-w-0 space-y-5 sm:space-y-6">
+                    <!-- BANNER PRINCIPAL ANIMADO -->
                     <div class="relative w-full overflow-hidden rounded-xl shadow-md bg-blue-950 group">
                         <div id="banner-slider-container" class="flex items-center transition-transform duration-500 ease-in-out w-full"></div>
                         <button onclick="mudarBanner(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-amber-400 hover:text-blue-950 text-white w-8 h-8 rounded-full flex items-center justify-center transition-all z-10"><i class="fa-solid fa-chevron-left text-xs"></i></button>
@@ -187,19 +213,20 @@
                         <div id="banner-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10"></div>
                     </div>
 
-                    <div id="container-mini-banners" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    <!-- MINI BANNERS ESTÁTICOS (OCULTOS NO TELEFONE, VISÍVEIS EM TABLET/PC) -->
+                    <div id="container-mini-banners" class="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
-                    <div class="bg-slate-200/60 p-4 rounded-2xl border border-slate-300/80 space-y-4 shadow-inner">
+                    <div class="bg-slate-200/60 p-3 sm:p-4 rounded-2xl border border-slate-300/80 space-y-3 sm:space-y-4 shadow-inner">
                         <div class="text-center"><h3 class="text-sm font-black text-blue-950 uppercase tracking-wide font-heading">PRODUTOS EM DESTAQUE</h3></div>
-                        <div id="container-produtos-destaque-row" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+                        <div id="container-produtos-destaque-row" class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"></div>
                     </div>
 
-                    <div class="space-y-4 pt-2">
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between flex-wrap gap-2">
-                            <h3 id="txt-titulo-categoria-atual" class="text-base font-black text-blue-900 uppercase font-heading flex items-center gap-2">PRODUTOS DA GRÁFICA</h3>
+                    <div class="space-y-4 pt-1">
+                        <div class="bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between flex-wrap gap-2">
+                            <h3 id="txt-titulo-categoria-atual" class="text-sm sm:text-base font-black text-blue-900 uppercase font-heading flex items-center gap-2">PRODUTOS DA GRÁFICA</h3>
                             <span id="txt-contador-produtos" class="text-xs text-slate-500 font-bold bg-slate-100 px-3 py-1 rounded-full">Carregando estoque...</span>
                         </div>
-                        <div id="container-catalogo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                        <div id="container-catalogo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"></div>
                         <div id="container-paginacao" class="flex justify-center items-center gap-2 pt-4 flex-wrap"></div>
                     </div>
                 </div>
@@ -207,34 +234,39 @@
         </div>
 
         <!-- 2. PÁGINA EXTRA DINÂMICA -->
-        <div id="secao-pagina-extra" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
-            <div class="flex items-center justify-between border-b pb-3">
-                <h2 id="titulo-pagina-extra" class="text-xl font-black text-blue-900 font-heading">Página</h2>
-                <button onclick="alternarAba('catalogo')" class="bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg">Voltar à Loja</button>
+        <div id="secao-pagina-extra" class="hidden bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b pb-3 gap-2">
+                <h2 id="titulo-pagina-extra" class="text-lg sm:text-xl font-black text-blue-900 font-heading">Página</h2>
+                <button onclick="alternarAba('catalogo')" class="bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg shrink-0">Voltar à Loja</button>
             </div>
             <div id="conteudo-pagina-extra" class="conteudo-html-descricao text-sm text-slate-700 leading-relaxed"></div>
         </div>
 
         <!-- 3. CARRINHO E CHECKOUT -->
         <div id="secao-carrinho" class="hidden space-y-6">
-            <div id="carrinho-vazio-msg" class="hidden bg-white border border-slate-200 p-12 rounded-2xl text-center space-y-3 shadow-sm">
+            <div id="carrinho-vazio-msg" class="hidden bg-white border border-slate-200 p-8 sm:p-12 rounded-2xl text-center space-y-3 shadow-sm">
                 <i class="fa-solid fa-cart-flatbed text-6xl text-slate-300 block"></i>
                 <h3 class="text-lg font-black text-slate-800 uppercase font-heading">Seu carrinho de compras está vazio.</h3>
                 <p class="text-xs text-slate-500">Navegue pelo nosso catálogo e adicione os produtos desejados.</p>
                 <button onclick="alternarAba('catalogo')" class="px-6 py-2.5 bg-blue-900 text-amber-300 font-black text-xs rounded-xl hover:bg-blue-800 transition-all shadow uppercase"><i class="fa-solid fa-store mr-1"></i> VER PRODUTOS DISPONÍVEIS</button>
             </div>
 
-            <div id="carrinho-conteudo-box" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div class="lg:col-span-8 space-y-6">
+            <div id="carrinho-conteudo-box" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+                <div class="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
                     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                        <div class="bg-[#316AC7] text-white px-4 py-3 font-bold text-xs uppercase flex items-center justify-between">
+                        <div class="bg-[#316AC7] text-white px-3 sm:px-4 py-3 font-bold text-xs uppercase flex items-center justify-between flex-wrap gap-2">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-boxes-packing text-amber-300"></i> Produtos no Carrinho</span>
                             <div class="flex items-center gap-2">
                                 <button onclick="alternarAba('catalogo')" class="bg-white/20 hover:bg-white/30 text-white text-[10px] px-2.5 py-1 rounded font-bold">+ Continuar Comprando</button>
                                 <span id="txt-carrinho-count-badge" class="bg-amber-400 text-blue-950 font-black text-[10px] px-2.5 py-0.5 rounded-full">0 itens</span>
                             </div>
                         </div>
-                        <div class="overflow-x-auto">
+
+                        <!-- LISTA RESPONSIVA PARA CELULAR (SEM SCROLL LATERAL) -->
+                        <div id="lista-itens-carrinho-mobile" class="md:hidden divide-y divide-slate-100"></div>
+
+                        <!-- TABELA PARA TELAS MÉDIAS E COMPUTADOR -->
+                        <div class="hidden md:block overflow-x-auto">
                             <table class="w-full text-left text-xs border-collapse">
                                 <thead>
                                     <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
@@ -250,12 +282,12 @@
                         </div>
                     </div>
 
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4 text-xs">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 text-xs">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center border-b border-slate-100 pb-4">
                             <div>
                                 <strong class="font-bold text-slate-800 block text-xs uppercase mb-1">Tem um Cupom de Desconto?</strong>
                                 <div class="flex gap-2">
-                                    <input type="text" id="input-cupom-carrinho" placeholder="Digite seu cupom ex: NIVER10" class="w-full px-3 py-2 border border-slate-300 rounded-lg uppercase font-bold focus:outline-none focus:border-blue-600">
+                                    <input type="text" id="input-cupom-carrinho" placeholder="Digite seu cupom ex: NIVER10" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-lg uppercase font-bold focus:outline-none focus:border-blue-600">
                                     <button onclick="aplicarCupomDesconto()" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg shrink-0 transition-all uppercase">Aplicar</button>
                                 </div>
                                 <span id="msg-cupom-status" class="text-[10px] font-bold block mt-1"></span>
@@ -281,35 +313,35 @@
                         </div>
                     </div>
 
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3 text-xs">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3 text-xs">
                         <h4 class="font-black text-blue-900 uppercase font-heading flex items-center gap-2 border-b border-slate-100 pb-2"><i class="fa-solid fa-map-location-dot text-amber-500"></i> Dados do Cliente & Entrega</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div><label class="font-bold text-slate-700 block mb-1">Nome Completo *</label><input type="text" id="checkout-nome" required placeholder="Seu Nome" class="w-full px-3 py-2 border rounded-lg font-bold"></div>
-                            <div><label class="font-bold text-slate-700 block mb-1">CPF ou CNPJ *</label><input type="text" id="checkout-doc" required placeholder="000.000.000-00" class="w-full px-3 py-2 border rounded-lg font-mono"></div>
-                            <div><label class="font-bold text-slate-700 block mb-1">WhatsApp *</label><input type="text" id="checkout-wpp" required placeholder="(21) 99999-9999" class="w-full px-3 py-2 border rounded-lg font-bold text-emerald-700"></div>
+                            <div><label class="font-bold text-slate-700 block mb-1">Nome Completo *</label><input type="text" id="checkout-nome" required placeholder="Seu Nome" class="w-full min-w-0 px-3 py-2 border rounded-lg font-bold"></div>
+                            <div><label class="font-bold text-slate-700 block mb-1">CPF ou CNPJ *</label><input type="text" id="checkout-doc" required placeholder="000.000.000-00" class="w-full min-w-0 px-3 py-2 border rounded-lg font-mono"></div>
+                            <div><label class="font-bold text-slate-700 block mb-1">WhatsApp *</label><input type="text" id="checkout-wpp" required placeholder="(21) 99999-9999" class="w-full min-w-0 px-3 py-2 border rounded-lg font-bold text-emerald-700"></div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div><label class="font-bold text-slate-700 block mb-1">CEP</label><input type="text" id="checkout-cep" placeholder="00000-000" onkeyup="buscarCepAuto(this.value)" class="w-full px-3 py-2 border rounded-lg font-mono"></div>
-                            <div class="sm:col-span-2"><label class="font-bold text-slate-700 block mb-1">Rua / Logradouro</label><input type="text" id="checkout-rua" placeholder="Rua, Avenida, Alameda..." class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div><label class="font-bold text-slate-700 block mb-1">CEP</label><input type="text" id="checkout-cep" placeholder="00000-000" onkeyup="buscarCepAuto(this.value)" class="w-full min-w-0 px-3 py-2 border rounded-lg font-mono"></div>
+                            <div class="sm:col-span-2"><label class="font-bold text-slate-700 block mb-1">Rua / Logradouro</label><input type="text" id="checkout-rua" placeholder="Rua, Avenida, Alameda..." class="w-full min-w-0 px-3 py-2 border rounded-lg"></div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div><label class="font-bold text-slate-700 block mb-1">Número</label><input type="text" id="checkout-numero" placeholder="Nº" class="w-full min-w-0 px-3 py-2 border rounded-lg"></div>
+                            <div><label class="font-bold text-slate-700 block mb-1">Complemento</label><input type="text" id="checkout-complemento" placeholder="Apto, Sala" class="w-full min-w-0 px-3 py-2 border rounded-lg"></div>
+                            <div class="col-span-2 sm:col-span-1"><label class="font-bold text-slate-700 block mb-1">Bairro</label><input type="text" id="checkout-bairro" placeholder="Bairro" class="w-full min-w-0 px-3 py-2 border rounded-lg"></div>
                         </div>
                         <div class="grid grid-cols-3 gap-3">
-                            <div><label class="font-bold text-slate-700 block mb-1">Número</label><input type="text" id="checkout-numero" placeholder="Nº" class="w-full px-3 py-2 border rounded-lg"></div>
-                            <div><label class="font-bold text-slate-700 block mb-1">Complemento</label><input type="text" id="checkout-complemento" placeholder="Apto, Sala" class="w-full px-3 py-2 border rounded-lg"></div>
-                            <div><label class="font-bold text-slate-700 block mb-1">Bairro</label><input type="text" id="checkout-bairro" placeholder="Bairro" class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div class="col-span-2"><label class="font-bold text-slate-700 block mb-1">Cidade</label><input type="text" id="checkout-cidade" placeholder="Rio de Janeiro" class="w-full min-w-0 px-3 py-2 border rounded-lg"></div>
+                            <div><label class="font-bold text-slate-700 block mb-1">UF</label><input type="text" id="checkout-uf" placeholder="RJ" maxlength="2" class="w-full min-w-0 px-3 py-2 border rounded-lg uppercase text-center font-bold"></div>
                         </div>
-                        <div class="grid grid-cols-3 gap-3">
-                            <div class="col-span-2"><label class="font-bold text-slate-700 block mb-1">Cidade</label><input type="text" id="checkout-cidade" placeholder="Rio de Janeiro" class="w-full px-3 py-2 border rounded-lg"></div>
-                            <div><label class="font-bold text-slate-700 block mb-1">UF</label><input type="text" id="checkout-uf" placeholder="RJ" maxlength="2" class="w-full px-3 py-2 border rounded-lg uppercase text-center font-bold"></div>
-                        </div>
-                        <div><label class="font-bold text-slate-700 block mb-1">Observações do Pedido / Arte</label><input type="text" id="checkout-obs" placeholder="Ex: Próximo à estação, alterações de texto na arte..." class="w-full px-3 py-2 border rounded-lg"></div>
+                        <div><label class="font-bold text-slate-700 block mb-1">Observações do Pedido / Arte</label><input type="text" id="checkout-obs" placeholder="Ex: Próximo à estação, alterações de texto na arte..." class="w-full min-w-0 px-3 py-2 border rounded-lg"></div>
                     </div>
 
                     <div class="space-y-0 text-xs">
-                        <div class="flex items-center gap-1 border-b-2 border-[#316AC7]">
-                            <button id="btn-aba-frete-entrega" onclick="alternarAbaFreteBalcao('entrega')" class="aba-frete-btn active"><i class="fa-solid fa-truck"></i> Entrega em Domicílio</button>
-                            <button id="btn-aba-frete-balcao" onclick="alternarAbaFreteBalcao('balcao')" class="aba-frete-btn"><i class="fa-solid fa-store"></i> Balcão de Retirada</button>
+                        <div class="flex items-center gap-1 border-b-2 border-[#316AC7] flex-wrap">
+                            <button id="btn-aba-frete-entrega" onclick="alternarAbaFreteBalcao('entrega')" class="aba-frete-btn active"><i class="fa-solid fa-truck"></i> Entrega</button>
+                            <button id="btn-aba-frete-balcao" onclick="alternarAbaFreteBalcao('balcao')" class="aba-frete-btn"><i class="fa-solid fa-store"></i> Retirada Balcão</button>
                         </div>
-                        <div class="bg-white border border-t-0 border-slate-200 rounded-b-2xl p-5 shadow-sm space-y-4">
+                        <div class="bg-white border border-t-0 border-slate-200 rounded-b-2xl p-4 sm:p-5 shadow-sm space-y-4">
                             <div id="box-conteudo-aba-entrega" class="space-y-3">
                                 <span class="font-bold text-slate-700 block">Selecione o serviço de entrega preferido:</span>
                                 <div id="lista-opcoes-frete-entrega" class="space-y-2"></div>
@@ -322,15 +354,15 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-4 space-y-5 sticky top-24">
-                    <div class="bg-white border-2 border-[#316AC7] rounded-2xl p-5 space-y-5 shadow-xl">
+                <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24 min-w-0">
+                    <div class="bg-white border-2 border-[#316AC7] rounded-2xl p-4 sm:p-5 space-y-5 shadow-xl">
                         <h3 class="text-sm font-black text-blue-900 uppercase font-heading border-b border-slate-100 pb-2.5 flex items-center gap-2"><i class="fa-solid fa-credit-card text-amber-500"></i> Forma de Pagamento</h3>
 
                         <div id="card-pag-pix" class="border rounded-xl p-3 hover:border-emerald-500 transition-all cursor-pointer bg-emerald-50/40 border-emerald-400" onclick="selecionarFormaPagamentoLoja('PIX')">
                             <label class="flex items-start gap-3 cursor-pointer">
-                                <input type="radio" id="radio-pag-pix" name="radio_pagamento_loja" value="PIX" checked class="mt-1 accent-emerald-600">
-                                <div class="w-full">
-                                    <div class="flex items-center gap-2"><strong class="font-black text-slate-800 text-xs uppercase">PIX Direct</strong><span class="bg-emerald-600 text-white font-black text-[9px] px-2 py-0.5 rounded uppercase">SEM TAXA</span></div>
+                                <input type="radio" id="radio-pag-pix" name="radio_pagamento_loja" value="PIX" checked class="mt-1 accent-emerald-600 shrink-0">
+                                <div class="w-full min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap"><strong class="font-black text-slate-800 text-xs uppercase">PIX Direct</strong><span class="bg-emerald-600 text-white font-black text-[9px] px-2 py-0.5 rounded uppercase">SEM TAXA</span></div>
                                     <p class="text-[10px] text-slate-500 mt-0.5">Aprovação instantânea sem acréscimo.</p>
                                     <div id="box-detalhes-pix-pagamento" class="space-y-2.5 mt-3 pt-3 border-t border-emerald-200 text-[11px]">
                                         <div class="bg-white p-3 rounded-xl border border-emerald-300 text-center space-y-2 shadow-sm">
@@ -338,7 +370,7 @@
                                                 <img id="pix-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=58658668000100" alt="QR Code PIX" class="w-full h-full object-contain">
                                             </div>
                                             <span class="text-[10px] text-slate-500 font-bold block">Chave PIX:</span>
-                                            <strong id="pix-chave-txt" class="font-mono text-emerald-800 font-black text-sm block select-all">58658668000100</strong>
+                                            <strong id="pix-chave-txt" class="font-mono text-emerald-800 font-black text-sm block select-all break-all">58658668000100</strong>
                                             <span class="text-[10px] text-slate-600 block">Titular: <b id="pix-titular-txt">DANIEL HENRIQUE VIEIRA DE SOUSA</b></span>
                                             <button type="button" onclick="event.stopPropagation(); copiarChavePix();" class="mt-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] px-3 py-1.5 rounded-lg uppercase"><i class="fa-regular fa-copy"></i> Copiar Chave PIX</button>
                                         </div>
@@ -349,9 +381,9 @@
 
                         <div id="card-pag-cartao" class="border rounded-xl p-3 hover:border-blue-500 transition-all cursor-pointer border-slate-200" onclick="selecionarFormaPagamentoLoja('Cartão de Crédito')">
                             <label class="flex items-start gap-3 cursor-pointer">
-                                <input type="radio" id="radio-pag-cartao" name="radio_pagamento_loja" value="Cartão de Crédito" class="mt-1 accent-blue-900">
-                                <div class="w-full">
-                                    <div class="flex items-center gap-2">
+                                <input type="radio" id="radio-pag-cartao" name="radio_pagamento_loja" value="Cartão de Crédito" class="mt-1 accent-blue-900 shrink-0">
+                                <div class="w-full min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
                                         <strong class="font-black text-slate-800 text-xs uppercase block">Cartão de Crédito (Mercado Pago)</strong>
                                         <span class="bg-sky-600 text-white font-black text-[9px] px-2 py-0.5 rounded uppercase">ATÉ 12X</span>
                                     </div>
@@ -361,18 +393,18 @@
                         </div>
 
                         <div class="pt-3 border-t-2 border-slate-200 space-y-2">
-                            <div id="linha-taxa-cartao-resumo" class="hidden flex justify-between items-center text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-200">
+                            <div id="linha-taxa-cartao-resumo" class="hidden flex justify-between items-center text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-200 gap-2">
                                 <span>Taxa Cartão / Mercado Pago:</span>
-                                <strong id="cart-resumo-taxa-cartao">+ R$ 0,00</strong>
+                                <strong id="cart-resumo-taxa-cartao" class="shrink-0">+ R$ 0,00</strong>
                             </div>
-                            <div class="flex justify-between items-center text-sm font-black text-slate-900">
+                            <div class="flex justify-between items-center text-sm font-black text-slate-900 gap-2">
                                 <span>TOTAL DO PEDIDO</span>
                                 <strong id="cart-resumo-total" class="text-emerald-600 text-2xl font-black">R$ 0,00</strong>
                             </div>
                         </div>
 
-                        <button id="btn-finalizar-pedido" onclick="confirmarPedidoEEnviarWhatsapp(event)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
-                            <i class="fa-brands fa-whatsapp text-xl"></i> FINALIZAR PEDIDO VIA WHATSAPP 🚀
+                        <button id="btn-finalizar-pedido" onclick="confirmarPedidoEEnviarWhatsapp(event)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm py-4 px-3 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-center">
+                            <i class="fa-brands fa-whatsapp text-xl shrink-0"></i> <span>FINALIZAR PEDIDO VIA WHATSAPP 🚀</span>
                         </button>
                     </div>
                 </div>
@@ -382,7 +414,7 @@
 
     <!-- RODAPÉ -->
     <footer id="footer-principal" class="bg-custom-rodape text-white text-xs border-t-4 border-amber-400">
-        <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div class="space-y-3">
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">INFORMAÇÕES</h4>
@@ -397,7 +429,7 @@
                 <div class="space-y-2">
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">ATENDIMENTO</h4>
                     <p id="footer-wpp-txt" class="text-slate-200 font-bold text-sm">(21) 98614-7221</p>
-                    <p id="footer-email-txt" class="text-slate-200 font-medium">phsublime5149@gmail.com</p>
+                    <p id="footer-email-txt" class="text-slate-200 font-medium break-all">phsublime5149@gmail.com</p>
                 </div>
                 <div class="space-y-3">
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">PAGAMENTO & SEGURANÇA</h4>
@@ -414,15 +446,15 @@
     </footer>
 
     <!-- MODAL DETALHES -->
-    <div id="modal-detalhes-produto" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[998] hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl relative border border-blue-200 my-8">
+    <div id="modal-detalhes-produto" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[1000] hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-5 shadow-2xl relative border border-blue-200 my-8">
             <button onclick="fecharModalDetalhes()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold"><i class="fa-solid fa-xmark"></i></button>
             <div class="flex flex-col sm:flex-row gap-5 items-start border-b border-slate-100 pb-4">
                 <div class="w-full sm:w-48 h-44 bg-slate-100 border border-slate-200 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" id="box-imagem-modal"></div>
-                <div class="space-y-2">
+                <div class="space-y-2 min-w-0">
                     <span id="txt-modal-categoria" class="bg-blue-100 text-blue-900 font-black text-[10px] px-2.5 py-1 rounded uppercase tracking-wider inline-block">PRODUTO</span>
                     <h3 id="txt-modal-titulo" class="text-lg font-black text-blue-900 font-heading leading-snug">Nome do Produto</h3>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 flex-wrap">
                         <strong id="txt-modal-preco" class="text-red-600 font-black text-xl">R$ 0,00</strong>
                         <span id="txt-modal-ref" class="text-xs text-slate-500 font-semibold bg-slate-100 px-2 py-0.5 rounded">Ref: ---</span>
                     </div>
@@ -451,9 +483,9 @@
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white border border-amber-400 px-5 py-3.5 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-[1002]">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-amber-400 text-lg"></i>
-        <span id="toast-message" class="font-medium text-sm">Ação realizada!</span>
+    <div id="toast" class="fixed bottom-5 right-4 max-w-[calc(100vw-2rem)] bg-slate-900 text-white border border-amber-400 px-4 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-[1002]">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-amber-400 text-lg shrink-0"></i>
+        <span id="toast-message" class="font-medium text-xs sm:text-sm">Ação realizada!</span>
     </div>
 
     <script>
@@ -533,6 +565,13 @@
         let descontoCupomPorcentagem = 0;
         let codigoCupomAplicado = '';
 
+        function abrirSidebarMobile(abrir) {
+            const sb = document.getElementById('sidebar-loja');
+            const ov = document.getElementById('overlay-sidebar-mobile');
+            if (sb) sb.classList.toggle('-translate-x-full', !abrir);
+            if (ov) ov.classList.toggle('hidden', !abrir);
+        }
+
         function calcularTaxaCartao(baseValor) {
             if (formaPagamentoSelecionadaLoja === 'PIX' || TAXA_MP_CARTAO_PCT <= 0 || baseValor <= 0) return 0;
             if (USAR_CALCULO_LIQUIDO_MP) {
@@ -597,7 +636,7 @@
 
             const sb = document.getElementById('sidebar-loja'), fl = document.getElementById('layout-corpo-flex');
             if (sb && fl) {
-                sb.style.display = d.layoutLoja === 'sem' ? 'none' : 'block';
+                sb.classList.toggle('lg:hidden', d.layoutLoja === 'sem');
                 fl.classList.toggle('lg:flex-row-reverse', d.layoutLoja === 'sidebar2');
                 fl.classList.toggle('lg:flex-row', d.layoutLoja !== 'sidebar2');
             }
@@ -630,23 +669,23 @@
             if (!box) return;
             if (lista.length === 0) {
                 box.innerHTML = `
-                    <label class="flex items-center justify-between p-3 border-2 border-blue-600 bg-blue-50/40 rounded-xl cursor-pointer">
-                        <span class="flex items-center gap-2 font-bold text-slate-800"><input type="radio" name="radio_frete" checked onchange="selecionarFrete('entrega', 'PH Entrega Expressa', 7.90)" class="accent-blue-900"> PH Entrega Expressa (até 4 dias úteis)</span>
-                        <strong class="text-blue-900 font-black">R$ 7,90</strong>
+                    <label class="flex items-center justify-between gap-2 p-3 border-2 border-blue-600 bg-blue-50/40 rounded-xl cursor-pointer">
+                        <span class="flex items-center gap-2 font-bold text-slate-800"><input type="radio" name="radio_frete" checked onchange="selecionarFrete('entrega', 'PH Entrega Expressa', 7.90)" class="accent-blue-900 shrink-0"> PH Entrega Expressa (até 4 dias úteis)</span>
+                        <strong class="text-blue-900 font-black shrink-0">R$ 7,90</strong>
                     </label>
-                    <label class="flex items-center justify-between p-3 border border-slate-200 rounded-xl cursor-pointer hover:border-blue-400">
-                        <span class="flex items-center gap-2 font-bold text-slate-800"><input type="radio" name="radio_frete" onchange="selecionarFrete('entrega', 'Combinar Motoboy / Correios no WhatsApp', 0)" class="accent-blue-900"> Combinar Motoboy / Correios via WhatsApp</span>
-                        <strong class="text-emerald-700 font-black">A combinar</strong>
+                    <label class="flex items-center justify-between gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer hover:border-blue-400">
+                        <span class="flex items-center gap-2 font-bold text-slate-800"><input type="radio" name="radio_frete" onchange="selecionarFrete('entrega', 'Combinar Motoboy / Correios no WhatsApp', 0)" class="accent-blue-900 shrink-0"> Combinar Motoboy / Correios via WhatsApp</span>
+                        <strong class="text-emerald-700 font-black shrink-0">A combinar</strong>
                     </label>`;
                 return;
             }
             box.innerHTML = lista.map((e, i) => `
-                <label class="flex items-center justify-between p-3 border ${i===0?'border-2 border-blue-600 bg-blue-50/40':'border-slate-200'} rounded-xl cursor-pointer">
+                <label class="flex items-center justify-between gap-2 p-3 border ${i===0?'border-2 border-blue-600 bg-blue-50/40':'border-slate-200'} rounded-xl cursor-pointer">
                     <span class="flex items-center gap-2 font-bold text-slate-800">
-                        <input type="radio" name="radio_frete" ${i===0?'checked':''} onchange="selecionarFrete('entrega', '${escapeAttr(e.empresa)}', ${parseFloat(e.valor||0)})" class="accent-blue-900">
+                        <input type="radio" name="radio_frete" ${i===0?'checked':''} onchange="selecionarFrete('entrega', '${escapeAttr(e.empresa)}', ${parseFloat(e.valor||0)})" class="accent-blue-900 shrink-0">
                         ${escapeAttr(e.empresa)} ${e.prazo ? `(${escapeAttr(e.prazo)} dias úteis)` : ''}
                     </span>
-                    <strong class="text-blue-900 font-black">${parseFloat(e.valor||0) === 0 ? 'Grátis / A combinar' : `R$ ${parseFloat(e.valor||0).toFixed(2)}`}</strong>
+                    <strong class="text-blue-900 font-black shrink-0">${parseFloat(e.valor||0) === 0 ? 'Grátis / A combinar' : `R$ ${parseFloat(e.valor||0).toFixed(2)}`}</strong>
                 </label>`).join('');
             if (opcaoFreteSelecionada.tipo === 'entrega') {
                 opcaoFreteSelecionada = { tipo: 'entrega', nome: lista[0].empresa, valor: parseFloat(lista[0].valor || 0) };
@@ -660,25 +699,25 @@
             if (!box) return;
             if (lista.length === 0) {
                 box.innerHTML = `
-                    <label class="flex items-center justify-between p-3 border-2 border-emerald-500 bg-emerald-50/50 rounded-xl cursor-pointer">
+                    <label class="flex items-center justify-between gap-2 p-3 border-2 border-emerald-500 bg-emerald-50/50 rounded-xl cursor-pointer">
                         <div>
-                            <span class="flex items-center gap-2 font-black text-emerald-950"><input type="radio" name="radio_balcao" checked onchange="selecionarFrete('balcao', 'PHSUBLIME Seropédica', 0)" class="accent-emerald-700"> PHSUBLIME Seropédica (Balcão Presencial)</span>
+                            <span class="flex items-center gap-2 font-black text-emerald-950"><input type="radio" name="radio_balcao" checked onchange="selecionarFrete('balcao', 'PHSUBLIME Seropédica', 0)" class="accent-emerald-700 shrink-0"> PHSUBLIME Seropédica (Balcão Presencial)</span>
                             <span class="text-[11px] text-slate-600 block pl-5">Rua Marcílio Dias, nº 24 - Campo Lindo - Seropédica / RJ</span>
                         </div>
-                        <strong class="text-emerald-700 font-black uppercase">Grátis</strong>
+                        <strong class="text-emerald-700 font-black uppercase shrink-0">Grátis</strong>
                     </label>`;
                 return;
             }
             box.innerHTML = lista.map((b, i) => `
-                <label class="flex items-center justify-between p-3 border ${i===0?'border-2 border-emerald-500 bg-emerald-50/50':'border-slate-200'} rounded-xl cursor-pointer">
+                <label class="flex items-center justify-between gap-2 p-3 border ${i===0?'border-2 border-emerald-500 bg-emerald-50/50':'border-slate-200'} rounded-xl cursor-pointer">
                     <div>
                         <span class="flex items-center gap-2 font-black text-emerald-950">
-                            <input type="radio" name="radio_balcao" ${i===0?'checked':''} onchange="selecionarFrete('balcao', '${escapeAttr(b.nome)}', ${parseFloat(b.valor||0)})" class="accent-emerald-700">
+                            <input type="radio" name="radio_balcao" ${i===0?'checked':''} onchange="selecionarFrete('balcao', '${escapeAttr(b.nome)}', ${parseFloat(b.valor||0)})" class="accent-emerald-700 shrink-0">
                             ${escapeAttr(b.nome)} (${escapeAttr(b.cidade)}/${escapeAttr(b.uf)})
                         </span>
                         <span class="text-[11px] text-slate-600 block pl-5">${escapeAttr(b.endereco || '')} ${b.atendimento ? '| ' + escapeAttr(b.atendimento) : ''}</span>
                     </div>
-                    <strong class="text-emerald-700 font-black uppercase">${parseFloat(b.valor||0) === 0 ? 'Grátis' : `R$ ${parseFloat(b.valor||0).toFixed(2)}`}</strong>
+                    <strong class="text-emerald-700 font-black uppercase shrink-0">${parseFloat(b.valor||0) === 0 ? 'Grátis' : `R$ ${parseFloat(b.valor||0).toFixed(2)}`}</strong>
                 </label>`).join('');
         });
 
@@ -823,11 +862,12 @@
             const c = document.getElementById('container-produtos-destaque-row'); if (!c) return;
             const btnTxt = escapeAttr(configLojaAdmin.btnTexto || 'COMPRAR'); c.innerHTML = '';
             catalogoEstoque.slice(0, 4).forEach(it => {
-                c.innerHTML += `<div class="bg-white rounded-xl p-3 border flex flex-col justify-between shadow-sm"><div class="w-full h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')"><img referrerpolicy="no-referrer" src="${escapeAttr(it.imagem || 'https://placehold.co/150')}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'"></div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between pt-2 border-t mt-2"><strong class="text-red-600 font-black text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2.5 py-1 rounded">${btnTxt}</button></div></div>`;
+                c.innerHTML += `<div class="bg-white rounded-xl p-2.5 sm:p-3 border flex flex-col justify-between shadow-sm min-w-0"><div class="w-full h-28 sm:h-32 bg-slate-50 rounded flex items-center justify-center p-1 mb-2 cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')"><img referrerpolicy="no-referrer" src="${escapeAttr(it.imagem || 'https://placehold.co/150')}" class="h-full object-contain" onerror="this.outerHTML='<i class=\\'fa-solid fa-box-open text-3xl text-blue-900/30\\'></i>'"></div><h4 class="font-black text-blue-900 text-[11px] truncate cursor-pointer" onclick="abrirModalDetalhes('${escapeAttr(it.id)}')">${escapeAttr(it.nome)}</h4><div class="flex items-center justify-between gap-1 pt-2 border-t mt-2 flex-wrap"><strong class="text-red-600 font-black text-xs sm:text-sm">R$ ${parseFloat(it.preco || 0).toFixed(2)}</strong><button onclick="adicionarAoCarrinho('${escapeAttr(it.id)}')" class="btn-comprar-custom text-white font-black text-[10px] px-2 py-1 rounded">${btnTxt}</button></div></div>`;
             });
         }
 
         function filtrarCategoria(cat) {
+            abrirSidebarMobile(false);
             categoriaFiltro = (cat || '').toLowerCase(); paginaAtual = 1;
             const inputBusca = document.getElementById('input-busca-catalogo'); if (inputBusca) inputBusca.value = '';
             const bread = document.getElementById('txt-breadcrumb-categoria'), tituloCat = document.getElementById('txt-titulo-categoria-atual');
@@ -879,7 +919,7 @@
                 const htmlPrecoDe = precoDe ? `<span class="text-[11px] text-slate-400 line-through block">de: R$ ${precoDe.toFixed(2)} por:</span>` : `<span class="text-[10px] text-slate-400 block">a partir de:</span>`;
                 const linkGabarito = escapeAttr(item.gabarito || GABARITO_PADRAO);
                 const card = document.createElement('div');
-                card.className = "bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between";
+                card.className = "bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between min-w-0";
                 card.innerHTML = `<div class="space-y-2"><div class="w-full h-44 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center p-1 cursor-pointer overflow-hidden" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${htmlImagem}</div><span class="bg-blue-100 text-blue-900 text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block">${escapeAttr(item.categoria || 'Geral')}</span><h4 class="text-xs font-black text-blue-900 font-heading leading-snug line-clamp-2 cursor-pointer hover:text-blue-700 text-center" onclick="abrirModalDetalhes('${escapeAttr(item.id)}')">${escapeAttr(item.nome)}</h4><div class="text-center">${htmlPrecoDe}</div></div><div class="pt-2 border-t border-slate-100 space-y-2"><div class="text-center"><strong class="text-red-600 font-black text-lg">R$ ${preco.toFixed(2)}</strong></div><div class="grid grid-cols-2 gap-2"><a href="${linkGabarito}" target="_blank" download class="btn-gabarito text-[11px] py-2 rounded-lg font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-download"></i> Gabarito</a><button onclick="adicionarAoCarrinho('${escapeAttr(item.id)}')" class="btn-comprar-custom text-white font-black text-[11px] py-2 rounded-lg shadow uppercase flex items-center justify-center gap-1">${btnTxt}</button></div></div>`;
                 container.appendChild(card);
             });
@@ -924,11 +964,12 @@
             const box = document.getElementById('conteudo-carrinho-lateral'), totalEl = document.getElementById('cart-drawer-total'); if (!box) return;
             if (carrinho.length === 0) { box.innerHTML = `<p class="text-slate-400 text-center py-10">Seu carrinho está vazio.</p>`; if (totalEl) totalEl.innerText = 'R$ 0,00'; return; }
             let html = '', soma = 0;
-            carrinho.forEach((it, idx) => { const sub = it.preco * it.qtd; soma += sub; html += `<div class="pt-3 flex items-center justify-between gap-2"><div class="flex-1"><strong class="block text-white truncate max-w-[180px]">${escapeAttr(it.nome)}</strong><span class="text-slate-400">${it.qtd}x R$ ${it.preco.toFixed(2)} = <b class="text-emerald-400">R$ ${sub.toFixed(2)}</b></span></div><button onclick="removerDoCarrinho(${idx})" class="text-red-400 hover:text-red-300 px-2 py-1 font-bold">✕</button></div>`; });
+            carrinho.forEach((it, idx) => { const sub = it.preco * it.qtd; soma += sub; html += `<div class="pt-3 flex items-center justify-between gap-2"><div class="flex-1 min-w-0"><strong class="block text-white truncate">${escapeAttr(it.nome)}</strong><span class="text-slate-400">${it.qtd}x R$ ${it.preco.toFixed(2)} = <b class="text-emerald-400">R$ ${sub.toFixed(2)}</b></span></div><button onclick="removerDoCarrinho(${idx})" class="text-red-400 hover:text-red-300 px-2 py-1 font-bold shrink-0">✕</button></div>`; });
             box.innerHTML = html; if (totalEl) totalEl.innerText = `R$ ${soma.toFixed(2)}`;
         }
 
         function alternarAba(aba) {
+            abrirSidebarMobile(false);
             document.getElementById('secao-catalogo').classList.toggle('hidden', aba !== 'catalogo');
             document.getElementById('secao-carrinho').classList.toggle('hidden', aba !== 'carrinho');
             document.getElementById('secao-pagina-extra').classList.toggle('hidden', aba !== 'pagina-extra');
@@ -938,14 +979,47 @@
         function removerDoCarrinho(idx) { carrinho.splice(idx, 1); salvarCarrinho(); renderizarCarrinho(); }
 
         function renderizarCarrinho() {
-            const msgVazio = document.getElementById('carrinho-vazio-msg'), boxConteudo = document.getElementById('carrinho-conteudo-box'), tabela = document.getElementById('tabela-itens-carrinho');
-            if (!tabela) return;
+            const msgVazio = document.getElementById('carrinho-vazio-msg'), boxConteudo = document.getElementById('carrinho-conteudo-box'), tabela = document.getElementById('tabela-itens-carrinho'), listaMobile = document.getElementById('lista-itens-carrinho-mobile');
+            if (!tabela && !listaMobile) return;
             if (carrinho.length === 0) { msgVazio.classList.remove('hidden'); boxConteudo.classList.add('hidden'); return; }
-            msgVazio.classList.add('hidden'); boxConteudo.classList.remove('hidden'); tabela.innerHTML = '';
+            msgVazio.classList.add('hidden'); boxConteudo.classList.remove('hidden');
+            if (tabela) tabela.innerHTML = '';
+            if (listaMobile) listaMobile.innerHTML = '';
+
             let subtotalGeral = 0;
             carrinho.forEach((item, idx) => {
                 const sub = item.preco * item.qtd; subtotalGeral += sub;
-                tabela.innerHTML += `<tr><td class="py-3 px-4"><div class="flex items-center gap-3"><img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-10 h-10 object-contain rounded border bg-white p-0.5" onerror="this.style.display='none'"><div><strong class="font-bold text-slate-800 block">${escapeAttr(item.nome)}</strong><span class="text-[10px] text-slate-400">R$ ${item.preco.toFixed(2)} un.</span></div></div></td><td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td><td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1 bg-blue-900 text-amber-300 font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> Anexar Arte</button></td><td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td><td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td></tr>`;
+
+                if (tabela) {
+                    tabela.innerHTML += `<tr><td class="py-3 px-4"><div class="flex items-center gap-3"><img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-10 h-10 object-contain rounded border bg-white p-0.5" onerror="this.style.display='none'"><div><strong class="font-bold text-slate-800 block">${escapeAttr(item.nome)}</strong><span class="text-[10px] text-slate-400">R$ ${item.preco.toFixed(2)} un.</span></div></div></td><td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td><td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1 bg-blue-900 text-amber-300 font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> Anexar Arte</button></td><td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td><td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td></tr>`;
+                }
+
+                if (listaMobile) {
+                    listaMobile.innerHTML += `
+                        <div class="p-3.5 space-y-3 text-xs">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img referrerpolicy="no-referrer" src="${escapeAttr(item.imagem || '')}" class="w-12 h-12 object-contain rounded-lg border bg-white p-0.5 shrink-0" onerror="this.style.display='none'">
+                                    <div class="min-w-0">
+                                        <strong class="font-bold text-slate-800 block leading-snug break-words">${escapeAttr(item.nome)}</strong>
+                                        <span class="text-[11px] text-slate-500">R$ ${item.preco.toFixed(2)} un.</span>
+                                    </div>
+                                </div>
+                                <button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-black px-2 py-1 bg-red-50 rounded-lg shrink-0">✕</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-7 h-7 bg-slate-200 text-slate-800 rounded-lg font-black">-</button>
+                                    <span class="w-7 text-center font-black text-sm">${item.qtd}</span>
+                                    <button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-7 h-7 bg-slate-200 text-slate-800 rounded-lg font-black">+</button>
+                                </div>
+                                <button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 bg-blue-900 text-amber-300 font-bold rounded-lg text-[11px] flex items-center gap-1">
+                                    <i class="fa-solid fa-paperclip"></i> Anexar Arte
+                                </button>
+                                <strong class="font-black text-emerald-700 text-sm">R$ ${sub.toFixed(2)}</strong>
+                            </div>
+                        </div>`;
+                }
             });
             const valorDesconto = subtotalGeral * (descontoCupomPorcentagem / 100);
             const baseAntesTaxa = Math.max(0, subtotalGeral - valorDesconto + opcaoFreteSelecionada.valor);
@@ -1036,11 +1110,11 @@
             if (btn) {
                 btn.disabled = false;
                 if (ehPix) {
-                    btn.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide';
-                    btn.innerHTML = '<i class="fa-brands fa-whatsapp text-xl"></i> FINALIZAR PEDIDO VIA WHATSAPP 🚀';
+                    btn.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm py-4 px-3 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-center';
+                    btn.innerHTML = '<i class="fa-brands fa-whatsapp text-xl shrink-0"></i> <span>FINALIZAR PEDIDO VIA WHATSAPP 🚀</span>';
                 } else {
-                    btn.className = 'w-full bg-sky-600 hover:bg-sky-500 text-white font-black text-sm py-4 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide';
-                    btn.innerHTML = '<i class="fa-solid fa-credit-card text-xl"></i> PAGAR COM MERCADO PAGO (ATÉ 12X) 💳';
+                    btn.className = 'w-full bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm py-4 px-3 rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-center';
+                    btn.innerHTML = '<i class="fa-solid fa-credit-card text-xl shrink-0"></i> <span>PAGAR COM MERCADO PAGO (ATÉ 12X) 💳</span>';
                 }
             }
             renderizarCarrinho();
