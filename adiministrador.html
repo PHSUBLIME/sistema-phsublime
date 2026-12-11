@@ -280,10 +280,11 @@
                             <label class="flex items-center gap-2 font-semibold pt-4"><input type="checkbox" id="pf-add-arq"> Adicionar arquivos</label>
                             <label class="flex items-center gap-2 font-semibold pt-4"><input type="checkbox" id="pf-sem-anexo"> Sem Anexo</label>
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
                             <div><label class="font-semibold block mb-1">Qtde Mínima:</label><input type="number" id="pf-qtd-min" placeholder="Mínima" class="w-full p-2 border rounded"></div>
                             <div><label class="font-semibold block mb-1">Qtde Máxima:</label><input type="number" id="pf-qtd-max" placeholder="Máxima" class="w-full p-2 border rounded"></div>
                             <div><label class="font-semibold block mb-1">Desenvolvimento Arte R$:</label><input type="number" step="0.01" id="pf-arte-val" value="0.00" class="w-full p-2 border rounded"></div>
+                            <div><label class="font-semibold block mb-1">Prazo Arte (dias úteis):</label><input type="number" min="0" id="pf-arte-prazo" value="0" class="w-full p-2 border rounded"></div>
                             <div><label class="font-semibold block mb-1">Recebimento de arquivos:</label><select id="pf-receb-arq" class="w-full p-2 border rounded bg-white"><option>Padrão</option><option>Opcional</option><option>Não enviar</option></select></div>
                             <div><label class="font-semibold block mb-1">Produção Express R$:</label><input type="number" step="0.01" id="pf-express-val" value="0.00" class="w-full p-2 border rounded"></div>
                         </div>
@@ -655,6 +656,7 @@
                 if(it.servicosTexto)det.push(`Serv.: ${it.servicosTexto}`);
                 if(it.prazoTexto)det.push(`Prev.: ${it.prazoTexto}`);
                 if(it.arquivoNome)det.push(`<span class="text-emerald-700 font-bold">Arte: ${it.arquivoNome}</span>`);
+                if(it.briefingArte)det.push(`<span class="text-purple-800 font-bold">Briefing da Arte: ${it.briefingArte}</span>`);
                 if(it.observacaoItem)det.push(`<span class="text-amber-700">Obs: ${it.observacaoItem}</span>`);
                 return`<div class="p-2.5 bg-slate-50 border rounded space-y-1"><div class="flex justify-between"><span><b>${it.nome}</b> (${it.qtd}x)</span><b>R$ ${(it.preco*it.qtd).toFixed(2)}</b></div>${det.length?`<div class="text-[11px] text-slate-600">${det.join(' | ')}</div>`:''}</div>`;
             }).join('')+(p.observacao?`<div class="p-2 bg-amber-50 border border-amber-200 rounded"><b>Observação Geral:</b> ${p.observacao}</div>`:'');
@@ -964,6 +966,7 @@
             document.getElementById('pf-qtd-min').value=p?(p.qtdMin||p.qtdMinima||''):'';
             document.getElementById('pf-qtd-max').value=p?(p.qtdMax||p.qtdMaxima||''):'';
             document.getElementById('pf-arte-val').value=p?(p.arteValor??'0.00'):'0.00';
+            document.getElementById('pf-arte-prazo').value=p?(p.artePrazo??0):0;
             document.getElementById('pf-receb-arq').value=p?(p.recebimentoArquivos||'Padrão'):'Padrão';
             document.getElementById('pf-express-val').value=p?(p.expressValor??'0.00'):'0.00';
             document.getElementById('pf-variacoes').value=normTxt(p?(p.variacoesVinculadas||p.variacoes):'');
@@ -1042,7 +1045,7 @@
                 acabamentosObrig:acabObrigTxt,acabamentosOpc:acabOpcTxt,acabamentosGrupo:acabGrupoTxt,acabGrupo:acabGrupoTxt,
                 validade:document.getElementById('pf-validade').value,adicionarArquivos:document.getElementById('pf-add-arq').checked,semAnexo:document.getElementById('pf-sem-anexo').checked,
                 qtdMinima:qMin,qtdMaxima:qMax,qtdMin:parseInt(qMin||1),qtdMax:parseInt(qMax||0),
-                arteValor:parseFloat(document.getElementById('pf-arte-val').value||0),recebimentoArquivos:document.getElementById('pf-receb-arq').value,expressValor:parseFloat(document.getElementById('pf-express-val').value||0),
+                arteValor:parseFloat(document.getElementById('pf-arte-val').value||0),artePrazo:parseInt(document.getElementById('pf-arte-prazo').value||0),recebimentoArquivos:document.getElementById('pf-receb-arq').value,expressValor:parseFloat(document.getElementById('pf-express-val').value||0),
                 variacoes:varTxt,variacoesVinculadas:varTxt,gtin:document.getElementById('pf-gtin').value.trim(),marca:document.getElementById('pf-marca').value.trim(),
                 seoTitulo:document.getElementById('pf-seo-tit').value.trim(),seoKeywords:document.getElementById('pf-seo-key').value.trim(),seoDesc:document.getElementById('pf-seo-desc').value.trim(),
                 embalagem:document.getElementById('pf-embalagem').value,peso:parseFloat(document.getElementById('pf-peso').value||0),
