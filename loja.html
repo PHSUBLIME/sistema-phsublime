@@ -784,34 +784,38 @@
         </div>
     </div>
 
-    <!-- MODAL ANEXAR ARTE -->
-    <div id="modal-anexar-arquivos-item" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[1001] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl">
+    <!-- MODAL ANEXAR ARTE / BRIEFING CRIAÇÃO -->
+    <div id="modal-anexar-arquivos-item" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[1001] hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl my-6">
             <div class="flex items-center justify-between border-b pb-2">
-                <h3 class="text-base font-black text-blue-900 uppercase"><i class="fa-solid fa-paperclip text-amber-500 mr-1"></i> Anexar Arquivo de Impressão</h3>
+                <h3 id="titulo-modal-anexar-arte" class="text-base font-black text-blue-900 uppercase"><i class="fa-solid fa-paperclip text-amber-500 mr-1"></i> Anexar Arquivo de Impressão</h3>
                 <button type="button" onclick="fecharModalAnexarArquivos()" class="text-slate-400 hover:text-slate-700 font-bold text-base">✕</button>
             </div>
             <p id="txt-modal-anexar-produto-nome" class="text-slate-700 font-bold bg-slate-50 p-2.5 rounded-lg border"></p>
+            <div id="box-modal-briefing-arte" class="hidden space-y-1.5">
+                <label class="font-black text-purple-900 block">O que você deseja na sua arte? *</label>
+                <textarea id="anexo-briefing-arte" rows="4" placeholder="Escreva aqui os textos da arte (nome da empresa, WhatsApp, Instagram, endereço, promoções), cores desejadas e ideias de como quer o layout..." class="w-full p-2.5 border border-purple-300 rounded-lg bg-purple-50/30 focus:outline-none focus:border-purple-600"></textarea>
+            </div>
             <div class="space-y-3">
                 <div>
-                    <label class="font-bold text-slate-700 block mb-1">Arquivo Frente (PDF, CDR, JPG, PNG):</label>
+                    <label id="lbl-anexo-frente" class="font-bold text-slate-700 block mb-1">Arquivo Frente (PDF, CDR, JPG, PNG):</label>
                     <input type="file" id="anexo-file-frente" accept=".pdf,.jpg,.jpeg,.png,.cdr,.psd,.ai,.zip,.rar" class="w-full p-2 border rounded-lg bg-white">
                 </div>
-                <div>
+                <div id="box-anexo-verso">
                     <label class="font-bold text-slate-700 block mb-1">Arquivo Verso (opcional):</label>
                     <input type="file" id="anexo-file-verso" accept=".pdf,.jpg,.jpeg,.png,.cdr,.psd,.ai,.zip,.rar" class="w-full p-2 border rounded-lg bg-white">
                 </div>
                 <div>
-                    <label class="font-bold text-slate-700 block mb-1">Ou cole um Link do Drive / WeTransfer / Canva:</label>
+                    <label id="lbl-anexo-link" class="font-bold text-slate-700 block mb-1">Ou cole um Link do Drive / WeTransfer / Canva:</label>
                     <input type="url" id="anexo-link-drive" placeholder="https://drive.google.com/..." class="w-full p-2.5 border rounded-lg">
                 </div>
             </div>
-            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 p-2.5 rounded-lg">
+            <p id="txt-aviso-modal-anexo" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 p-2.5 rounded-lg">
                 Se o arquivo for pesado, confirme o nome/link aqui e envie também diretamente na conversa do WhatsApp ao finalizar o pedido.
             </p>
             <div class="flex justify-end gap-2 pt-2 border-t">
                 <button type="button" onclick="fecharModalAnexarArquivos()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancelar</button>
-                <button type="button" onclick="salvarAnexoSimples()" class="px-5 py-2 bg-[#08009C] text-white rounded-lg font-bold uppercase">Confirmar Anexo</button>
+                <button type="button" id="btn-confirmar-modal-anexo" onclick="salvarAnexoSimples()" class="px-5 py-2 bg-[#08009C] text-white rounded-lg font-bold uppercase">Confirmar Anexo</button>
             </div>
         </div>
     </div>
@@ -1293,6 +1297,7 @@
                     servicosAdd: normalizarListaTexto(d.servicosAdd),
                     variacoesVinculadas: normalizarListaTexto(d.variacoesVinculadas),
                     arteValor: parseFloat(d.arteValor || 0),
+                    artePrazo: parseInt(d.artePrazo ?? 0, 10) || 0,
                     expressValor: parseFloat(d.expressValor || 0),
                     semAnexo: !!d.semAnexo,
                     qtdMin: parseInt(d.qtdMin || 1),
@@ -1767,7 +1772,7 @@
                 if (enc) srvsLista.push({ nome: enc.nome, valor: parseFloat(enc.valor || 0), prazo: parseInt(enc.prazo || 0) });
                 else srvsLista.push({ nome, valor: 0, prazo: 0 });
             });
-            if (item.arteValor > 0 && !srvsLista.some(s => s.nome.toLowerCase().includes('arte'))) srvsLista.push({ nome: 'Desenvolvimento de Arte', valor: item.arteValor, prazo: 1 });
+            if (item.arteValor > 0 && !srvsLista.some(s => s.nome.toLowerCase().includes('arte'))) srvsLista.push({ nome: 'Desenvolvimento de Arte', valor: item.arteValor, prazo: parseInt(item.artePrazo ?? 0, 10) || 0 });
             if (item.expressValor > 0 && !srvsLista.some(s => s.nome.toLowerCase().includes('express'))) srvsLista.push({ nome: 'Produção Express', valor: item.expressValor, prazo: 0 });
 
             const boxSrv = document.getElementById('prod-box-servicos'), listSrv = document.getElementById('prod-lista-servicos');
@@ -1777,12 +1782,11 @@
                     <label class="flex items-center justify-between gap-2 p-2.5 border rounded-xl cursor-pointer hover:border-blue-500 bg-white">
                         <span class="flex items-center gap-2 font-bold text-slate-800">
                             <input type="checkbox" class="chk-srv-add accent-[#08009C]" value="${escapeAttr(sv.nome)}" data-valor="${sv.valor}" data-prazo="${sv.prazo}" onchange="recalcularTotalProdutoPagina()">
-                            <span>${escapeAttr(sv.nome)}</span>
+                            <span>${escapeAttr(sv.nome)}${sv.prazo > 0 ? `<small class="block text-[10px] text-amber-700 font-normal">+${sv.prazo} dia(s) útil(eis)</small>` : ''}</span>
                         </span>
                         <strong class="text-blue-900 font-black shrink-0">${sv.valor > 0 ? `+ R$ ${sv.valor.toFixed(2)}` : 'Grátis'}</strong>
                     </label>`).join('');
             } else { boxSrv.classList.add('hidden'); listSrv.innerHTML = ''; }
-
             recalcularTotalProdutoPagina();
             if (!apenasAtualizarListas) alternarAba('produto');
         }
@@ -1885,7 +1889,8 @@
             const totalDias = diasBase + diasExtras;
             const dataPrev = somarDiasUteis(totalDias);
 
-            document.getElementById('prod-previsao-txt').innerText = `${prazoExib} — entrega estimada para ${dataPrev}`;
+            const prazoFinalExib = diasExtras > 0 ? `${totalDias} ${totalDias === 1 ? 'dia útil' : 'dias úteis'} (incl. +${diasExtras}d extras)` : prazoExib;
+            document.getElementById('prod-previsao-txt').innerText = `${prazoFinalExib} — entrega estimada para ${dataPrev}`;
             document.getElementById('prod-total-final-txt').innerText = `R$ ${totalFinal.toFixed(2)}`;
             document.getElementById('prod-resumo-detalhes').innerHTML = `
                 <div class="flex justify-between"><span>Base (${escapeAttr(detalheResumo || 'Item')}):</span><b>R$ ${baseTotal.toFixed(2)}</b></div>
@@ -1898,8 +1903,9 @@
                 qtdUnidadesCalc, detalheResumo,
                 acabamentosTexto: acabNomes.join(', '),
                 servicosTexto: srvNomes.join(', '),
+                temCriacaoArte: srvNomes.some(n => /arte|cria[çc]|design|layout/i.test(n)),
                 totalDias,
-prazoTexto: `${prazoExib} (Prev: ${dataPrev})`
+                prazoTexto: `${prazoFinalExib} (Prev: ${dataPrev})`
             };
         }
 
@@ -1941,6 +1947,8 @@ prazoTexto: `${prazoExib} (Prev: ${dataPrev})`
                 detalheResumo: calc.detalheResumo,
                 acabamentosTexto: calc.acabamentosTexto,
                 servicosTexto: calc.servicosTexto,
+                temCriacaoArte: calc.temCriacaoArte,
+                briefingArte: '',
                 diasProducao: calc.totalDias,
 prazoTexto: calc.prazoTexto,
                 observacaoItem,
@@ -1972,12 +1980,20 @@ prazoTexto: calc.prazoTexto,
             let subtotalGeral = 0;
             carrinho.forEach((item, idx) => {
                 const sub = item.preco * item.qtd; subtotalGeral += sub;
+                const ehCriacao = !!(item.temCriacaoArte || /arte|cria[çc]|design|layout/i.test(item.servicosTexto || ''));
+                const jaPreenchido = ehCriacao ? !!(item.briefingArte || item.arquivoNome) : !!item.arquivoNome;
+                const clsBtnArte = jaPreenchido ? 'bg-emerald-600 text-white' : (ehCriacao ? 'bg-purple-700 hover:bg-purple-600 text-amber-300' : 'bg-blue-900 text-amber-300');
+                const txtBtnArte = ehCriacao
+                    ? (jaPreenchido ? '<i class="fa-solid fa-pen-ruler"></i> Editar Dados da Arte' : '<i class="fa-solid fa-wand-magic-sparkles"></i> Descrever Arte / Logo')
+                    : (jaPreenchido ? '<i class="fa-solid fa-paperclip"></i> Alterar Arte' : '<i class="fa-solid fa-paperclip"></i> Anexar Arte');
+
                 const infoExtras = [
                     item.identificacao ? `<span class="text-blue-800 font-bold block">Ident.: ${escapeAttr(item.identificacao)}</span>` : '',
                     item.detalheResumo ? `<span class="text-slate-600 block">${escapeAttr(item.detalheResumo)}</span>` : '',
                     item.acabamentosTexto ? `<span class="text-slate-500 block">Acab.: ${escapeAttr(item.acabamentosTexto)}</span>` : '',
                     item.servicosTexto ? `<span class="text-slate-500 block">Serv.: ${escapeAttr(item.servicosTexto)}</span>` : '',
                     item.prazoTexto ? `<span class="text-amber-700 font-semibold block">Prev.: ${escapeAttr(item.prazoTexto)}</span>` : '',
+                    item.briefingArte ? `<span class="text-purple-800 font-bold block"><i class="fa-solid fa-pen-ruler"></i> Ideia da Arte: ${escapeAttr(item.briefingArte)}</span>` : '',
                     item.arquivoNome ? `<span class="text-emerald-700 font-bold block"><i class="fa-solid fa-check-circle"></i> ${escapeAttr(item.arquivoNome)}</span>` : ''
                 ].filter(Boolean).join('');
 
@@ -1994,7 +2010,7 @@ prazoTexto: calc.prazoTexto,
                             </div>
                         </td>
                         <td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd - 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">-</button><span class="w-8 text-center font-bold">${item.qtd}</span><button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-6 h-6 bg-slate-200 text-slate-700 rounded font-bold">+</button></div></td>
-                        <td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 ${item.arquivoNome ? 'bg-emerald-600 text-white' : 'bg-blue-900 text-amber-300'} font-bold rounded text-[10px]"><i class="fa-solid fa-paperclip"></i> ${item.arquivoNome ? 'Alterar Arte' : 'Anexar Arte'}</button></td>
+                        <td class="py-3 px-4 text-center"><button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 ${clsBtnArte} font-bold rounded text-[10px]">${txtBtnArte}</button></td>
                         <td class="py-3 px-4 text-right font-black text-emerald-700">R$ ${sub.toFixed(2)}</td>
                         <td class="py-3 px-4 text-center"><button onclick="removerDoCarrinho(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button></td>
                     </tr>`;
@@ -2020,8 +2036,8 @@ prazoTexto: calc.prazoTexto,
                                     <span class="w-7 text-center font-black text-sm">${item.qtd}</span>
                                     <button onclick="alterarQtdCarrinho(${idx}, ${item.qtd + 1})" class="w-7 h-7 bg-slate-200 text-slate-800 rounded-lg font-black">+</button>
                                 </div>
-                                <button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 ${item.arquivoNome ? 'bg-emerald-600 text-white' : 'bg-blue-900 text-amber-300'} font-bold rounded-lg text-[11px] flex items-center gap-1">
-                                    <i class="fa-solid fa-paperclip"></i> ${item.arquivoNome ? 'Arte Anexada' : 'Anexar Arte'}
+                                <button onclick="abrirModalAnexarArquivos(${idx})" class="px-2.5 py-1.5 ${clsBtnArte} font-bold rounded-lg text-[11px] flex items-center gap-1">
+                                    ${txtBtnArte}
                                 </button>
                                 <strong class="font-black text-emerald-700 text-sm">R$ ${sub.toFixed(2)}</strong>
                             </div>
@@ -2137,19 +2153,62 @@ prazoTexto: calc.prazoTexto,
         function abrirModalAnexarArquivos(idx) {
             itemAnexoIdCorrente = idx;
             const item = carrinho[idx];
+            const ehCriacao = !!(item && (item.temCriacaoArte || /arte|cria[çc]|design|layout/i.test(item.servicosTexto || '')));
+
             document.getElementById('txt-modal-anexar-produto-nome').innerText = item ? `${item.nome}${item.identificacao ? ' — ' + item.identificacao : ''}` : '';
             document.getElementById('anexo-file-frente').value = '';
             document.getElementById('anexo-file-verso').value = '';
             document.getElementById('anexo-link-drive').value = item?.arquivoLink || '';
+            document.getElementById('anexo-briefing-arte').value = item?.briefingArte || '';
+
+            document.getElementById('box-modal-briefing-arte').classList.toggle('hidden', !ehCriacao);
+            document.getElementById('box-anexo-verso').classList.toggle('hidden', ehCriacao);
+
+            if (ehCriacao) {
+                document.getElementById('titulo-modal-anexar-arte').innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-purple-600 mr-1"></i> Dados para Criação da Arte';
+                document.getElementById('lbl-anexo-frente').innerText = 'Enviar Logomarca ou Foto de Referência (opcional):';
+                document.getElementById('lbl-anexo-link').innerText = 'Ou cole o Link da Logomarca / Referência (Drive, Canva):';
+                document.getElementById('txt-aviso-modal-anexo').innerText = 'Se você anexou uma logomarca ou imagem de referência, envie ela também na conversa do WhatsApp ao finalizar o pedido.';
+                document.getElementById('btn-confirmar-modal-anexo').innerText = 'Salvar Dados da Arte ✓';
+            } else {
+                document.getElementById('titulo-modal-anexar-arte').innerHTML = '<i class="fa-solid fa-paperclip text-amber-500 mr-1"></i> Anexar Arquivo de Impressão';
+                document.getElementById('lbl-anexo-frente').innerText = 'Arquivo Frente (PDF, CDR, JPG, PNG):';
+                document.getElementById('lbl-anexo-link').innerText = 'Ou cole um Link do Drive / WeTransfer / Canva:';
+                document.getElementById('txt-aviso-modal-anexo').innerText = 'Se o arquivo for pesado, confirme o nome/link aqui e envie também diretamente na conversa do WhatsApp ao finalizar o pedido.';
+                document.getElementById('btn-confirmar-modal-anexo').innerText = 'Confirmar Anexo';
+            }
+
             document.getElementById('modal-anexar-arquivos-item').classList.remove('hidden');
         }
         function fecharModalAnexarArquivos() { document.getElementById('modal-anexar-arquivos-item').classList.add('hidden'); }
         function salvarAnexoSimples() {
             if (itemAnexoIdCorrente === null || !carrinho[itemAnexoIdCorrente]) return fecharModalAnexarArquivos();
+            const item = carrinho[itemAnexoIdCorrente];
+            const ehCriacao = !!(item.temCriacaoArte || /arte|cria[çc]|design|layout/i.test(item.servicosTexto || ''));
             const fFrente = document.getElementById('anexo-file-frente')?.files?.[0]?.name || '';
             const fVerso = document.getElementById('anexo-file-verso')?.files?.[0]?.name || '';
             const linkDrive = (document.getElementById('anexo-link-drive')?.value || '').trim();
+            const briefing = (document.getElementById('anexo-briefing-arte')?.value || '').trim();
+
             const partes = [];
+            if (ehCriacao) {
+                if (fFrente) partes.push(`Logo/Ref.: ${fFrente}`);
+                if (linkDrive) partes.push(`Link: ${linkDrive}`);
+                const arquivoFinal = partes.length > 0 ? partes.join(' | ') : (item.arquivoNome || '');
+                if (!briefing && !arquivoFinal) {
+                    alert('Descreva o que você deseja na arte ou envie sua logomarca / link de referência.');
+                    return;
+                }
+                item.briefingArte = briefing;
+                item.arquivoNome = arquivoFinal;
+                item.arquivoLink = linkDrive;
+                salvarCarrinho();
+                renderizarCarrinho();
+                mostrarToast("Dados da arte salvos com sucesso!");
+                fecharModalAnexarArquivos();
+                return;
+            }
+
             if (fFrente) partes.push(`Frente: ${fFrente}`);
             if (fVerso) partes.push(`Verso: ${fVerso}`);
             if (linkDrive) partes.push(`Link: ${linkDrive}`);
@@ -2157,8 +2216,8 @@ prazoTexto: calc.prazoTexto,
                 alert('Selecione pelo menos um arquivo ou informe o link da arte.');
                 return;
             }
-            carrinho[itemAnexoIdCorrente].arquivoNome = partes.join(' | ');
-            carrinho[itemAnexoIdCorrente].arquivoLink = linkDrive;
+            item.arquivoNome = partes.join(' | ');
+            item.arquivoLink = linkDrive;
             salvarCarrinho();
             renderizarCarrinho();
             mostrarToast("Arte registrada! Envie também no WhatsApp ao finalizar.");
@@ -2310,6 +2369,7 @@ prazoTexto: calc.prazoTexto,
                 if (it.servicosTexto) msg += `   🛠️ Serviços: ${it.servicosTexto}\n`;
                 if (it.prazoTexto) msg += `   ⏱️ Previsão: ${it.prazoTexto}\n`;
                 if (it.arquivoNome) msg += `   📎 Arte: ${it.arquivoNome}\n`;
+                if (it.briefingArte) msg += `   🎨 Ideia da Arte: ${it.briefingArte}\n`;
                 if (it.observacaoItem) msg += `   📝 Obs item: ${it.observacaoItem}\n`;
             });
             msg += `\n🚚 *Frete:* R$ ${opcaoFreteSelecionada.valor.toFixed(2)}\n💰 *TOTAL DO PEDIDO: R$ ${total.toFixed(2)}*`;
