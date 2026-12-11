@@ -147,11 +147,6 @@
                 </button>
                 <div id="container-menu-categorias-topo" class="flex-1 flex items-center text-[10px] sm:text-xs overflow-x-auto no-scrollbar whitespace-nowrap">
                     <button onclick="filtrarCategoria('')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 text-amber-300 border-b-2 border-amber-400 transition-all shrink-0">INÍCIO</button>
-                    <button onclick="filtrarCategoria('tubete')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">BANNER COM TUBETE</button>
-                    <button onclick="filtrarCategoria('cartao')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">CARTÃO DE VISITA</button>
-                    <button onclick="filtrarCategoria('folheto')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">FOLHETOS & FLYERS</button>
-                    <button onclick="filtrarCategoria('adesivo')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">ADESIVOS</button>
-                    <button onclick="filtrarCategoria('copo')" class="px-3 sm:px-4 py-2.5 hover:bg-blue-800 hover:text-amber-300 transition-all shrink-0">CANECAS & COPOS</button>
                 </div>
                 <div class="hidden lg:flex items-center gap-2 text-[11px] text-amber-300 font-semibold px-2 shrink-0">
                     <i class="fa-regular fa-clock"></i>
@@ -1339,14 +1334,7 @@
         function renderizarMenusCategorias(filtroTexto = '') {
             const sbTodas = document.getElementById('lista-todas-categorias-sidebar'), sbMaisVend = document.getElementById('lista-mais-vendidos-sidebar'), termo = filtroTexto.toLowerCase().trim();
             if (sbMaisVend) {
-                const padraoMV = [
-                    { k: 'tubete', n: 'Banner com tubete', tag: 'PROMOÇÃO', cls: 'tag-promocao' },
-                    { k: 'artes', n: 'ARTES', tag: 'PROMOÇÃO', cls: 'tag-promocao' },
-                    { k: 'cartao', n: 'Cartão de Visita' }, { k: 'folheto', n: 'Folheto, Folder & Flyer' },
-                    { k: 'adesivo', n: 'Adesivo' }, { k: 'banner', n: 'Banner, Faixa, Lona & Painel' },
-                    { k: 'bloco', n: 'Blocos & Comandas' }, { k: 'bolsa', n: 'Bolsa em Tecido', tag: 'NOVO', cls: 'tag-novo' },
-                    { k: 'camisa', n: 'Camisa, Camiseta & Blusa' }, { k: 'copo', n: 'Canecas, Copos & Taças' }
-                ];
+               const padraoMV = [];
                 const extrasMV = categoriasFirebase.filter(c => c.maisVend).map(c => ({ k: c.nome, n: c.nome, tag: 'DESTAQUE', cls: 'tag-novo' }));
                 sbMaisVend.innerHTML = [...extrasMV, ...padraoMV].map(m => `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escJs(m.k)}')" class="px-4 py-2.5 hover:bg-blue-50 flex items-center justify-between"><span>${escapeAttr(m.n)}</span>${m.tag ? `<span class="${m.cls}">${m.tag}</span>` : `<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>`}</a></li>`).join('');
             }
@@ -1367,7 +1355,7 @@
                 }
             });
 
-            const categoriasFixas = ['Mochila Pirulito', 'Banner com tubete', 'ARTES', 'Cartão de Visita', 'Folheto, Folder e Flyer', 'Acrílico', 'Adesivo', 'Banner, Faixa, Lona e Painel', 'Blocos e Comandas', 'Canecas, Copos e Taças', 'DTF Transfer Digital', 'Raspadinha', 'Ventarola, Abanador e Leque'];
+            const categoriasFixas = [];
             const catsAdminPrincipais = categoriasFirebase.filter(c => !(c.pai || c.categoriaPai || '').trim()).map(c => (c.nome || '').trim()).filter(Boolean);
             const catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(Boolean);
             const todasCats = [...new Set([...catsAdminPrincipais, ...paisDeFilhos, ...categoriasFixas, ...catsProds])]
@@ -2844,7 +2832,6 @@ prazoTexto: calc.prazoTexto,
             renderizarBanners(); renderizarMiniBanners(); salvarCarrinho(); atualizarCatalogoUnificado();
             await restaurarSessaoCliente();
             await verificarRetornoMercadoPago();
-            await carregarProdutosSupabase();
         };
 
         // POPUP BONITO NO LUGAR DA CAIXA CINZA DO NAVEGADOR
