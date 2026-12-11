@@ -155,8 +155,8 @@
         <section id="secao-admin-produtos" class="hidden space-y-4">
             <div class="bg-white border rounded overflow-hidden text-xs"><button type="button" onclick="document.getElementById('box-prod-massa').classList.toggle('hidden')" class="w-full bg-slate-50 px-4 py-2.5 font-semibold flex justify-between"><span>Adicionar Produtos em Massa</span><i class="fa-solid fa-chevron-down"></i></button><div id="box-prod-massa" class="hidden p-4 border-t space-y-2"><button type="button" onclick="baixarModeloCsvProdutos()" class="text-red-600 font-bold underline">(Baixar Arquivo Base CSV)</button> <input type="file" id="file-csv-produtos" accept=".csv"><button type="button" onclick="importarCsvProdutos()" class="bg-[#0c4a6e] text-white px-3 py-1 rounded font-bold">Importar</button></div></div>
             <div class="bg-white border rounded overflow-hidden text-xs"><button type="button" onclick="document.getElementById('box-prod-precos-massa').classList.toggle('hidden')" class="w-full bg-slate-50 px-4 py-2.5 font-semibold flex justify-between"><span>Alterar Preços em Massa 🚀</span><i class="fa-solid fa-chevron-down"></i></button><div id="box-prod-precos-massa" class="hidden p-4 border-t flex flex-wrap items-center gap-3"><select id="massa-acao" class="p-1.5 border rounded"><option value="add">Adicionar (+)</option><option value="sub">Diminuir (-)</option></select><label><input type="checkbox" id="chk-massa-venda"> Preço de Venda %</label><input type="number" id="val-massa-venda" value="0" class="w-20 p-1.5 border rounded"><button type="button" onclick="aplicarReajustePrecosMassa()" class="bg-[#2563eb] text-white font-bold px-4 py-1.5 rounded">Alterar</button></div></div>
-            <div class="flex flex-wrap justify-between gap-3"><input type="text" id="busca-produto-admin" oninput="renderizarTabelaProdutosAdmin()" placeholder="Busca Avançada" class="px-3 py-1.5 border rounded text-xs w-64"><div class="flex flex-wrap gap-1.5 text-xs"><button onclick="mudarAbaAdmin('servicos-adicionais')" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">Serviços Adicionais</button><button onclick="mudarAbaAdmin('variacoes')" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">Variações</button><button onclick="exportarCsvProdutos()" class="bg-[#48B156] text-white font-bold px-3 py-1.5 rounded">Exportar</button><button onclick="abrirFormProdutoCompleto()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">+ Adicionar</button></div></div>
-            <div class="bg-white rounded border overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Produto</th><th class="p-3 w-36">Valor</th><th class="p-3 text-center w-36">Ações</th></tr></thead><tbody id="tabela-admin-produtos-body" class="divide-y"></tbody></table></div>
+            <div class="flex flex-wrap justify-between gap-3"><input type="text" id="busca-produto-admin" oninput="renderizarTabelaProdutosAdmin()" placeholder="Busca Avançada" class="px-3 py-1.5 border rounded text-xs w-64"><div class="flex flex-wrap gap-1.5 text-xs"><button onclick="apagarProdutosEmMassa()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded">Apagar Selecionados</button><button onclick="mudarAbaAdmin('servicos-adicionais')" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">Serviços Adicionais</button><button onclick="mudarAbaAdmin('variacoes')" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">Variações</button><button onclick="exportarCsvProdutos()" class="bg-[#48B156] text-white font-bold px-3 py-1.5 rounded">Exportar</button><button onclick="abrirFormProdutoCompleto()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">+ Adicionar</button></div></div>
+            <div class="bg-white rounded border overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3 w-10 text-center"><input type="checkbox" id="chk-todos-prods" onclick="document.querySelectorAll('.chk-del-prod').forEach(c=>c.checked=this.checked)" title="Selecionar todos"></th><th class="p-3">Produto</th><th class="p-3 w-36">Valor</th><th class="p-3 text-center w-36">Ações</th></tr></thead><tbody id="tabela-admin-produtos-body" class="divide-y"></tbody></table></div>
         </section>
 
         <!-- CADASTRO DE PRODUTO COMPLETO -->
@@ -841,12 +841,32 @@
         function renderizarTabelaProdutosAdmin(){
             const tb=document.getElementById('tabela-admin-produtos-body'),q=(document.getElementById('busca-produto-admin')?.value||'').toLowerCase();
             if(!tb)return;
+            const chkTodos=document.getElementById('chk-todos-prods');
+            if(chkTodos)chkTodos.checked=false;
             tb.innerHTML=adminProdutos.filter(p=>!q||(p.nome||'').toLowerCase().includes(q)).map(pr=>{
                 let valTxt=`R$ ${parseFloat(pr.preco||0).toFixed(2)}`;
                 if((pr.modoPreco||pr.outrosPrecos)==='Tabela por Quantidade')valTxt='<span class="text-blue-700 font-bold">Tabela Matriz</span>';
                 else if((pr.modoPreco||pr.outrosPrecos)==='Metro Quadrado (m²)')valTxt=`R$ ${parseFloat(pr.preco||0).toFixed(2)} / m²`;
-                return`<tr><td class="p-3"><div class="flex items-center gap-3"><img src="${pr.imagem||'https://placehold.co/50'}" class="w-12 h-12 object-contain border rounded"><div><span class="text-[10px] block">${pr.categoria||'Geral'}</span><b>${pr.nome}</b><span class="block text-[10px]">Ref: ${pr.ref||'---'}</span></div></div></td><td class="p-3 font-bold text-emerald-700">${valTxt}</td><td class="p-3 text-center space-x-1"><button onclick="abrirFormProdutoCompleto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600 font-bold">Editar</button><button onclick="duplicarProduto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600">Duplicar</button><button onclick="if(confirm('Apagar?'))db.collection('produtos').doc('${pr.id}').delete()" class="text-red-500">X</button></td></tr>`;
+                return`<tr><td class="p-3 text-center"><input type="checkbox" class="chk-del-prod" value="${pr.id}"></td><td class="p-3"><div class="flex items-center gap-3"><img src="${pr.imagem||'https://placehold.co/50'}" class="w-12 h-12 object-contain border rounded"><div><span class="text-[10px] block">${pr.categoria||'Geral'}</span><b>${pr.nome}</b><span class="block text-[10px]">Ref: ${pr.ref||'---'}</span></div></div></td><td class="p-3 font-bold text-emerald-700">${valTxt}</td><td class="p-3 text-center space-x-1"><button onclick="abrirFormProdutoCompleto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600 font-bold">Editar</button><button onclick="duplicarProduto('${pr.id}')" class="border px-2 py-1 rounded text-blue-600">Duplicar</button><button onclick="if(confirm('Apagar?'))db.collection('produtos').doc('${pr.id}').delete()" class="text-red-500">X</button></td></tr>`;
             }).join('');
+        }
+        async function apagarProdutosEmMassa(){
+            const ids=Array.from(document.querySelectorAll('.chk-del-prod:checked')).map(c=>c.value);
+            if(ids.length===0){alert("Marque pelo menos um produto na caixinha para apagar!");return;}
+            if(!confirm(`Tem certeza que deseja apagar ${ids.length} produto(s) selecionado(s)?`))return;
+            try{
+                for(let i=0;i<ids.length;i+=450){
+                    const batch=db.batch();
+                    ids.slice(i,i+450).forEach(id=>batch.delete(db.collection("produtos").doc(id)));
+                    await batch.commit();
+                }
+                const chkTodos=document.getElementById('chk-todos-prods');
+                if(chkTodos)chkTodos.checked=false;
+                alert(`${ids.length} produto(s) apagado(s) com sucesso!`);
+            }catch(err){
+                alert("Erro ao apagar: "+(err.message||err));
+            }
+        }
         }
         function uploadImgProdutoSlot(idx,inp){if(inp.files[0])comprimirOuLerArquivo(inp.files[0],700,d=>{pfImagensTemp[idx]=d;atualizarSlotImgUrl(idx,d);if(idx===0)document.getElementById('pf-img0-url').value='(Arquivo)';});}
         function atualizarSlotImgUrl(idx,u){pfImagensTemp[idx]=u;const im=document.getElementById(`prev-pf-img${idx}`),ic=document.getElementById(`ico-pf-img${idx}`);if(!im||!ic)return;if(u){im.src=u;im.classList.remove('hidden');ic.classList.add('hidden');}else{im.classList.add('hidden');ic.classList.remove('hidden');}}
