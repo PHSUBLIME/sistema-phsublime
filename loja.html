@@ -926,7 +926,7 @@
 
         let WHATSAPP_ATENDIMENTO = '5521986147221';
         let PIX_CHAVE_ATUAL = '58658668000100';
-        let configLojaAdmin = { btnTexto: 'COMPRAR 🚀', prodOrdenacao: 'A-Z' };
+        let configLojaAdmin = { btnTexto: 'COMPRAR 🚀', prodOrdenacao: 'A-Z', horarioLimiteArquivos: '18:00', trabalharFeriado: false, feriadosExtras: '' };
 
         const MAPA_PALAVRAS_CATEGORIA = {
             'tubete': ['tubete', 'banner com tubete'], 'artes': ['arte', 'artes', 'promoção', 'promocao'],
@@ -1060,6 +1060,10 @@
 
             renderizarProdutosDestaque();
             renderizarCatalogo();
+            calcularPrevisao();
+            if (produtoAtualPagina && !document.getElementById('secao-produto').classList.contains('hidden')) {
+                recalcularTotalProdutoPagina();
+            }
         });
 
         db.collection("banners").onSnapshot(snap => {
@@ -1538,12 +1542,71 @@
             return mDia ? Math.max(1, parseInt(mDia[1])) : 4;
         }
 
+        function calcularPascoa(ano) {
+            const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+            const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const mes = Math.floor((h + l - 7 * m + 114) / 31);
+            const dia = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(ano, mes - 1, dia);
+        }
+
+        function formatarDataDM(data) {
+            return String(data.getDate()).padStart(2, '0') + '/' + String(data.getMonth() + 1).padStart(2, '0');
+        }
+
+        function ehFeriado(data) {
+            if (configLojaAdmin.trabalharFeriado === true) return false;
+            const dm = formatarDataDM(data);
+            const dma = dm + '/' + data.getFullYear();
+
+            const fixos = ['01/01', '21/04', '23/04', '01/05', '07/09', '12/10', '02/11', '15/11', '20/11', '25/12'];
+            if (fixos.includes(dm)) return true;
+
+            const pascoa = calcularPascoa(data.getFullYear());
+            const deslocar = (dias) => {
+                const dt = new Date(pascoa);
+                dt.setDate(dt.getDate() + dias);
+                return formatarDataDM(dt);
+            };
+            const moveis = [deslocar(-48), deslocar(-47), deslocar(-2), deslocar(60)];
+            if (moveis.includes(dm)) return true;
+
+            const extras = String(configLojaAdmin.feriadosExtras || '').split(/[,;\s]+/).map(x => {
+                const p = x.trim().split('/');
+                if (p.length >= 2) return p[0].padStart(2, '0') + '/' + p[1].padStart(2, '0') + (p[2] ? '/' + p[2] : '');
+                return x.trim();
+            }).filter(Boolean);
+            return extras.includes(dm) || extras.includes(dma);
+        }
+
+        function ehDiaUtil(data) {
+            const diaSem = data.getDay();
+            if (diaSem === 0 || diaSem === 6) return false;
+            return !ehFeriado(data);
+        }
+
         function somarDiasUteis(dias) {
-            const d = new Date();
+            const agora = new Date();
+            const d = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+            const horario = String(configLojaAdmin.horarioLimiteArquivos || '18:00').split(':');
+            const limH = parseInt(horario[0], 10);
+            const limM = parseInt(horario[1], 10) || 0;
+            const hLim = isNaN(limH) ? 18 : limH;
+            const passouHorario = (agora.getHours() > hLim) || (agora.getHours() === hLim && agora.getMinutes() >= limM);
+
+            if (!ehDiaUtil(d) || passouHorario) {
+                do {
+                    d.setDate(d.getDate() + 1);
+                } while (!ehDiaUtil(d));
+            }
+
             let rest = Math.max(1, parseInt(dias || 1));
             while (rest > 0) {
                 d.setDate(d.getDate() + 1);
-                if (d.getDay() !== 0 && d.getDay() !== 6) rest--;
+                if (ehDiaUtil(d)) rest--;
             }
             return d.toLocaleDateString('pt-BR');
         }
@@ -1835,7 +1898,8 @@
                 qtdUnidadesCalc, detalheResumo,
                 acabamentosTexto: acabNomes.join(', '),
                 servicosTexto: srvNomes.join(', '),
-                prazoTexto: `${prazoExib} (Prev: ${dataPrev})`
+                totalDias,
+prazoTexto: `${prazoExib} (Prev: ${dataPrev})`
             };
         }
 
@@ -1877,7 +1941,8 @@
                 detalheResumo: calc.detalheResumo,
                 acabamentosTexto: calc.acabamentosTexto,
                 servicosTexto: calc.servicosTexto,
-                prazoTexto: calc.prazoTexto,
+                diasProducao: calc.totalDias,
+prazoTexto: calc.prazoTexto,
                 observacaoItem,
                 arquivoNome: ''
             });
@@ -1989,7 +2054,13 @@
             }
             calcularPrevisao();
         }
-       function calcularPrevisao() { const el = document.getElementById('txt-previsao-producao-data'); if (el) el.innerText = `4 dias úteis (${somarDiasUteis(4)})`; }
+       function calcularPrevisao() {
+            const el = document.getElementById('txt-previsao-producao-data');
+            if (!el) return;
+            const prazos = carrinho.map(it => parseInt(it.diasProducao || 0, 10) || (it.prazoTexto ? extrairDiasUteis(it.prazoTexto) : 4));
+            const dias = prazos.length > 0 ? Math.max(...prazos) : 4;
+            el.innerText = `${dias} ${dias === 1 ? 'dia útil' : 'dias úteis'} (${somarDiasUteis(dias)})`;
+        }
 
         async function aplicarCupomDesconto() {
             const codigo = (document.getElementById('input-cupom-carrinho').value || '').trim().toUpperCase(), msg = document.getElementById('msg-cupom-status');
