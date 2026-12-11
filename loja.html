@@ -2786,6 +2786,46 @@ prazoTexto: calc.prazoTexto,
             await verificarRetornoMercadoPago();
             await carregarProdutosSupabase();
         };
+
+        // POPUP BONITO NO LUGAR DA CAIXA CINZA DO NAVEGADOR
+        window.alert = function(msg) {
+            let modal = document.getElementById('ph-custom-alert');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'ph-custom-alert';
+                modal.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border border-slate-200">
+                        <div id="ph-alert-ico" class="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl"></div>
+                        <h3 id="ph-alert-titulo" class="text-base font-black text-slate-800 uppercase tracking-wide">Aviso</h3>
+                        <p id="ph-alert-msg" class="text-sm text-slate-600 font-semibold leading-relaxed"></p>
+                        <button type="button" id="ph-alert-btn" class="w-full py-2.5 rounded-xl text-white font-black text-xs uppercase shadow-md transition-all">OK, Entendi</button>
+                    </div>`;
+                document.body.appendChild(modal);
+                const fechar = () => modal.classList.add('hidden');
+                modal.addEventListener('click', (e) => { if (e.target === modal) fechar(); });
+                document.getElementById('ph-alert-btn').addEventListener('click', fechar);
+            }
+            const texto = String(msg || '');
+            const ehErro = /erro|inválid|por favor|preencha|adicione|informe|não|obrigat|atenção|incorret|selecione|já existe/i.test(texto);
+            const ico = document.getElementById('ph-alert-ico');
+            const tit = document.getElementById('ph-alert-titulo');
+            const btn = document.getElementById('ph-alert-btn');
+            if (ehErro) {
+                ico.className = 'w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl bg-amber-100 text-amber-600';
+                ico.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                tit.innerText = 'Atenção';
+                btn.className = 'w-full py-2.5 rounded-xl text-white font-black text-xs uppercase shadow-md transition-all bg-amber-600 hover:bg-amber-700';
+            } else {
+                ico.className = 'w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl bg-emerald-100 text-emerald-600';
+                ico.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                tit.innerText = 'Tudo Certo!';
+                btn.className = 'w-full py-2.5 rounded-xl text-white font-black text-xs uppercase shadow-md transition-all bg-emerald-600 hover:bg-emerald-700';
+            }
+            document.getElementById('ph-alert-msg').innerText = texto;
+            modal.classList.remove('hidden');
+            btn.focus();
+        };
     </script>
 </body>
 </html>
