@@ -867,7 +867,6 @@
                 alert("Erro ao apagar: "+(err.message||err));
             }
         }
-        }
         function uploadImgProdutoSlot(idx,inp){if(inp.files[0])comprimirOuLerArquivo(inp.files[0],700,d=>{pfImagensTemp[idx]=d;atualizarSlotImgUrl(idx,d);if(idx===0)document.getElementById('pf-img0-url').value='(Arquivo)';});}
         function atualizarSlotImgUrl(idx,u){pfImagensTemp[idx]=u;const im=document.getElementById(`prev-pf-img${idx}`),ic=document.getElementById(`ico-pf-img${idx}`);if(!im||!ic)return;if(u){im.src=u;im.classList.remove('hidden');ic.classList.add('hidden');}else{im.classList.add('hidden');ic.classList.remove('hidden');}}
         function promptGabarito(ext){const u=prompt(`Link gabarito .${ext}:`,pfGabaritos[ext]||'');if(u!==null)pfGabaritos[ext]=u;}
