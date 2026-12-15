@@ -1419,6 +1419,8 @@
             document.getElementById('pdv-desconto').value = '0.00';
             document.getElementById('pdv-obs').value = '';
             document.getElementById('pdv-status').value = 'Em Produção';
+            document.getElementById('pdv-status-pag').value = 'Pago 100%';
+         document.getElementById('pdv-data-entrega').value = new Date().toISOString().split('T')[0];
             filtrarProdutosPdv();
             renderizarCarrinhoPdv();
             document.getElementById('modal-pdv-balcao').classList.remove('hidden');
@@ -1680,9 +1682,12 @@ function usarNovoClientePdv() {
                 forma_pagamento: document.getElementById('pdv-pagamento').value,
                 endereco: document.getElementById('pdv-entrega').value,
                 observacao: document.getElementById('pdv-obs').value.trim(),
-                origem: 'Balcão',
-                criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
-                dataTexto: new Date().toLocaleDateString('pt-BR')
+                statusPagamento: document.getElementById('pdv-status-pag')?.value || 'Pendente',
+             dataEntrega: document.getElementById('pdv-data-entrega')?.value || new Date().toISOString().split('T')[0],
+             syncGestao: 'pendente',
+             origem: 'Balcão',
+             criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+             dataTexto: new Date().toLocaleDateString('pt-BR')
             };
 
             const docRef = await db.collection("pedidos").add(novoPedido);
