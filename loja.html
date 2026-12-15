@@ -2250,6 +2250,7 @@ prazoTexto: calc.prazoTexto,
                 forma_pagamento: formaPagamentoSelecionadaLoja, valor_taxa_cartao: valorTaxaCartao,
                 valor_total: total, status: 'Aguardando Pagamento',
                 itens: carrinho, cupom: codigoCupomAplicado || '', observacao: obs || '',
+                origem: 'Site', alertaPendente: true,
                 dataTexto: new Date().toLocaleDateString('pt-BR'), criadoEm: firebase.firestore.FieldValue.serverTimestamp()
             };
 
