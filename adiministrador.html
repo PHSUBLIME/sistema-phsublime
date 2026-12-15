@@ -1825,11 +1825,11 @@ function usarNovoClientePdv() {
         }
 
         try {
-            const wBlob = new Blob(['setInterval(()=>postMessage(1), 1500);'], { type: 'application/javascript' });
+            const wBlob = new Blob(['setInterval(()=>postMessage(1), 2500);'], { type: 'application/javascript' });
             const wAlerta = new Worker(URL.createObjectURL(wBlob));
             wAlerta.onmessage = () => { if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido(); };
         } catch (e) {
-            setInterval(() => { if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido(); }, 1500);
+            setInterval(() => { if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido(); }, 2500);
         }
         
         // POPUP BONITO NO LUGAR DA CAIXA CINZA DO NAVEGADOR
