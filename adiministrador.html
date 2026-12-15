@@ -20,7 +20,30 @@
         .tag-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff; cursor: pointer; margin: 2px; }
         .perm-btn { width: 28px; height: 24px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; cursor: pointer; }
         .perm-btn.ativo { background-color: #004b87; } .perm-btn.inativo { background-color: #8ab4d8; opacity: 0.75; }
-        @media print { header, .no-print { display: none !important; } }
+        @media print {
+            @page { margin: 4mm; }
+            body { background: #fff !important; color: #000 !important; }
+            header, main, .no-print { display: none !important; }
+            #modal-admin-os-pedido:not(.hidden) {
+                position: static !important;
+                display: block !important;
+                background: #fff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #modal-admin-os-pedido:not(.hidden) > div {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #container-itens-os-admin {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-[#f4f6f9] min-h-screen flex flex-col justify-between">
@@ -496,7 +519,34 @@
     <div id="modal-form-funcionario" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-lg max-w-md w-full p-5 space-y-3 text-xs"><h3 class="font-bold border-b pb-2">Funcionário</h3><form onsubmit="salvarFuncionarioFirebase(event)" class="space-y-2"><input type="hidden" id="func-edit-id"><input id="func-nome" required placeholder="Nome" class="w-full p-2 border rounded"><input id="func-email" required placeholder="Email" class="w-full p-2 border rounded"><input id="func-usuario" required placeholder="Usuário" class="w-full p-2 border rounded"><input id="func-senha" required placeholder="Senha" class="w-full p-2 border rounded"><select id="func-perfil" class="w-full p-2 border rounded"><option>Super Administrador</option><option>Financeiro</option><option>Arte Finalista</option></select><div class="flex justify-end gap-2"><button type="button" onclick="fecharModal('modal-form-funcionario')" class="px-4 py-1.5 bg-slate-200 rounded">Fechar</button><button type="submit" class="px-4 py-1.5 bg-[#2563eb] text-white rounded">Salvar</button></div></form></div></div>
     <div id="modal-editar-mensagem" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-3 text-xs"><h3 class="font-black border-b pb-2">Editar Mensagem</h3><form onsubmit="salvarMensagemEditada(event)" class="space-y-2"><input type="hidden" id="msg-edit-tipo"><input type="hidden" id="msg-edit-chave"><input id="msg-edit-titulo" readonly class="w-full p-2 border rounded bg-slate-100"><div id="box-msg-assunto"><input id="msg-edit-assunto" class="w-full p-2 border rounded"></div><textarea id="msg-edit-texto" rows="5" required class="w-full p-2 border rounded"></textarea><label><input type="checkbox" id="msg-edit-ativo"> Ativa</label><div class="flex justify-end gap-2"><button type="button" onclick="fecharModal('modal-editar-mensagem')" class="px-4 py-2 bg-slate-200 rounded">Fechar</button><button type="submit" class="px-4 py-2 bg-[#48B156] text-white rounded font-bold">Salvar</button></div></form></div></div>
     <div id="modal-mensagens-chat" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-3 text-xs"><h3 class="font-bold border-b pb-2">Mensagens Chat</h3><form onsubmit="adicionarMensagemChat(event)" class="space-y-2"><input id="chat-msg-titulo" required placeholder="Título" class="w-full p-2 border rounded"><textarea id="chat-msg-texto" required placeholder="Texto" class="w-full p-2 border rounded"></textarea><button type="submit" class="w-full bg-[#2563eb] text-white py-2 rounded font-bold">+ Adicionar</button></form><div id="lista-mensagens-chat" class="space-y-1 max-h-48 overflow-y-auto"></div><div class="text-right"><button onclick="fecharModal('modal-mensagens-chat')" class="px-4 py-1.5 bg-slate-200 rounded">Fechar</button></div></div></div>
-    <div id="modal-admin-os-pedido" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-xl max-w-2xl w-full p-6 space-y-4 text-xs"><div class="border-b pb-3 flex justify-between"><div><h3 id="os-ped-codigo" class="text-base font-black text-[#075669]">OS</h3><p id="os-ped-cliente" class="font-bold"></p><p id="os-ped-endereco" class="text-slate-500"></p></div><div class="flex gap-2 no-print"><a id="btn-os-wpp" href="#" target="_blank" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded">Chamar</a><button onclick="window.print()" class="bg-slate-200 font-bold px-3 py-1.5 rounded">Imprimir</button></div></div><div id="container-itens-os-admin" class="space-y-2 max-h-60 overflow-y-auto"></div><div class="border-t pt-2 flex justify-between font-black text-sm"><span id="os-ped-pagamento" class="text-xs"></span><span id="os-ped-total" class="text-emerald-700"></span></div><div class="text-right no-print"><button onclick="fecharModal('modal-admin-os-pedido')" class="px-5 py-2 bg-slate-200 rounded font-bold">Fechar</button></div></div></div>
+    <div id="modal-admin-os-pedido" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-2xl w-full p-6 space-y-3 text-xs">
+            <div class="text-center border-b border-dashed border-slate-300 pb-2">
+                <strong class="block text-sm font-black text-slate-900 uppercase">PHSUBLIME GRÁFICA DIGITAL</strong>
+                <span class="block text-[11px] text-slate-600">Rua Marcílio Dias, 24 • WhatsApp: (21) 98614-7221</span>
+            </div>
+            <div class="border-b pb-2.5 flex justify-between items-start gap-2">
+                <div>
+                    <h3 id="os-ped-codigo" class="text-base font-black text-[#075669]">OS</h3>
+                    <p id="os-ped-cliente" class="font-bold text-slate-800"></p>
+                    <p id="os-ped-endereco" class="text-slate-600"></p>
+                </div>
+                <div class="flex gap-2 no-print shrink-0">
+                    <a id="btn-os-wpp" href="#" target="_blank" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded">Chamar</a>
+                    <button onclick="window.print()" class="bg-[#075669] text-white font-bold px-3 py-1.5 rounded">Imprimir</button>
+                </div>
+            </div>
+            <div id="container-itens-os-admin" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <div class="border-t border-dashed border-slate-300 pt-2 flex justify-between font-black text-sm">
+                <span id="os-ped-pagamento" class="text-xs"></span>
+                <span id="os-ped-total" class="text-emerald-700"></span>
+            </div>
+            <p class="text-center text-[10px] text-slate-500 pt-1">Obrigado pela preferência!</p>
+            <div class="text-right no-print">
+                <button onclick="fecharModal('modal-admin-os-pedido')" class="px-5 py-2 bg-slate-200 rounded font-bold">Fechar</button>
+            </div>
+        </div>
+    </div>
 <!-- MODAL PDV BALCÃO RÁPIDO -->
     <div id="modal-pdv-balcao" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-6xl w-full shadow-2xl border overflow-hidden my-4 flex flex-col max-h-[94vh]">
@@ -520,12 +570,12 @@
                         </div>
                         <div class="relative">
                             <input type="text" id="pdv-busca-cli" oninput="filtrarClientesPdv(this.value)" placeholder="Pesquisar cliente cadastrado (nome, WhatsApp ou CPF/CNPJ)..." class="w-full p-2 border rounded-lg bg-white">
-                            <div id="pdv-cli-sugestoes" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border rounded-lg shadow-xl z-30 max-h-40 overflow-y-auto divide-y"></div>
+                            <div id="pdv-cli-sugestoes" class="hidden mt-1 bg-white border rounded-lg shadow-sm max-h-40 overflow-y-auto divide-y"></div>
                         </div>
                         <input type="hidden" id="pdv-cli-id">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <input type="text" id="pdv-cli-nome" placeholder="Nome do cliente (ou deixe Balcão)" class="p-2 border rounded-lg bg-white font-bold">
-                            <input type="text" id="pdv-cli-wpp" placeholder="WhatsApp (opcional)" class="p-2 border rounded-lg bg-white">
+                            <input type="text" id="pdv-cli-nome" onfocus="document.getElementById('pdv-cli-sugestoes').classList.add('hidden')" placeholder="Nome do cliente (ou deixe Balcão)" class="p-2 border rounded-lg bg-white font-bold">
+                            <input type="text" id="pdv-cli-wpp" onfocus="document.getElementById('pdv-cli-sugestoes').classList.add('hidden')" placeholder="WhatsApp (opcional)" class="p-2 border rounded-lg bg-white">
                         </div>
                         <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
                             <input type="checkbox" id="pdv-cli-salvar" class="accent-[#075669]"> Salvar este cliente no cadastro se for novo
@@ -613,10 +663,10 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <button type="button" onclick="finalizarPedidoPdv(false)" class="bg-[#2563eb] hover:bg-blue-700 text-white font-black py-3 rounded-xl uppercase shadow">
-                                <i class="fa-solid fa-check mr-1"></i> Só Salvar Pedido
+                                <i class="fa-solid fa-check mr-1"></i> Apenas Salvar
                             </button>
                             <button type="button" onclick="finalizarPedidoPdv(true)" class="bg-[#48B156] hover:bg-emerald-700 text-white font-black py-3 rounded-xl uppercase shadow-lg">
-                                <i class="fa-solid fa-print mr-1"></i> Finalizar e Imprimir OS
+                                <i class="fa-solid fa-print mr-1"></i> Salvar e Imprimir OS
                             </button>
                         </div>
                     </div>
@@ -1328,7 +1378,7 @@
                 (c.documento || '').toLowerCase().includes(q)
             ).slice(0, 8);
             if (enc.length === 0) {
-                box.innerHTML = `<div class="p-2.5 text-slate-400">Nenhum cadastrado encontrado. Digite o nome e WhatsApp abaixo.</div>`;
+                box.innerHTML = `<button type="button" onclick="usarNovoClientePdv()" class="w-full text-left p-2 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold">Não encontrado. Clique aqui para usar "${escPdv(texto)}" e digitar o WhatsApp ✕</button>`;
             } else {
                 box.innerHTML = enc.map(c => `
                     <button type="button" onclick="selecionarClientePdv('${c.id}')" class="w-full text-left p-2 hover:bg-cyan-50 flex justify-between items-center">
@@ -1339,7 +1389,13 @@
             }
             box.classList.remove('hidden');
         }
-
+function usarNovoClientePdv() {
+            const nome = document.getElementById('pdv-busca-cli').value.trim();
+            document.getElementById('pdv-cli-id').value = '';
+            document.getElementById('pdv-cli-nome').value = nome;
+            document.getElementById('pdv-cli-sugestoes').classList.add('hidden');
+            document.getElementById('pdv-cli-wpp').focus();
+        }
         function selecionarClientePdv(id) {
             const c = listaClientes.find(x => x.id === id);
             if (!c) return;
