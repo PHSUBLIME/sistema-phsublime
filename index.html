@@ -8962,21 +8962,61 @@ function renderizarParcelasCobranca() {
                                 dataISO = `${yyyy}-${mm}-${dd}`;
                             }
 
-                            let custoTotalCalc = 0;
-                            let temArte = false;
-                            const extrasObs = [];
+                            let fbProds = [];
+                         try {
+                             const snapFbProds = await dbLoja.collection('produtos').get();
+                             fbProds = snapFbProds.docs.map(d => ({ id: d.id, ...d.data() }));
+                         } catch (e) {}
 
-                            const itensConvertidos = (p.itens || []).map(it => {
-                                const qtd = parseFloat(it.qtd || 1);
-                                const unit = parseFloat(it.preco || 0);
-                                const valTotal = parseFloat((unit * qtd).toFixed(2));
+                         const buscarProdutoMatch = (lista, nomeItem, idItem) => {
+                             if (!lista || !lista.length) return null;
+                             if (idItem) {
+                                 const porId = lista.find(x => String(x.id) === String(idItem));
+                                 if (porId) return porId;
+                             }
+                             const alvo = String(nomeItem || '').trim().toLowerCase();
+                             const baseAlvo = alvo.split('|')[0].trim();
+                             if (!alvo) return null;
+                             let m = lista.find(x => String(x.nome || x.Nome || '').trim().toLowerCase() === alvo);
+                             if (m) return m;
+                             const cand = lista
+                                 .filter(x => {
+                                     const n = String(x.nome || x.Nome || '').trim().toLowerCase();
+                                     return n.length >= 3 && (alvo.includes(n) || n === baseAlvo || n.includes(baseAlvo));
+                                 })
+                                 .sort((a, b) => String(b.nome || b.Nome || '').length - String(a.nome || a.Nome || '').length);
+                             return cand[0] || null;
+                         };
 
-                                const prodRef = (appData.produtosLoja || []).find(pr => (pr.nome || pr.Nome || '').trim().toLowerCase() === (it.nome || '').trim().toLowerCase());
-                                const estRef = (appData.estoque || []).find(es => (es.nome || '').trim().toLowerCase() === (it.nome || '').trim().toLowerCase());
-                                const custoUnit = parseFloat(prodRef?.precoCusto || prodRef?.Preco_Custo || estRef?.precoCusto || 0);
-                                const despesaItem = parseFloat((custoUnit * qtd).toFixed(2));
-                                custoTotalCalc += despesaItem;
+                         let custoTotalCalc = 0;
+                         let temArte = false;
+                         const extrasObs = [];
 
+                         const itensConvertidos = (p.itens || []).map(it => {
+                             const qtd = parseFloat(it.qtd || 1);
+                             const unit = parseFloat(it.preco || 0);
+                             const valTotal = parseFloat((unit * qtd).toFixed(2));
+
+                             const fbRef = buscarProdutoMatch(fbProds, it.nome, it.id);
+                             const estRef = buscarProdutoMatch(appData.estoque, it.nome, null);
+                             const prodRef = buscarProdutoMatch(appData.produtosLoja, it.nome, null);
+
+                             let custoUnit = parseFloat(it.custo || fbRef?.precoCusto || estRef?.precoCusto || prodRef?.precoCusto || prodRef?.Preco_Custo || 0);
+                             let multiplicadorArea = 1;
+
+                             const ehM2Fb = fbRef && ((fbRef.modoPreco || fbRef.outrosPrecos || '') === 'Metro Quadrado (m²)' || (fbRef.tipoProduto || '').includes('m²'));
+                             const ehM2Est = !fbRef && estRef && estRef.tipoCobranca === 'MetroQuadrado';
+                             if ((ehM2Fb || ehM2Est) && custoUnit > 0) {
+                                 const med = (`${it.detalheResumo || ''} ${it.nome || ''}`).match(/(\d+)\s*[xX×]\s*(\d+)\s*cm/);
+                                 if (med) {
+                                     const area = (parseFloat(med[1]) / 100) * (parseFloat(med[2]) / 100);
+                                     const minArea = parseFloat(fbRef?.m2Config?.minArea || 0);
+                                     multiplicadorArea = Math.max(area, minArea);
+                                 }
+                             }
+
+                             const despesaItem = parseFloat((custoUnit * multiplicadorArea * qtd).toFixed(2));
+                             custoTotalCalc += despesaItem;
                                 if (it.briefingArte || /arte/i.test(it.servicosTexto || '')) temArte = true;
                                 if (it.identificacao) extrasObs.push(`${it.nome}: ${it.identificacao}`);
                                 if (it.briefingArte) extrasObs.push(`Briefing Arte: ${it.briefingArte}`);
