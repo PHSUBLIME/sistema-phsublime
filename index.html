@@ -20,6 +20,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- SheetJS (Leitor Nativo de Arquivos Excel .xlsx) -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #000000; }
         
@@ -2840,6 +2842,7 @@
 
     appData.dataAtual = new Date().toISOString().split('T')[0];
     atualizarInterfaceCompleta();
+           if (typeof iniciarSincronizacaoFirebase === 'function') iniciarSincronizacaoFirebase();
 }
 
         function iniciarInscricaoRealtime() {
@@ -8834,6 +8837,245 @@ function renderizarParcelasCobranca() {
                 `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
 
             window.open(url, '_blank');
+        }
+        // =================================================================
+        // ======== SINCRONIZAÇÃO AUTOMÁTICA: LOJA ONLINE & BALCÃO =========
+        // =================================================================
+        let firebaseSyncIniciado = false;
+        const firebaseSyncProcessando = new Set();
+
+        function gerarId9DigitosFirebase(textoId) {
+            let hash = 0;
+            const s = String(textoId || '');
+            for (let i = 0; i < s.length; i++) {
+                hash = ((hash << 5) - hash) + s.charCodeAt(i);
+                hash |= 0;
+            }
+            return 100000000 + (Math.abs(hash) % 899999999);
+        }
+
+        function normalizarFormaPagGestao(fp) {
+            const v = String(fp || '').trim();
+            if (/^pix$/i.test(v)) return 'Pix';
+            if (/dinheiro/i.test(v)) return 'Dinheiro';
+            if (/cr[eé]dito/i.test(v)) return 'Cartão de Crédito';
+            if (/d[eé]bito/i.test(v)) return 'Cartão de Débito';
+            return v || 'Pix';
+        }
+
+        async function iniciarSincronizacaoFirebase() {
+            if (firebaseSyncIniciado || typeof firebase === 'undefined') return;
+            firebaseSyncIniciado = true;
+
+            try {
+                const fbCfg = {
+                    apiKey: "AIzaSyDsX1qq1tpVe-rFO553O7PquLtudtiPOjQ",
+                    authDomain: "phsublime-loja.firebaseapp.com",
+                    projectId: "phsublime-loja",
+                    storageBucket: "phsublime-loja.firebasestorage.app",
+                    messagingSenderId: "485350253108",
+                    appId: "1:485350253108:web:a4676a99a3f43cb721e061"
+                };
+
+                const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(fbCfg);
+                const dbLoja = fbApp.firestore();
+
+                const syncRef = dbLoja.collection('configuracoes').doc('gestao_sync');
+                let syncSnap = await syncRef.get();
+                let ativadoEmMs = Date.now();
+
+                if (!syncSnap.exists) {
+                    await syncRef.set({ ativadoEm: firebase.firestore.FieldValue.serverTimestamp() });
+                } else if (syncSnap.data().ativadoEm && typeof syncSnap.data().ativadoEm.toMillis === 'function') {
+                    ativadoEmMs = syncSnap.data().ativadoEm.toMillis();
+                }
+
+                dbLoja.collection('pedidos').orderBy('criadoEm', 'desc').limit(40).onSnapshot(async (snap) => {
+                    let importouAlgum = false;
+
+                    for (const doc of snap.docs) {
+                        const p = doc.data();
+                        if (p.sincronizadoGestao === true) continue;
+                        if (firebaseSyncProcessando.has(doc.id)) continue;
+
+                        const criadoMs = (p.criadoEm && typeof p.criadoEm.toMillis === 'function') ? p.criadoEm.toMillis() : 0;
+                        const ehNovo = (p.syncGestao === 'pendente') || (criadoMs >= ativadoEmMs);
+                        if (!ehNovo) continue;
+
+                        firebaseSyncProcessando.add(doc.id);
+
+                        try {
+                            const codExt = String(p.codigo || doc.id.slice(0, 6).toUpperCase());
+
+                            const jaNaMemoria = appData.pedidos.some(x => x.codigoExterno === codExt);
+                            if (jaNaMemoria) {
+                                await dbLoja.collection('pedidos').doc(doc.id).update({ sincronizadoGestao: true });
+                                continue;
+                            }
+
+                            const { data: existeNoBanco } = await supabaseClient
+                                .from('pedidos')
+                                .select('id')
+                                .eq('codigoExterno', codExt)
+                                .limit(1);
+
+                            if (existeNoBanco && existeNoBanco.length > 0) {
+                                await dbLoja.collection('pedidos').doc(doc.id).update({ sincronizadoGestao: true });
+                                continue;
+                            }
+
+                            const cliNome = String(p.cliente_nome || 'Cliente Loja').trim();
+                            const wppLimpo = String(p.cliente_wpp || '').replace(/\D/g, '');
+                            let cliObj = appData.clientes.find(c => {
+                                const telC = String(c.whatsapp || c.telefone || '').replace(/\D/g, '');
+                                if (wppLimpo.length >= 8 && telC.length >= 8 && telC.slice(-8) === wppLimpo.slice(-8)) return true;
+                                return (c.nome || '').trim().toLowerCase() === cliNome.toLowerCase();
+                            });
+
+                            if (!cliObj) {
+                                const novoCliId = Math.floor(100000000 + Math.random() * 900000000);
+                                const novoCli = {
+                                    id: novoCliId,
+                                    nome: cliNome,
+                                    cpf: '',
+                                    telefone: p.cliente_wpp || '',
+                                    whatsapp: p.cliente_wpp || '',
+                                    email: '',
+                                    bairro: '',
+                                    cidade: '',
+                                    estado: '',
+                                    endereco: p.endereco || '',
+                                    obs: `Cadastrado automático (${p.origem || 'Loja Online'})`
+                                };
+                                const { error: errCli } = await supabaseClient.from('clientes').insert([novoCli]);
+                                if (!errCli) {
+                                    cliObj = novoCli;
+                                    appData.clientes.push(novoCli);
+                                }
+                            }
+
+                            let dataISO = appData.dataAtual;
+                            if (p.criadoEm && typeof p.criadoEm.toDate === 'function') {
+                                dataISO = p.criadoEm.toDate().toISOString().split('T')[0];
+                            } else if (p.dataTexto && /^\d{2}\/\d{2}\/\d{4}$/.test(p.dataTexto)) {
+                                const [dd, mm, yyyy] = p.dataTexto.split('/');
+                                dataISO = `${yyyy}-${mm}-${dd}`;
+                            }
+
+                            let custoTotalCalc = 0;
+                            let temArte = false;
+                            const extrasObs = [];
+
+                            const itensConvertidos = (p.itens || []).map(it => {
+                                const qtd = parseFloat(it.qtd || 1);
+                                const unit = parseFloat(it.preco || 0);
+                                const valTotal = parseFloat((unit * qtd).toFixed(2));
+
+                                const prodRef = (appData.produtosLoja || []).find(pr => (pr.nome || pr.Nome || '').trim().toLowerCase() === (it.nome || '').trim().toLowerCase());
+                                const estRef = (appData.estoque || []).find(es => (es.nome || '').trim().toLowerCase() === (it.nome || '').trim().toLowerCase());
+                                const custoUnit = parseFloat(prodRef?.precoCusto || prodRef?.Preco_Custo || estRef?.precoCusto || 0);
+                                const despesaItem = parseFloat((custoUnit * qtd).toFixed(2));
+                                custoTotalCalc += despesaItem;
+
+                                if (it.briefingArte || /arte/i.test(it.servicosTexto || '')) temArte = true;
+                                if (it.identificacao) extrasObs.push(`${it.nome}: ${it.identificacao}`);
+                                if (it.briefingArte) extrasObs.push(`Briefing Arte: ${it.briefingArte}`);
+                                if (it.observacaoItem) extrasObs.push(`Obs Item: ${it.observacaoItem}`);
+
+                                return {
+                                    estoqueId: estRef ? estRef.id : null,
+                                    servico: it.nome || 'Produto',
+                                    material: [it.detalheResumo, it.acabamentosTexto, it.servicosTexto].filter(Boolean).join(' | '),
+                                    qtd: qtd,
+                                    valor: valTotal,
+                                    despesa: despesaItem,
+                                    valorArte: 0,
+                                    largura: '',
+                                    altura: '',
+                                    acabamento: it.acabamentosTexto || ''
+                                };
+                            });
+
+                            const totalPedido = parseFloat(p.valor_total || 0);
+                            const valorEntrega = parseFloat(p.valor_frete || 0);
+                            const origemTxt = p.origem || 'Loja Online';
+                            const formaPag = normalizarFormaPagGestao(p.forma_pagamento);
+                            const endLower = String(p.endereco || '').toLowerCase();
+                            const tipoEntrega = (endLower.includes('retirada') || endLower.includes('balc')) ? 'Retirada' : 'Entrega';
+
+                            let statusProd = 'AGUARDANDO';
+                            if (p.status === 'Em Produção') statusProd = 'Em Produção';
+                            else if (p.status === 'Concluído') statusProd = 'Concluído';
+                            else if (p.status === 'Em Transporte') statusProd = 'Pronto p/ Retirada';
+                            else if (temArte) statusProd = 'Criação de Arte';
+
+                            let stPag = p.statusPagamento || '';
+                            if (!stPag) {
+                                if (p.status === 'Concluído' || (origemTxt === 'Balcão' && p.status === 'Em Produção')) stPag = 'Pago 100%';
+                                else if (String(p.forma_pagamento || '').toLowerCase().includes('sinal')) stPag = 'Sinal 50%';
+                                else stPag = 'Pendente';
+                            }
+
+                            let valorPago = 0;
+                            let pagamentosArr = [];
+                            if (stPag === 'Pago 100%') {
+                                valorPago = totalPedido;
+                                pagamentosArr = [{ id: Date.now(), data: dataISO, valor: totalPedido, tipo: 'Quitação Integral', forma: formaPag, registradoPor: origemTxt }];
+                            } else if (stPag === 'Sinal 50%') {
+                                valorPago = parseFloat((totalPedido * 0.5).toFixed(2));
+                                pagamentosArr = [{ id: Date.now(), data: dataISO, valor: valorPago, tipo: 'Sinal 50%', forma: formaPag, registradoPor: origemTxt }];
+                            }
+
+                            const pedSupabase = {
+                                id: gerarId9DigitosFirebase(doc.id),
+                                data: dataISO,
+                                clienteId: cliObj ? cliObj.id : 0,
+                                clienteNome: cliNome,
+                                codigoExterno: codExt,
+                                tipoEntrega: tipoEntrega,
+                                custoFreteAvulso: tipoEntrega === 'Retirada' ? 0 : 21.00,
+                                itens: itensConvertidos,
+                                total: totalPedido,
+                                despesa: parseFloat(custoTotalCalc.toFixed(2)),
+                                valorArte: 0,
+                                valorEntrega: valorEntrega,
+                                statusPagamento: stPag,
+                                valorPago: valorPago,
+                                pagamentos: pagamentosArr,
+                                dataEntrega: p.dataEntrega || dataISO,
+                                responsavel: origemTxt,
+                                formaPagamento: formaPag,
+                                status: statusProd,
+                                obs: [`Origem: ${origemTxt}`, p.endereco ? `Local: ${p.endereco}` : '', p.observacao || '', ...extrasObs].filter(Boolean).join(' | ')
+                            };
+
+                            let { error } = await supabaseClient.from('pedidos').upsert([pedSupabase]);
+                            if (error && error.message && error.message.includes('pagamentos')) {
+                                delete pedSupabase.pagamentos;
+                                const retry = await supabaseClient.from('pedidos').upsert([pedSupabase]);
+                                error = retry.error;
+                            }
+
+                            if (!error) {
+                                await dbLoja.collection('pedidos').doc(doc.id).update({ sincronizadoGestao: true });
+                                await abaterEstoquePorPedido(pedSupabase.itens);
+                                importouAlgum = true;
+                            } else {
+                                console.error('Erro ao enviar pedido para Supabase:', error);
+                            }
+                        } finally {
+                            firebaseSyncProcessando.delete(doc.id);
+                        }
+                    }
+
+                    if (importouAlgum) {
+                        await carregarDados();
+                        mostrarToast('Novo pedido da Loja/Balcão integrado na Gestão!');
+                    }
+                });
+            } catch (err) {
+                console.error('Erro na sincronização Firebase -> Gestão:', err);
+            }
         }
 </script>
 </body>
