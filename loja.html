@@ -1286,6 +1286,7 @@
                     material: d.material || '',
                     selo: d.selo || '',
                     prazoProducao: d.prazoProducao || '',
+                    prazoBalcao: d.prazoBalcao || '',
                     acabamentosObrig: normalizarListaTexto(d.acabamentosObrig),
                     acabamentosOpc: normalizarListaTexto(d.acabamentosOpc),
                     acabGrupo: d.acabGrupo || '',
@@ -1526,13 +1527,20 @@
             return { nome: nome.trim(), tipo: 'Fixo', valor: 0, prazo: 0 };
         }
 
-        function extrairDiasUteis(texto) {
-            const s = String(texto || '').toLowerCase();
+        function extrairDiasUteis(texto, permitirZero = false) {
+            const s = String(texto || '').toLowerCase().trim();
             if (!s) return 4;
-            const mHora = s.match(/(\d+)\s*hora/);
-            if (mHora) return Math.max(1, Math.ceil(parseInt(mHora[1]) / 24));
+            if (permitirZero && /mesma\s*hora|na\s*hora|hoje|imediato/.test(s)) return 0;
+            const mHora = s.match(/(\d+)\s*(?:hora|horas|hrs|hr|h)\b/);
+            if (mHora) {
+                const hrs = parseInt(mHora[1], 10);
+                if (permitirZero && hrs <= 12) return 0;
+                return Math.max(1, Math.ceil(hrs / 24));
+            }
             const mDia = s.match(/(\d+)/);
-            return mDia ? Math.max(1, parseInt(mDia[1])) : 4;
+            if (!mDia) return 4;
+            const n = parseInt(mDia[1], 10);
+            return permitirZero ? Math.max(0, n) : Math.max(1, n);
         }
 
         function calcularPascoa(ano) {
@@ -1581,7 +1589,7 @@
             return !ehFeriado(data);
         }
 
-        function somarDiasUteis(dias) {
+        function somarDiasUteis(dias, permitirZero = false) {
             const agora = new Date();
             const d = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
             const horario = String(configLojaAdmin.horarioLimiteArquivos || '18:00').split(':');
@@ -1596,7 +1604,8 @@
                 } while (!ehDiaUtil(d));
             }
 
-            let rest = Math.max(1, parseInt(dias || 1));
+            const dNum = parseInt(dias, 10);
+            let rest = isNaN(dNum) ? 1 : (permitirZero ? Math.max(0, dNum) : Math.max(1, dNum));
             while (rest > 0) {
                 d.setDate(d.getDate() + 1);
                 if (ehDiaUtil(d)) rest--;
@@ -1762,18 +1771,26 @@
             });
             if (item.arteValor > 0 && !srvsLista.some(s => s.nome.toLowerCase().includes('arte'))) srvsLista.push({ nome: 'Desenvolvimento de Arte', valor: item.arteValor, prazo: parseInt(item.artePrazo ?? 0, 10) || 0 });
             if (item.expressValor > 0 && !srvsLista.some(s => s.nome.toLowerCase().includes('express'))) srvsLista.push({ nome: 'Produção Express', valor: item.expressValor, prazo: 0 });
+            if (item.prazoBalcao && !srvsLista.some(s => /retirada|balc[aã]o/i.test(s.nome))) {
+                srvsLista.push({ nome: 'Retirada no Balcão', valor: 0, prazo: 0, ehBalcao: true });
+            }
 
             const boxSrv = document.getElementById('prod-box-servicos'), listSrv = document.getElementById('prod-lista-servicos');
             if (srvsLista.length > 0) {
                 boxSrv.classList.remove('hidden');
-                listSrv.innerHTML = srvsLista.map(sv => `
+                listSrv.innerHTML = srvsLista.map(sv => {
+                    const ehBalcao = !!(sv.ehBalcao || /retirada|balc[aã]o/i.test(sv.nome));
+                    const subBalcao = (ehBalcao && item.prazoBalcao) ? `<small class="block text-[10px] text-emerald-700 font-bold">Prazo no balcão: ${escapeAttr(item.prazoBalcao)}</small>` : '';
+                    const subPrazo = (!ehBalcao && sv.prazo > 0) ? `<small class="block text-[10px] text-amber-700 font-normal">+${sv.prazo} dia(s) útil(eis)</small>` : '';
+                    return `
                     <label class="flex items-center justify-between gap-2 p-2.5 border rounded-xl cursor-pointer hover:border-blue-500 bg-white">
                         <span class="flex items-center gap-2 font-bold text-slate-800">
-                            <input type="checkbox" class="chk-srv-add accent-[#08009C]" value="${escapeAttr(sv.nome)}" data-valor="${sv.valor}" data-prazo="${sv.prazo}" onchange="recalcularTotalProdutoPagina()">
-                            <span>${escapeAttr(sv.nome)}${sv.prazo > 0 ? `<small class="block text-[10px] text-amber-700 font-normal">+${sv.prazo} dia(s) útil(eis)</small>` : ''}</span>
+                            <input type="checkbox" class="chk-srv-add accent-[#08009C]" value="${escapeAttr(sv.nome)}" data-valor="${sv.valor}" data-prazo="${sv.prazo}" data-balcao="${ehBalcao ? '1' : '0'}" onchange="recalcularTotalProdutoPagina()">
+                            <span>${escapeAttr(sv.nome)}${subBalcao}${subPrazo}</span>
                         </span>
                         <strong class="text-blue-900 font-black shrink-0">${sv.valor > 0 ? `+ R$ ${sv.valor.toFixed(2)}` : 'Grátis'}</strong>
-                    </label>`).join('');
+                    </label>`;
+                }).join('');
             } else { boxSrv.classList.add('hidden'); listSrv.innerHTML = ''; }
             recalcularTotalProdutoPagina();
             if (!apenasAtualizarListas) alternarAba('produto');
@@ -1865,20 +1882,31 @@
                 acabNomes.push(chk.value);
             });
 
-            let somaSrv = 0;
+            let somaSrv = 0, retiradaBalcao = false;
             const srvNomes = [];
             document.querySelectorAll('.chk-srv-add:checked').forEach(chk => {
                 somaSrv += parseFloat(chk.dataset.valor || 0);
-                diasExtras += parseInt(chk.dataset.prazo || 0);
+                if (chk.dataset.balcao === '1' || /retirada|balc[aã]o/i.test(chk.value)) {
+                    retiradaBalcao = true;
+                } else {
+                    diasExtras += parseInt(chk.dataset.prazo || 0);
+                }
                 srvNomes.push(chk.value);
             });
 
+            if (retiradaBalcao && item.prazoBalcao) {
+                prazoExib = item.prazoBalcao;
+                diasBase = extrairDiasUteis(item.prazoBalcao, true);
+            }
+
             const totalFinal = Number((baseTotal + somaAcab + somaSrv).toFixed(2));
             const totalDias = diasBase + diasExtras;
-            const dataPrev = somarDiasUteis(totalDias);
+            const dataPrev = somarDiasUteis(totalDias, retiradaBalcao && !!item.prazoBalcao);
 
-            const prazoFinalExib = diasExtras > 0 ? `${totalDias} ${totalDias === 1 ? 'dia útil' : 'dias úteis'} (incl. +${diasExtras}d extras)` : prazoExib;
-            document.getElementById('prod-previsao-txt').innerText = `${prazoFinalExib} — entrega estimada para ${dataPrev}`;
+            const labelDia = totalDias === 1 ? 'dia útil' : 'dias úteis';
+            const prazoFinalExib = diasExtras > 0 ? `${totalDias} ${labelDia} (incl. +${diasExtras}d extras)` : prazoExib;
+            const sufixoPrev = (retiradaBalcao && item.prazoBalcao) ? 'pronto para retirada no balcão em' : 'entrega estimada para';
+            document.getElementById('prod-previsao-txt').innerText = `${prazoFinalExib} — ${sufixoPrev} ${dataPrev}`;
             document.getElementById('prod-total-final-txt').innerText = `R$ ${totalFinal.toFixed(2)}`;
             document.getElementById('prod-resumo-detalhes').innerHTML = `
                 <div class="flex justify-between"><span>Base (${escapeAttr(detalheResumo || 'Item')}):</span><b>R$ ${baseTotal.toFixed(2)}</b></div>
