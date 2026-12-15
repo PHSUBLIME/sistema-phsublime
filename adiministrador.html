@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         body { font-family: 'Open Sans', sans-serif; background-color: #f4f6f9; color: #334155; }
         h1, h2, h3, h4, .font-heading { font-family: 'Roboto', sans-serif; }
@@ -1401,6 +1402,23 @@
 // ================= PDV BALCÃO RÁPIDO =================
         let pdvItens = [];
         let pdvProdSelecionado = null;
+        let listaClientesGestaoPdv = [];
+        let ultimosClientesPdv = [];
+        let sbAdminClient = null;
+
+        async function carregarClientesGestaoPdv() {
+            try {
+                if (!sbAdminClient && window.supabase) {
+                    sbAdminClient = window.supabase.createClient(
+                        'https://wkjbhnahvievkeytcpuc.supabase.co',
+                        'sb_publishable_Uyij_0fP3GRYRMeDBWM8aA_KXr9hLSs'
+                    );
+                }
+                if (!sbAdminClient) return;
+                const { data } = await sbAdminClient.from('clientes').select('id, nome, cpf, telefone, whatsapp');
+                if (Array.isArray(data)) listaClientesGestaoPdv = data;
+            } catch (e) {}
+        }
 
         function escPdv(s) {
             return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -1409,6 +1427,7 @@
         function abrirPdvBalcao() {
             pdvItens = [];
             pdvProdSelecionado = null;
+            carregarClientesGestaoPdv();
             document.getElementById('pdv-busca-cli').value = '';
             document.getElementById('pdv-cli-id').value = '';
             document.getElementById('pdv-cli-nome').value = '';
@@ -1423,8 +1442,8 @@
             document.getElementById('pdv-desconto').value = '0.00';
             document.getElementById('pdv-obs').value = '';
             document.getElementById('pdv-status').value = 'Em Produção';
-            document.getElementById('pdv-status-pag').value = 'Pago 100%';
-         document.getElementById('pdv-data-entrega').value = new Date().toISOString().split('T')[0];
+            if(document.getElementById('pdv-status-pag')) document.getElementById('pdv-status-pag').value = 'Pago 100%';
+            if(document.getElementById('pdv-data-entrega')) document.getElementById('pdv-data-entrega').value = new Date().toISOString().split('T')[0];
             filtrarProdutosPdv();
             renderizarCarrinhoPdv();
             document.getElementById('modal-pdv-balcao').classList.remove('hidden');
@@ -1434,17 +1453,42 @@
         function filtrarClientesPdv(texto) {
             const box = document.getElementById('pdv-cli-sugestoes');
             const q = (texto || '').trim().toLowerCase();
+            const qNum = q.replace(/\D/g, '');
             if (!q) { box.classList.add('hidden'); return; }
-            const enc = listaClientes.filter(c =>
-                (c.nome || '').toLowerCase().includes(q) ||
-                (c.whatsapp || '').toLowerCase().includes(q) ||
-                (c.documento || '').toLowerCase().includes(q)
-            ).slice(0, 8);
+
+            const mapa = new Map();
+            const unificados = [];
+            const addLista = (arr, origem) => {
+                (arr || []).forEach(c => {
+                    const nome = String(c.nome || '').trim();
+                    const tel = String(c.whatsapp || c.telefone || '').trim();
+                    const doc = String(c.documento || c.cpf || '').trim();
+                    if (!nome) return;
+                    const chave = `${nome.toLowerCase()}|${tel.replace(/\D/g, '')}`;
+                    if (mapa.has(chave)) return;
+                    mapa.set(chave, true);
+                    unificados.push({ _uid: `${origem}_${c.id}`, id: c.id, nome, whatsapp: tel, documento: doc });
+                });
+            };
+            addLista(listaClientesGestaoPdv, 'sb');
+            addLista(listaClientes, 'fb');
+
+            const enc = unificados.filter(c => {
+                const telNum = c.whatsapp.replace(/\D/g, '');
+                const docNum = c.documento.replace(/\D/g, '');
+                return c.nome.toLowerCase().includes(q) ||
+                    c.whatsapp.toLowerCase().includes(q) ||
+                    c.documento.toLowerCase().includes(q) ||
+                    (qNum.length >= 3 && (telNum.includes(qNum) || docNum.includes(qNum)));
+            }).slice(0, 10);
+
+            ultimosClientesPdv = enc;
+
             if (enc.length === 0) {
                 box.innerHTML = `<button type="button" onclick="usarNovoClientePdv()" class="w-full text-left p-2 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold">Não encontrado. Clique aqui para usar "${escPdv(texto)}" e digitar o WhatsApp ✕</button>`;
             } else {
                 box.innerHTML = enc.map(c => `
-                    <button type="button" onclick="selecionarClientePdv('${c.id}')" class="w-full text-left p-2 hover:bg-cyan-50 flex justify-between items-center">
+                    <button type="button" onclick="selecionarClientePdv('${escPdv(c._uid)}')" class="w-full text-left p-2 hover:bg-cyan-50 flex justify-between items-center">
                         <span><b>${escPdv(c.nome)}</b> <small class="text-slate-500">${escPdv(c.documento || '')}</small></span>
                         <span class="text-emerald-700 font-bold">${escPdv(c.whatsapp || '')}</span>
                     </button>
@@ -1452,19 +1496,19 @@
             }
             box.classList.remove('hidden');
         }
-function usarNovoClientePdv() {
+        function usarNovoClientePdv() {
             const nome = document.getElementById('pdv-busca-cli').value.trim();
             document.getElementById('pdv-cli-id').value = '';
             document.getElementById('pdv-cli-nome').value = nome;
             document.getElementById('pdv-cli-sugestoes').classList.add('hidden');
             document.getElementById('pdv-cli-wpp').focus();
         }
-        function selecionarClientePdv(id) {
-            const c = listaClientes.find(x => x.id === id);
+        function selecionarClientePdv(uid) {
+            const c = ultimosClientesPdv.find(x => x._uid === uid) || listaClientes.find(x => String(x.id) === String(uid));
             if (!c) return;
             document.getElementById('pdv-cli-id').value = c.id;
             document.getElementById('pdv-cli-nome').value = c.nome || '';
-            document.getElementById('pdv-cli-wpp').value = c.whatsapp || '';
+            document.getElementById('pdv-cli-wpp').value = c.whatsapp || c.telefone || '';
             document.getElementById('pdv-cli-badge').innerText = 'Cliente Cadastrado ✓';
             document.getElementById('pdv-cli-sugestoes').classList.add('hidden');
         }
