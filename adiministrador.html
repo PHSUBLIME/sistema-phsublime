@@ -1711,18 +1711,19 @@ function usarNovoClientePdv() {
                 const ctx = inicializarAudioAlerta();
                 if (!ctx) return;
                 const agora = ctx.currentTime;
-                [880, 1174.66].forEach((freq, idx) => {
+                [1046.5, 1318.5, 1567.98].forEach((freq, idx) => {
+                    const inicio = agora + idx * 0.30;
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, agora + idx * 0.16);
-                    gain.gain.setValueAtTime(0.001, agora + idx * 0.16);
-                    gain.gain.exponentialRampToValueAtTime(0.25, agora + idx * 0.16 + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + idx * 0.16 + 0.35);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, inicio);
+                    gain.gain.setValueAtTime(0.001, inicio);
+                    gain.gain.exponentialRampToValueAtTime(0.95, inicio + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, inicio + 0.25);
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.start(agora + idx * 0.16);
-                    osc.stop(agora + idx * 0.16 + 0.36);
+                    osc.start(inicio);
+                    osc.stop(inicio + 0.26);
                 });
             } catch (e) {}
         }
@@ -1812,7 +1813,7 @@ function usarNovoClientePdv() {
 
         setInterval(() => {
             if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido();
-        }, 20000);
+        }, 1000);
         
         // POPUP BONITO NO LUGAR DA CAIXA CINZA DO NAVEGADOR
         window.alert = function(msg) {
