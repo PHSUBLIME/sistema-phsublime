@@ -534,9 +534,9 @@
             </div>
         </section>
         <!-- PAINEL DE GESTÃO INTEGRADO -->
-        <section id="secao-admin-gestao" class="hidden -mx-4 sm:-mx-6 -my-5">
-            <iframe id="iframe-gestao" src="" class="w-full border-0 block" style="height: calc(100vh - 48px); background: #000000;"></iframe>
-        </section>
+        <section id="secao-admin-gestao" class="hidden w-full">
+         <iframe id="iframe-gestao" src="" class="w-full border-0 block" style="height: calc(100vh - 44px); background: #000000;"></iframe>
+     </section>
     </main>
     <!-- POPUP FLUTUANTE DE NOVO PEDIDO DO SITE -->
     <div id="popup-novo-pedido-alerta" class="hidden fixed bottom-5 right-5 z-[1500] bg-white border-2 border-red-600 rounded-2xl shadow-2xl p-4 w-80 sm:w-96 space-y-2.5 text-xs no-print">
@@ -751,10 +751,12 @@
         function toggleConfigDropdown(){document.getElementById('dropdown-config-menu').classList.toggle('hidden');}
         function fecharDropdown(){document.getElementById('dropdown-config-menu').classList.add('hidden');}
         function fecharModal(id){document.getElementById(id).classList.add('hidden');}
-        function mudarAbaAdmin(aba){
-            ['inicio','aparencia','logo','banners','banners-ordenar','banners-form','paginas-extras','paginas-reordenar','paginas-form','mensagens-email','mensagens-wpp','campanhas','dados-loja','config-gerais','editar-conteudo-geral','formas-pagamento','formas-envio','formas-envio-form','funcionarios','perfis-acesso','perfil-form','balcoes','balcoes-importar','balcoes-form','selos','redes-sociais','servicos','integracoes','newsletter','compre-junto','cupons','produtos','produto-form','categorias','categoria-form','acabamentos','acabamento-form','servicos-adicionais','servicos-adicionais-form','variacoes','variacoes-form','pedidos','pedido-add','clientes','cliente-form','creditos','relatorios','gestao'].forEach(a=>document.getElementById(`secao-admin-${a}`)?.classList.add('hidden'));
-            document.getElementById(`secao-admin-${aba}`)?.classList.remove('hidden');
-        }
+       function mudarAbaAdmin(aba){
+         ['inicio','aparencia','logo','banners','banners-ordenar','banners-form','paginas-extras','paginas-reordenar','paginas-form','mensagens-email','mensagens-wpp','campanhas','dados-loja','config-gerais','editar-conteudo-geral','formas-pagamento','formas-envio','formas-envio-form','funcionarios','perfis-acesso','perfil-form','balcoes','balcoes-importar','balcoes-form','selos','redes-sociais','servicos','integracoes','newsletter','compre-junto','cupons','produtos','produto-form','categorias','categoria-form','acabamentos','acabamento-form','servicos-adicionais','servicos-adicionais-form','variacoes','variacoes-form','pedidos','pedido-add','clientes','cliente-form','creditos','relatorios','gestao'].forEach(a=>document.getElementById(`secao-admin-${a}`)?.classList.add('hidden'));
+         document.getElementById(`secao-admin-${aba}`)?.classList.remove('hidden');
+         const m=document.querySelector('main');
+         if(m)m.className=aba==='gestao'?'w-full flex-1 p-0 m-0 bg-black':'max-w-[1600px] mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5';
+     }
         function abrirGestaoIntegrada(){
             mudarAbaAdmin('gestao');
             const ifr=document.getElementById('iframe-gestao');
