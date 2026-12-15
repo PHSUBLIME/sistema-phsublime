@@ -533,15 +533,17 @@
         </section>
     </main>
     <!-- POPUP FLUTUANTE DE NOVO PEDIDO DO SITE -->
-    <div id="popup-novo-pedido-alerta" class="hidden fixed bottom-5 right-5 z-[1500] bg-white border-2 border-red-600 rounded-2xl shadow-2xl p-4 w-80 space-y-2.5 text-xs no-print">
+    <div id="popup-novo-pedido-alerta" class="hidden fixed bottom-5 right-5 z-[1500] bg-white border-2 border-red-600 rounded-2xl shadow-2xl p-4 w-80 sm:w-96 space-y-2.5 text-xs no-print">
         <div class="flex items-center justify-between border-b pb-2">
-            <strong class="text-red-600 font-black uppercase flex items-center gap-1.5"><i class="fa-solid fa-bell sino-animando"></i> Novo Pedido no Site!</strong>
+            <strong class="text-red-600 font-black uppercase flex items-center gap-1.5">
+                <i class="fa-solid fa-bell sino-animando"></i>
+                <span id="popup-novo-pedido-titulo">Novos Pedidos no Site!</span>
+            </strong>
             <button type="button" onclick="document.getElementById('popup-novo-pedido-alerta').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
         </div>
-        <div id="popup-novo-pedido-conteudo" class="space-y-1 text-slate-700"></div>
-        <div class="flex gap-2 pt-1">
-            <button type="button" id="btn-popup-ver-os" class="flex-1 bg-[#075669] hover:bg-cyan-900 text-white font-black py-2 rounded-lg uppercase">Ver / Imprimir OS</button>
-            <button type="button" onclick="marcarPedidoAlertaVisto(window._ultimoAlertaId)" class="px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg">OK</button>
+        <div id="popup-novo-pedido-conteudo" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-slate-700"></div>
+        <div class="pt-1 border-t flex justify-end">
+            <button type="button" onclick="marcarTodosAlertasVistos()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2 rounded-lg uppercase text-[11px]">✓ Marcar Todos como Vistos (Limpar)</button>
         </div>
     </div>
 
@@ -1745,8 +1747,9 @@ function usarNovoClientePdv() {
         }
 
         async function marcarPedidoAlertaVisto(id) {
-            document.getElementById('popup-novo-pedido-alerta')?.classList.add('hidden');
             document.getElementById('dropdown-sino-alerta')?.classList.add('hidden');
+            const restantes = adminPedidos.filter(p => p.alertaPendente === true && p.id !== id).length;
+            if (restantes === 0) document.getElementById('popup-novo-pedido-alerta')?.classList.add('hidden');
             if (!id) return;
             try { await db.collection("pedidos").doc(id).update({ alertaPendente: false }); } catch (e) {}
         }
@@ -1808,18 +1811,37 @@ function usarNovoClientePdv() {
             const novos = pendentes.filter(p => !alertasJaNotificados.has(p.id));
             pendentes.forEach(p => alertasJaNotificados.add(p.id));
 
-            if (novos.length > 0) {
-                const ultimo = novos[0];
-                window._ultimoAlertaId = ultimo.id;
-                const pop = document.getElementById('popup-novo-pedido-alerta');
-                const popCont = document.getElementById('popup-novo-pedido-conteudo');
-                const btnOs = document.getElementById('btn-popup-ver-os');
-                if (pop && popCont && btnOs) {
-                    popCont.innerHTML = `<div><b>Pedido #${escAlerta(ultimo.codigo || '---')}</b></div><div>Cliente: <b>${escAlerta(ultimo.cliente_nome || 'Visitante')}</b></div><div class="text-emerald-700 font-black text-sm">R$ ${parseFloat(ultimo.valor_total || 0).toFixed(2)} (${escAlerta(ultimo.forma_pagamento || 'PIX')})</div>`;
-                    btnOs.onclick = () => { abrirOSPedido(ultimo.id); };
-                    pop.classList.remove('hidden');
+            const pop = document.getElementById('popup-novo-pedido-alerta');
+            const popCont = document.getElementById('popup-novo-pedido-conteudo');
+            const popTit = document.getElementById('popup-novo-pedido-titulo');
+
+            if (pendentes.length === 0) {
+                if (pop) pop.classList.add('hidden');
+            } else if (pop && popCont) {
+                if (popTit) {
+                    popTit.innerText = pendentes.length === 1 ? '1 Novo Pedido no Site!' : `${pendentes.length} Novos Pedidos no Site!`;
                 }
-                if (cargaInicialPedidosFeita) tocarSomAlertaPedido();
+                popCont.innerHTML = pendentes.map(p => `
+                    <div class="p-2.5 bg-red-50/50 border border-red-200 rounded-xl space-y-2">
+                        <div>
+                            <div class="flex justify-between items-center gap-2">
+                                <b>Pedido #${escAlerta(p.codigo || '---')}</b>
+                                <span class="text-[10px] text-slate-500">${escAlerta(p.dataTexto || '')}</span>
+                            </div>
+                            <div>Cliente: <b>${escAlerta(p.cliente_nome || 'Visitante')}</b></div>
+                            <div class="text-emerald-700 font-black text-sm">R$ ${parseFloat(p.valor_total || 0).toFixed(2)} (${escAlerta(p.forma_pagamento || 'PIX')})</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="abrirOSPedido('${escAlerta(p.id)}')" class="flex-1 bg-[#075669] hover:bg-cyan-900 text-white font-black py-1.5 rounded-lg uppercase text-[11px]">Ver / Imprimir OS</button>
+                            <button type="button" onclick="marcarPedidoAlertaVisto('${escAlerta(p.id)}')" class="px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 rounded-lg text-[11px]">OK</button>
+                        </div>
+                    </div>
+                `).join('');
+                if (novos.length > 0) pop.classList.remove('hidden');
+            }
+
+            if (novos.length > 0 && cargaInicialPedidosFeita) {
+                tocarSomAlertaPedido();
             }
             cargaInicialPedidosFeita = true;
         }
