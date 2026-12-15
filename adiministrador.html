@@ -49,6 +49,7 @@
                     <div class="relative group"><button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-bullhorn text-[10px]"></i> Outros <i class="fa-solid fa-caret-down text-[9px]"></i></button><div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-48 z-50 space-y-1"><button onclick="mudarAbaAdmin('cupons')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-ticket w-4"></i> Cupons de desconto</button><button onclick="mudarAbaAdmin('compre-junto')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-bag-shopping w-4"></i> Kits de produtos</button><button onclick="mudarAbaAdmin('newsletter')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-regular fa-newspaper w-4"></i> Newsletter</button></div></div>
                     <div class="relative group"><button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-chart-area text-[10px]"></i> Soluções <i class="fa-solid fa-caret-down text-[9px]"></i></button><div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-44 z-50 space-y-1"><button onclick="mudarAbaAdmin('integracoes')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-sitemap w-4"></i> Integrações</button><button onclick="mudarAbaAdmin('servicos')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-plug w-4"></i> Serviços</button><button onclick="mudarAbaAdmin('redes-sociais')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-share-nodes w-4"></i> Redes Sociais</button><button onclick="mudarAbaAdmin('selos')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-flag w-4"></i> Selos</button></div></div>
                     <a href="loja.html" target="_blank" class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-store text-[10px]"></i> Ver Loja Online</a>
+                    <button onclick="abrirPdvBalcao()" class="bg-emerald-500 hover:bg-emerald-400 text-white font-black px-3 py-1 rounded-lg flex items-center gap-1.5 shadow"><i class="fa-solid fa-cash-register text-[11px]"></i> + Pedido Balcão</button>
                 </nav>
             </div>
             <div class="flex items-center gap-2 relative">
@@ -96,6 +97,18 @@
                 <div onclick="mudarAbaAdmin('pedidos')" class="bg-[#dff0d8] border border-[#d6e9c6] rounded cursor-pointer overflow-hidden"><div class="p-4 flex justify-between text-[#3c763d]"><div><span class="text-xs font-semibold block">Pedidos</span><strong id="card-home-pedidos-qtd" class="text-2xl font-black">0</strong></div><i class="fa-solid fa-cart-shopping text-4xl opacity-80"></i></div><div class="bg-[#d2e8c9] px-4 py-1.5 text-[11px] font-bold text-[#3c763d]">Detalhes &gt;</div></div>
                 <div onclick="mudarAbaAdmin('produtos')" class="bg-[#f2dede] border border-[#ebccd1] rounded cursor-pointer overflow-hidden"><div class="p-4 flex justify-between text-[#a94442]"><div><span class="text-xs font-semibold block">Produtos</span><strong id="stat-total-produtos" class="text-2xl font-black">0</strong></div><i class="fa-solid fa-briefcase text-4xl opacity-80"></i></div><div class="bg-[#ebd0d0] px-4 py-1.5 text-[11px] font-bold text-[#a94442]">Detalhes &gt;</div></div>
                 <div onclick="mudarAbaAdmin('relatorios')" class="bg-[#fcf8e3] border border-[#faebcc] rounded cursor-pointer overflow-hidden"><div class="p-4 flex justify-between text-[#8a6d3b]"><div><span class="text-xs font-semibold block">Faturamento</span><strong id="card-home-faturamento-total" class="text-xl font-black">R$ 0,00</strong></div><i class="fa-solid fa-chart-line text-4xl opacity-80"></i></div><div class="bg-[#f7f1d4] px-4 py-1.5 text-[11px] font-bold text-[#8a6d3b]">Detalhes &gt;</div></div>
+            </div>
+            <div class="bg-[#dff0d8] border-2 border-[#48B156] p-4 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs text-[#2b542c] shadow-sm">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-cash-register text-3xl text-[#48B156]"></i>
+                    <div>
+                        <strong class="block text-sm font-black uppercase">Venda Rápida no Balcão (PDV)</strong>
+                        <span>Pesquise produtos da loja, lance itens avulsos, salve o pedido e imprima a Ordem de Serviço na hora.</span>
+                    </div>
+                </div>
+                <button onclick="abrirPdvBalcao()" class="bg-[#48B156] hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-lg shadow flex items-center gap-2 uppercase">
+                    <i class="fa-solid fa-plus"></i> Novo Pedido Balcão
+                </button>
             </div>
             <div class="bg-[#d9edf7] border border-[#bce8f1] p-3.5 rounded flex items-center justify-between gap-3 text-xs text-[#31708f]"><div class="flex items-center gap-3"><i class="fa-solid fa-gift text-3xl"></i><div><strong class="block text-sm">Cupons de Desconto</strong><span>Crie cupons promocionais para presentear seus clientes na loja online.</span></div></div><button onclick="mudarAbaAdmin('cupons')" class="bg-[#2563eb] text-white font-bold px-4 py-1.5 rounded">Gerenciar</button></div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -484,7 +497,133 @@
     <div id="modal-editar-mensagem" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-3 text-xs"><h3 class="font-black border-b pb-2">Editar Mensagem</h3><form onsubmit="salvarMensagemEditada(event)" class="space-y-2"><input type="hidden" id="msg-edit-tipo"><input type="hidden" id="msg-edit-chave"><input id="msg-edit-titulo" readonly class="w-full p-2 border rounded bg-slate-100"><div id="box-msg-assunto"><input id="msg-edit-assunto" class="w-full p-2 border rounded"></div><textarea id="msg-edit-texto" rows="5" required class="w-full p-2 border rounded"></textarea><label><input type="checkbox" id="msg-edit-ativo"> Ativa</label><div class="flex justify-end gap-2"><button type="button" onclick="fecharModal('modal-editar-mensagem')" class="px-4 py-2 bg-slate-200 rounded">Fechar</button><button type="submit" class="px-4 py-2 bg-[#48B156] text-white rounded font-bold">Salvar</button></div></form></div></div>
     <div id="modal-mensagens-chat" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-3 text-xs"><h3 class="font-bold border-b pb-2">Mensagens Chat</h3><form onsubmit="adicionarMensagemChat(event)" class="space-y-2"><input id="chat-msg-titulo" required placeholder="Título" class="w-full p-2 border rounded"><textarea id="chat-msg-texto" required placeholder="Texto" class="w-full p-2 border rounded"></textarea><button type="submit" class="w-full bg-[#2563eb] text-white py-2 rounded font-bold">+ Adicionar</button></form><div id="lista-mensagens-chat" class="space-y-1 max-h-48 overflow-y-auto"></div><div class="text-right"><button onclick="fecharModal('modal-mensagens-chat')" class="px-4 py-1.5 bg-slate-200 rounded">Fechar</button></div></div></div>
     <div id="modal-admin-os-pedido" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-xl max-w-2xl w-full p-6 space-y-4 text-xs"><div class="border-b pb-3 flex justify-between"><div><h3 id="os-ped-codigo" class="text-base font-black text-[#075669]">OS</h3><p id="os-ped-cliente" class="font-bold"></p><p id="os-ped-endereco" class="text-slate-500"></p></div><div class="flex gap-2 no-print"><a id="btn-os-wpp" href="#" target="_blank" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded">Chamar</a><button onclick="window.print()" class="bg-slate-200 font-bold px-3 py-1.5 rounded">Imprimir</button></div></div><div id="container-itens-os-admin" class="space-y-2 max-h-60 overflow-y-auto"></div><div class="border-t pt-2 flex justify-between font-black text-sm"><span id="os-ped-pagamento" class="text-xs"></span><span id="os-ped-total" class="text-emerald-700"></span></div><div class="text-right no-print"><button onclick="fecharModal('modal-admin-os-pedido')" class="px-5 py-2 bg-slate-200 rounded font-bold">Fechar</button></div></div></div>
+<!-- MODAL PDV BALCÃO RÁPIDO -->
+    <div id="modal-pdv-balcao" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-6xl w-full shadow-2xl border overflow-hidden my-4 flex flex-col max-h-[94vh]">
+            <div class="bg-[#075669] text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cash-register text-amber-300 text-lg"></i>
+                    <div>
+                        <h3 class="font-black text-sm uppercase tracking-wide">Atendimento Balcão — Novo Pedido Rápido</h3>
+                        <span class="text-[11px] text-cyan-100">Pesquise produtos da loja ou adicione um item avulso na hora</span>
+                    </div>
+                </div>
+                <button type="button" onclick="fecharModal('modal-pdv-balcao')" class="bg-white/15 hover:bg-white/25 px-3 py-1 rounded-lg font-bold text-xs">✕ Fechar</button>
+            </div>
 
+            <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 overflow-y-auto text-xs flex-1">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="border rounded-xl p-3.5 bg-slate-50 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-[#075669] uppercase flex items-center gap-1.5"><i class="fa-solid fa-user"></i> 1. Cliente</strong>
+                            <span id="pdv-cli-badge" class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Cliente Balcão / Avulso</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="pdv-busca-cli" oninput="filtrarClientesPdv(this.value)" placeholder="Pesquisar cliente cadastrado (nome, WhatsApp ou CPF/CNPJ)..." class="w-full p-2 border rounded-lg bg-white">
+                            <div id="pdv-cli-sugestoes" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border rounded-lg shadow-xl z-30 max-h-40 overflow-y-auto divide-y"></div>
+                        </div>
+                        <input type="hidden" id="pdv-cli-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="pdv-cli-nome" placeholder="Nome do cliente (ou deixe Balcão)" class="p-2 border rounded-lg bg-white font-bold">
+                            <input type="text" id="pdv-cli-wpp" placeholder="WhatsApp (opcional)" class="p-2 border rounded-lg bg-white">
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="pdv-cli-salvar" class="accent-[#075669]"> Salvar este cliente no cadastro se for novo
+                        </label>
+                    </div>
+
+                    <div class="border rounded-xl p-3.5 bg-white space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <strong class="text-[#075669] uppercase flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass"></i> 2. Buscar Produto da Loja</strong>
+                            <button type="button" onclick="alternarBoxAvulsoPdv()" id="btn-toggle-avulso-pdv" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-black px-3 py-1 rounded-lg text-[11px]">
+                                + Não tem na loja? Adicionar Item Avulso
+                            </button>
+                        </div>
+
+                        <input type="text" id="pdv-busca-prod" oninput="filtrarProdutosPdv()" placeholder="Digite o nome, categoria ou código ref. do produto..." class="w-full p-2.5 border-2 border-slate-200 focus:border-[#075669] rounded-lg outline-none font-semibold">
+
+                        <div id="pdv-lista-prods" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1"></div>
+
+                        <div id="pdv-config-prod-box" class="hidden border-2 border-[#075669] bg-cyan-50/40 rounded-xl p-3 space-y-2.5">
+                            <div class="flex items-center justify-between border-b pb-1.5">
+                                <strong id="pdv-sel-nome" class="text-[#075669] text-sm">Produto</strong>
+                                <button type="button" onclick="document.getElementById('pdv-config-prod-box').classList.add('hidden')" class="text-slate-400 hover:text-red-600 font-bold">✕</button>
+                            </div>
+                            <div id="pdv-sel-opcoes" class="space-y-2"></div>
+                            <div class="grid grid-cols-3 gap-2 items-end">
+                                <div><label class="font-bold block mb-1">Qtd:</label><input type="number" id="pdv-sel-qtd" value="1" min="1" oninput="atualizarSubtotalSelecionadoPdv()" class="w-full p-2 border rounded bg-white font-bold text-center"></div>
+                                <div><label class="font-bold block mb-1">Valor Unit. R$:</label><input type="number" step="0.01" id="pdv-sel-unit" value="0.00" oninput="atualizarSubtotalSelecionadoPdv()" class="w-full p-2 border rounded bg-white font-bold text-emerald-700"></div>
+                                <div><label class="font-bold block mb-1">Obs / Identificação:</label><input type="text" id="pdv-sel-obs" placeholder="Ex: Nome na arte" class="w-full p-2 border rounded bg-white"></div>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="font-bold">Total Item: <strong id="pdv-sel-total" class="text-emerald-700 text-sm">R$ 0,00</strong></span>
+                                <button type="button" onclick="confirmarAddProdutoPdv()" class="bg-[#48B156] hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-lg uppercase">
+                                    + Incluir no Pedido
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="pdv-avulso-box" class="hidden border-2 border-amber-400 bg-amber-50/50 rounded-xl p-3 space-y-2.5">
+                            <div class="flex items-center justify-between border-b border-amber-200 pb-1.5">
+                                <strong class="text-amber-900 uppercase">Adicionar Item Avulso (Fora da Loja)</strong>
+                                <button type="button" onclick="alternarBoxAvulsoPdv(false)" class="text-slate-500 font-bold">✕</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                <div class="sm:col-span-6"><label class="font-bold block mb-1">Descrição do Produto / Serviço:*</label><input type="text" id="pdv-av-nome" placeholder="Ex: Impressão A4 Colorida, Arte Logotipo..." class="w-full p-2 border rounded bg-white"></div>
+                                <div class="sm:col-span-2"><label class="font-bold block mb-1">Qtd:</label><input type="number" id="pdv-av-qtd" value="1" min="1" class="w-full p-2 border rounded bg-white text-center font-bold"></div>
+                                <div class="sm:col-span-4"><label class="font-bold block mb-1">Valor Unit. R$:*</label><input type="number" step="0.01" id="pdv-av-preco" value="0.00" class="w-full p-2 border rounded bg-white font-bold text-emerald-700"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-950 cursor-pointer">
+                                    <input type="checkbox" id="pdv-av-salvar-loja" class="accent-amber-600"> Cadastrar este item também na Loja Online
+                                </label>
+                                <button type="button" onclick="adicionarAvulsoPdv()" class="bg-[#2563eb] hover:bg-blue-700 text-white font-black px-4 py-2 rounded-lg uppercase">
+                                    + Incluir Item Avulso
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-col justify-between border rounded-xl p-4 bg-slate-50 space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b pb-2">
+                            <strong class="text-[#075669] uppercase text-sm"><i class="fa-solid fa-receipt mr-1"></i> Itens do Pedido</strong>
+                            <span id="pdv-qtd-itens-badge" class="bg-[#075669] text-white font-bold px-2 py-0.5 rounded-full text-[10px]">0 itens</span>
+                        </div>
+                        <div id="pdv-carrinho-lista" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="space-y-3 border-t pt-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="font-bold block mb-1">Pagamento:</label><select id="pdv-pagamento" class="w-full p-2 border rounded bg-white font-semibold"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option><option>Cartão de Débito</option><option>Sinal 50% + Restante na Entrega</option><option>A Combinar</option></select></div>
+                            <div><label class="font-bold block mb-1">Entrega:</label><select id="pdv-entrega" class="w-full p-2 border rounded bg-white font-semibold"><option>Retirada no Balcão</option><option>Entrega Motoboy</option><option>Correios / Transportadora</option></select></div>
+                            <div><label class="font-bold block mb-1">Frete R$:</label><input type="number" step="0.01" id="pdv-frete" value="0.00" oninput="renderizarCarrinhoPdv()" class="w-full p-2 border rounded bg-white"></div>
+                            <div><label class="font-bold block mb-1">Desconto R$:</label><input type="number" step="0.01" id="pdv-desconto" value="0.00" oninput="renderizarCarrinhoPdv()" class="w-full p-2 border rounded bg-white text-red-600 font-bold"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="font-bold block mb-1">Status Inicial:</label><select id="pdv-status" class="w-full p-2 border rounded bg-white font-bold"><option>Em Produção</option><option>Aguardando Pagamento</option><option>Concluído</option></select></div>
+                            <div><label class="font-bold block mb-1">Observação / Prazo:</label><input type="text" id="pdv-obs" placeholder="Ex: Retira amanhã 14h" class="w-full p-2 border rounded bg-white"></div>
+                        </div>
+
+                        <div class="bg-white border rounded-xl p-3 flex items-center justify-between">
+                            <span class="font-black text-slate-700 uppercase">TOTAL A PAGAR:</span>
+                            <strong id="pdv-total-final" class="text-2xl font-black text-emerald-700">R$ 0,00</strong>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" onclick="finalizarPedidoPdv(false)" class="bg-[#2563eb] hover:bg-blue-700 text-white font-black py-3 rounded-xl uppercase shadow">
+                                <i class="fa-solid fa-check mr-1"></i> Só Salvar Pedido
+                            </button>
+                            <button type="button" onclick="finalizarPedidoPdv(true)" class="bg-[#48B156] hover:bg-emerald-700 text-white font-black py-3 rounded-xl uppercase shadow-lg">
+                                <i class="fa-solid fa-print mr-1"></i> Finalizar e Imprimir OS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <script>
         const firebaseConfig = { apiKey: "AIzaSyDsX1qq1tpVe-rFO553O7PquLtudtiPOjQ", authDomain: "phsublime-loja.firebaseapp.com", projectId: "phsublime-loja", storageBucket: "phsublime-loja.firebasestorage.app", messagingSenderId: "485350253108", appId: "1:485350253108:web:a4676a99a3f43cb721e061" };
         firebase.initializeApp(firebaseConfig);
@@ -1148,7 +1287,305 @@
 
         // CARREGAMENTO CONFIG LOJA
         db.collection("configuracoes").doc("loja").onSnapshot(d=>{if(d.exists)configLoja={...configLoja,...d.data()};selecionarLayoutPreview(configLoja.layoutLoja||'sidebar1');renderizarCamposSanfonas();renderizarTmLogos();preencherDadosLojaTela();});
+// ================= PDV BALCÃO RÁPIDO =================
+        let pdvItens = [];
+        let pdvProdSelecionado = null;
 
+        function escPdv(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        function abrirPdvBalcao() {
+            pdvItens = [];
+            pdvProdSelecionado = null;
+            document.getElementById('pdv-busca-cli').value = '';
+            document.getElementById('pdv-cli-id').value = '';
+            document.getElementById('pdv-cli-nome').value = '';
+            document.getElementById('pdv-cli-wpp').value = '';
+            document.getElementById('pdv-cli-salvar').checked = false;
+            document.getElementById('pdv-cli-badge').innerText = 'Cliente Balcão / Avulso';
+            document.getElementById('pdv-cli-sugestoes').classList.add('hidden');
+            document.getElementById('pdv-busca-prod').value = '';
+            document.getElementById('pdv-config-prod-box').classList.add('hidden');
+            document.getElementById('pdv-avulso-box').classList.add('hidden');
+            document.getElementById('pdv-frete').value = '0.00';
+            document.getElementById('pdv-desconto').value = '0.00';
+            document.getElementById('pdv-obs').value = '';
+            document.getElementById('pdv-status').value = 'Em Produção';
+            filtrarProdutosPdv();
+            renderizarCarrinhoPdv();
+            document.getElementById('modal-pdv-balcao').classList.remove('hidden');
+            setTimeout(() => document.getElementById('pdv-busca-prod').focus(), 100);
+        }
+
+        function filtrarClientesPdv(texto) {
+            const box = document.getElementById('pdv-cli-sugestoes');
+            const q = (texto || '').trim().toLowerCase();
+            if (!q) { box.classList.add('hidden'); return; }
+            const enc = listaClientes.filter(c =>
+                (c.nome || '').toLowerCase().includes(q) ||
+                (c.whatsapp || '').toLowerCase().includes(q) ||
+                (c.documento || '').toLowerCase().includes(q)
+            ).slice(0, 8);
+            if (enc.length === 0) {
+                box.innerHTML = `<div class="p-2.5 text-slate-400">Nenhum cadastrado encontrado. Digite o nome e WhatsApp abaixo.</div>`;
+            } else {
+                box.innerHTML = enc.map(c => `
+                    <button type="button" onclick="selecionarClientePdv('${c.id}')" class="w-full text-left p-2 hover:bg-cyan-50 flex justify-between items-center">
+                        <span><b>${escPdv(c.nome)}</b> <small class="text-slate-500">${escPdv(c.documento || '')}</small></span>
+                        <span class="text-emerald-700 font-bold">${escPdv(c.whatsapp || '')}</span>
+                    </button>
+                `).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function selecionarClientePdv(id) {
+            const c = listaClientes.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('pdv-cli-id').value = c.id;
+            document.getElementById('pdv-cli-nome').value = c.nome || '';
+            document.getElementById('pdv-cli-wpp').value = c.whatsapp || '';
+            document.getElementById('pdv-cli-badge').innerText = 'Cliente Cadastrado ✓';
+            document.getElementById('pdv-cli-sugestoes').classList.add('hidden');
+        }
+
+        function filtrarProdutosPdv() {
+            const q = (document.getElementById('pdv-busca-prod')?.value || '').trim().toLowerCase();
+            const box = document.getElementById('pdv-lista-prods');
+            if (!box) return;
+            const lista = adminProdutos.filter(p =>
+                p.ativo !== false && (!q || (p.nome || '').toLowerCase().includes(q) || (p.categoria || '').toLowerCase().includes(q) || (p.ref || '').toLowerCase().includes(q))
+            ).slice(0, 18);
+
+            if (lista.length === 0) {
+                box.innerHTML = `<div class="col-span-full p-4 border rounded-lg text-center bg-slate-50 space-y-2"><p class="text-slate-500">Nenhum produto encontrado na loja.</p><button type="button" onclick="alternarBoxAvulsoPdv(true)" class="bg-amber-500 text-white font-bold px-3 py-1.5 rounded">+ Lançar "${escPdv(document.getElementById('pdv-busca-prod').value)}" como Item Avulso</button></div>`;
+                return;
+            }
+            box.innerHTML = lista.map(p => {
+                const modo = p.modoPreco || p.outrosPrecos || 'Nenhum';
+                const pBase = (parseFloat(p.precoPromocional || 0) > 0 && parseFloat(p.precoPromocional) < parseFloat(p.preco || 0)) ? parseFloat(p.precoPromocional) : parseFloat(p.preco || 0);
+                const lblPreco = modo === 'Tabela por Quantidade' ? 'Tabela Matriz' : (modo === 'Metro Quadrado (m²)' ? `R$ ${pBase.toFixed(2)}/m²` : `R$ ${pBase.toFixed(2)}`);
+                return `
+                    <button type="button" onclick="selecionarProdutoPdv('${p.id}')" class="text-left border rounded-lg p-2 hover:border-[#075669] hover:bg-cyan-50/40 flex items-center gap-2.5 transition-all">
+                        <img src="${escPdv(p.imagem || 'https://placehold.co/40')}" class="w-10 h-10 object-contain border rounded bg-white shrink-0" onerror="this.style.display='none'">
+                        <div class="min-w-0 flex-1">
+                            <strong class="block text-slate-800 truncate">${escPdv(p.nome)}</strong>
+                            <span class="text-[10px] text-slate-500 block truncate">${escPdv(p.categoria || 'Geral')} • ${escPdv(p.ref || '')}</span>
+                            <b class="text-emerald-700">${lblPreco}</b>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function alternarBoxAvulsoPdv(forcarAbrir) {
+            const bx = document.getElementById('pdv-avulso-box');
+            const abrir = (typeof forcarAbrir === 'boolean') ? forcarAbrir : bx.classList.contains('hidden');
+            bx.classList.toggle('hidden', !abrir);
+            if (abrir) {
+                document.getElementById('pdv-config-prod-box').classList.add('hidden');
+                const termo = document.getElementById('pdv-busca-prod').value.trim();
+                if (termo && !document.getElementById('pdv-av-nome').value) document.getElementById('pdv-av-nome').value = termo;
+                document.getElementById('pdv-av-nome').focus();
+            }
+        }
+
+        function selecionarProdutoPdv(id) {
+            const p = adminProdutos.find(x => x.id === id);
+            if (!p) return;
+            pdvProdSelecionado = p;
+            document.getElementById('pdv-avulso-box').classList.add('hidden');
+            document.getElementById('pdv-sel-nome').innerText = p.nome;
+            document.getElementById('pdv-sel-obs').value = '';
+            const opBox = document.getElementById('pdv-sel-opcoes');
+            opBox.innerHTML = '';
+
+            const modo = p.modoPreco || p.outrosPrecos || 'Nenhum';
+            const pBase = (parseFloat(p.precoPromocional || 0) > 0 && parseFloat(p.precoPromocional) < parseFloat(p.preco || 0)) ? parseFloat(p.precoPromocional) : parseFloat(p.preco || 0);
+
+            if (modo === 'Tabela por Quantidade' && p.tabelaPrecos?.linhas?.length) {
+                const opts = [];
+                p.tabelaPrecos.linhas.forEach(l => {
+                    if (p.tabelaPrecos.ativa1 !== false && parseFloat(l.preco1 || 0) > 0) opts.push({ lbl: `${l.quantidade} — ${p.tabelaPrecos.col1 || '12h'}`, val: parseFloat(l.preco1) });
+                    if (p.tabelaPrecos.ativa2 !== false && parseFloat(l.preco2 || 0) > 0) opts.push({ lbl: `${l.quantidade} — ${p.tabelaPrecos.col2 || '24h'}`, val: parseFloat(l.preco2) });
+                    if (p.tabelaPrecos.ativa3 !== false && parseFloat(l.preco3 || 0) > 0) opts.push({ lbl: `${l.quantidade} — ${p.tabelaPrecos.col3 || '48h'}`, val: parseFloat(l.preco3) });
+                });
+                opBox.innerHTML = `
+                    <div>
+                        <label class="font-bold block mb-1">Escolha Tiragem / Prazo:</label>
+                        <select id="pdv-sel-matriz" onchange="document.getElementById('pdv-sel-unit').value=parseFloat(this.value||0).toFixed(2);atualizarSubtotalSelecionadoPdv()" class="w-full p-2 border rounded bg-white font-bold">
+                            ${opts.map(o => `<option value="${o.val}" data-lbl="${escPdv(o.lbl)}">${escPdv(o.lbl)} — R$ ${o.val.toFixed(2)}</option>`).join('')}
+                        </select>
+                    </div>`;
+                document.getElementById('pdv-sel-qtd').value = 1;
+                document.getElementById('pdv-sel-unit').value = (opts[0]?.val || pBase).toFixed(2);
+            } else if (modo === 'Metro Quadrado (m²)' || (p.tipoProduto || '').includes('m²')) {
+                const m2 = p.m2Config || {};
+                opBox.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="font-bold block mb-1">Largura (cm):</label><input type="number" id="pdv-m2-larg" value="${m2.largPadrao || 100}" oninput="recalcularM2Pdv()" class="w-full p-2 border rounded bg-white font-bold"></div>
+                        <div><label class="font-bold block mb-1">Altura (cm):</label><input type="number" id="pdv-m2-alt" value="${m2.altPadrao || 70}" oninput="recalcularM2Pdv()" class="w-full p-2 border rounded bg-white font-bold"></div>
+                    </div>`;
+                document.getElementById('pdv-sel-qtd').value = 1;
+                recalcularM2Pdv();
+            } else {
+                document.getElementById('pdv-sel-qtd').value = Math.max(1, parseInt(p.qtdMin || 1));
+                document.getElementById('pdv-sel-unit').value = pBase.toFixed(2);
+            }
+
+            atualizarSubtotalSelecionadoPdv();
+            document.getElementById('pdv-config-prod-box').classList.remove('hidden');
+        }
+
+        function recalcularM2Pdv() {
+            if (!pdvProdSelecionado) return;
+            const larg = Math.max(1, parseFloat(document.getElementById('pdv-m2-larg')?.value || 100));
+            const alt = Math.max(1, parseFloat(document.getElementById('pdv-m2-alt')?.value || 70));
+            const m2 = pdvProdSelecionado.m2Config || {};
+            const area = Math.max((larg / 100) * (alt / 100), parseFloat(m2.minArea || 0));
+            const precoM2 = parseFloat(pdvProdSelecionado.preco || 0);
+            const unit = Math.max(area * precoM2, parseFloat(m2.minValor || 0));
+            document.getElementById('pdv-sel-unit').value = unit.toFixed(2);
+            atualizarSubtotalSelecionadoPdv();
+        }
+
+        function atualizarSubtotalSelecionadoPdv() {
+            const qtd = Math.max(1, parseInt(document.getElementById('pdv-sel-qtd').value || 1));
+            const unit = parseFloat(document.getElementById('pdv-sel-unit').value || 0);
+            document.getElementById('pdv-sel-total').innerText = `R$ ${(qtd * unit).toFixed(2)}`;
+        }
+
+        function confirmarAddProdutoPdv() {
+            if (!pdvProdSelecionado) return;
+            const qtd = Math.max(1, parseInt(document.getElementById('pdv-sel-qtd').value || 1));
+            const preco = parseFloat(document.getElementById('pdv-sel-unit').value || 0);
+            const obsItem = document.getElementById('pdv-sel-obs').value.trim();
+
+            let detalheResumo = '';
+            const selMat = document.getElementById('pdv-sel-matriz');
+            if (selMat && selMat.selectedOptions[0]) detalheResumo = selMat.selectedOptions[0].dataset.lbl || '';
+            const largEl = document.getElementById('pdv-m2-larg'), altEl = document.getElementById('pdv-m2-alt');
+            if (largEl && altEl) detalheResumo = `${largEl.value}x${altEl.value}cm`;
+
+            pdvItens.push({
+                id: pdvProdSelecionado.id,
+                nome: pdvProdSelecionado.nome,
+                qtd,
+                preco,
+                detalheResumo,
+                observacaoItem: obsItem
+            });
+            document.getElementById('pdv-config-prod-box').classList.add('hidden');
+            renderizarCarrinhoPdv();
+        }
+
+        async function adicionarAvulsoPdv() {
+            const nome = document.getElementById('pdv-av-nome').value.trim();
+            const qtd = Math.max(1, parseInt(document.getElementById('pdv-av-qtd').value || 1));
+            const preco = parseFloat(document.getElementById('pdv-av-preco').value || 0);
+            if (!nome) { alert('Digite o nome do item avulso!'); return; }
+            if (isNaN(preco) || preco < 0) { alert('Informe um valor válido!'); return; }
+
+            if (document.getElementById('pdv-av-salvar-loja').checked) {
+                await db.collection("produtos").add({
+                    nome, categoria: 'Balcão / Geral', preco, ativo: true,
+                    ref: Math.random().toString(36).substring(2, 8),
+                    tipoProduto: 'Padrão', modoPreco: 'Nenhum'
+                });
+            }
+
+            pdvItens.push({ nome, qtd, preco, detalheResumo: 'Item Avulso Balcão', observacaoItem: '' });
+            document.getElementById('pdv-av-nome').value = '';
+            document.getElementById('pdv-av-qtd').value = 1;
+            document.getElementById('pdv-av-preco').value = '0.00';
+            document.getElementById('pdv-av-salvar-loja').checked = false;
+            document.getElementById('pdv-avulso-box').classList.add('hidden');
+            renderizarCarrinhoPdv();
+        }
+
+        function renderizarCarrinhoPdv() {
+            const box = document.getElementById('pdv-carrinho-lista');
+            let sub = 0;
+            if (pdvItens.length === 0) {
+                box.innerHTML = `<div class="p-4 text-center text-slate-400 bg-white border rounded-lg">Nenhum item no pedido ainda.</div>`;
+            } else {
+                box.innerHTML = pdvItens.map((it, i) => {
+                    const tot = it.preco * it.qtd;
+                    sub += tot;
+                    return `
+                        <div class="bg-white border rounded-lg p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <strong class="block text-slate-800 truncate">${escPdv(it.nome)}</strong>
+                                <span class="text-[10px] text-slate-500 block">${escPdv(it.detalheResumo || '')} ${it.observacaoItem ? '• ' + escPdv(it.observacaoItem) : ''}</span>
+                                <span class="text-slate-600">${it.qtd}x R$ ${it.preco.toFixed(2)} = <b class="text-emerald-700">R$ ${tot.toFixed(2)}</b></span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="pdvItens[${i}].qtd=Math.max(1,pdvItens[${i}].qtd-1);renderizarCarrinhoPdv()" class="w-6 h-6 bg-slate-200 rounded font-bold">-</button>
+                                <button type="button" onclick="pdvItens[${i}].qtd++;renderizarCarrinhoPdv()" class="w-6 h-6 bg-slate-200 rounded font-bold">+</button>
+                                <button type="button" onclick="pdvItens.splice(${i},1);renderizarCarrinhoPdv()" class="w-6 h-6 bg-red-50 text-red-600 rounded font-bold ml-1">✕</button>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+            const frete = parseFloat(document.getElementById('pdv-frete')?.value || 0);
+            const desc = parseFloat(document.getElementById('pdv-desconto')?.value || 0);
+            const total = Math.max(0, sub + frete - desc);
+            document.getElementById('pdv-qtd-itens-badge').innerText = `${pdvItens.length} item(ns)`;
+            document.getElementById('pdv-total-final').innerText = `R$ ${total.toFixed(2)}`;
+        }
+
+        async function finalizarPedidoPdv(imprimirDireto) {
+            if (pdvItens.length === 0) { alert('Adicione pelo menos 1 item antes de finalizar!'); return; }
+            let cid = document.getElementById('pdv-cli-id').value;
+            const cliNome = document.getElementById('pdv-cli-nome').value.trim() || 'Cliente Balcão';
+            const cliWpp = document.getElementById('pdv-cli-wpp').value.trim();
+
+            if (!cid && document.getElementById('pdv-cli-salvar').checked && cliNome !== 'Cliente Balcão') {
+                const novoCli = await db.collection("clientes").add({
+                    tipo: 'Pessoa Física', nome: cliNome, whatsapp: cliWpp, creditos: 0,
+                    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                cid = novoCli.id;
+            }
+
+            const sub = pdvItens.reduce((s, it) => s + (it.preco * it.qtd), 0);
+            const frete = parseFloat(document.getElementById('pdv-frete').value || 0);
+            const desc = parseFloat(document.getElementById('pdv-desconto').value || 0);
+            const total = Math.max(0, sub + frete - desc);
+
+            const novoPedido = {
+                codigo: Math.random().toString(36).substring(2, 8).toUpperCase(),
+                cliente_id: cid || '',
+                cliente_nome: cliNome,
+                cliente_wpp: cliWpp,
+                valor_frete: frete,
+                valor_desconto: desc,
+                valor_total: total,
+                itens: [...pdvItens],
+                status: document.getElementById('pdv-status').value,
+                forma_pagamento: document.getElementById('pdv-pagamento').value,
+                endereco: document.getElementById('pdv-entrega').value,
+                observacao: document.getElementById('pdv-obs').value.trim(),
+                origem: 'Balcão',
+                criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+                dataTexto: new Date().toLocaleDateString('pt-BR')
+            };
+
+            const docRef = await db.collection("pedidos").add(novoPedido);
+            fecharModal('modal-pdv-balcao');
+
+            if (imprimirDireto) {
+                if (!adminPedidos.some(x => x.id === docRef.id)) {
+                    adminPedidos.unshift({ id: docRef.id, ...novoPedido });
+                }
+                abrirOSPedido(docRef.id);
+                setTimeout(() => window.print(), 350);
+            } else {
+                alert(`Pedido #${novoPedido.codigo} salvo com sucesso!`);
+            }
+        }
+        
         // POPUP BONITO NO LUGAR DA CAIXA CINZA DO NAVEGADOR
         window.alert = function(msg) {
             let modal = document.getElementById('ph-custom-alert');
