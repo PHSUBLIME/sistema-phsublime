@@ -44,6 +44,18 @@
                 overflow: visible !important;
             }
         }
+        @keyframes sinoTocar {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(18deg); }
+            30% { transform: rotate(-16deg); }
+            45% { transform: rotate(14deg); }
+            60% { transform: rotate(-12deg); }
+            75% { transform: rotate(8deg); }
+        }
+        .sino-animando {
+            animation: sinoTocar 0.9s ease-in-out infinite;
+            transform-origin: top center;
+        }
     </style>
 </head>
 <body class="bg-[#f4f6f9] min-h-screen flex flex-col justify-between">
@@ -77,6 +89,24 @@
             </div>
             <div class="flex items-center gap-2 relative">
                 <span class="hidden sm:inline text-xs font-semibold mr-1">PHSUBLIME</span>
+                <div class="relative">
+                    <button id="btn-sino-alerta" onclick="toggleDropdownSino()" title="Novos Pedidos do Site" class="relative w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center">
+                        <i id="ico-sino-alerta" class="fa-solid fa-bell text-[11px]"></i>
+                        <span id="badge-sino-alerta" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[9px] font-black px-1.5 rounded-full border border-[#075669]">0</span>
+                    </button>
+                    <div id="dropdown-sino-alerta" class="hidden absolute right-0 top-9 bg-white text-slate-800 rounded-xl shadow-2xl border p-3 z-50 w-80 space-y-2 text-xs">
+                        <div class="flex items-center justify-between border-b pb-2">
+                            <strong class="text-[#075669] uppercase flex items-center gap-1.5"><i class="fa-solid fa-bell text-amber-500"></i> Pedidos do Site</strong>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="btn-toggle-som-alerta" onclick="alternarSomAlerta()" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold text-[10px]">🔊 Som ON</button>
+                                <button type="button" onclick="marcarTodosAlertasVistos()" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[10px]">Limpar</button>
+                            </div>
+                        </div>
+                        <div id="lista-sino-alerta" class="max-h-64 overflow-y-auto divide-y">
+                            <p class="text-slate-400 text-center py-4">Nenhum pedido pendente de visualização.</p>
+                        </div>
+                    </div>
+                </div>
                 <button onclick="mudarAbaAdmin('relatorios')" title="Financeiro" class="w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-dollar-sign text-[11px]"></i></button>
                 <button onclick="mudarAbaAdmin('pedidos')" title="Pedidos" class="w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-comments text-[11px]"></i></button>
                 <button onclick="toggleConfigDropdown()" title="Configurações" class="w-7 h-7 rounded-full border border-white/50 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-gear text-[11px]"></i></button>
@@ -502,6 +532,18 @@
             </div>
         </section>
     </main>
+    <!-- POPUP FLUTUANTE DE NOVO PEDIDO DO SITE -->
+    <div id="popup-novo-pedido-alerta" class="hidden fixed bottom-5 right-5 z-[1500] bg-white border-2 border-red-600 rounded-2xl shadow-2xl p-4 w-80 space-y-2.5 text-xs no-print">
+        <div class="flex items-center justify-between border-b pb-2">
+            <strong class="text-red-600 font-black uppercase flex items-center gap-1.5"><i class="fa-solid fa-bell sino-animando"></i> Novo Pedido no Site!</strong>
+            <button type="button" onclick="document.getElementById('popup-novo-pedido-alerta').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+        <div id="popup-novo-pedido-conteudo" class="space-y-1 text-slate-700"></div>
+        <div class="flex gap-2 pt-1">
+            <button type="button" id="btn-popup-ver-os" class="flex-1 bg-[#075669] hover:bg-cyan-900 text-white font-black py-2 rounded-lg uppercase">Ver / Imprimir OS</button>
+            <button type="button" onclick="marcarPedidoAlertaVisto(window._ultimoAlertaId)" class="px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg">OK</button>
+        </div>
+    </div>
 
     <!-- MODAIS -->
     <div id="modal-indicador" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4"><div class="bg-white rounded-lg max-w-md w-full p-5 space-y-3 text-xs"><h3 class="font-bold border-b pb-2">Indicador</h3><div id="lista-indicadores-box" class="space-y-1"></div><div class="flex gap-2"><input id="novo-indicador-nome" placeholder="Nome" class="flex-1 p-2 border rounded"><button onclick="adicionarIndicador()" class="bg-[#2563eb] text-white px-3 rounded font-bold">+ Adicionar</button></div><div class="flex justify-end gap-2"><button onclick="salvarIndicadoresFirebase()" class="bg-[#48B156] text-white px-4 py-1.5 rounded font-bold">Salvar</button><button onclick="fecharModal('modal-indicador')" class="bg-[#db2777] text-white px-4 py-1.5 rounded">Fechar</button></div></div></div>
@@ -827,10 +869,11 @@
 
         // PEDIDOS & RELATÓRIOS COMPLETOS
         let adminPedidos=[],mpItens=[];
-        db.collection("pedidos").orderBy("criadoEm","desc").onSnapshot(snap=>{adminPedidos=snap.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('card-home-pedidos-qtd').innerText=adminPedidos.length;let fat=0,qAg=0,qAn=0,qPr=0,qCo=0,vAg=0,vAn=0,vPr=0,vCo=0;adminPedidos.forEach(p=>{const v=parseFloat(p.valor_total||0);fat+=v;const s=p.status||'Aguardando Pagamento';if(s==='Aguardando Pagamento'){qAg++;vAg+=v;}else if(s==='Em Análise'){qAn++;vAn+=v;}else if(s==='Em Produção'){qPr++;vPr+=v;}else if(s==='Concluído'){qCo++;vCo+=v;}});document.getElementById('card-home-faturamento-total').innerText=`R$ ${fat.toFixed(2)}`;document.getElementById('ind-qtd-concluido').innerText=qCo;document.getElementById('ind-val-concluido').innerText=`R$ ${vCo.toFixed(2)}`;document.getElementById('ind-qtd-aguardando').innerText=qAg;document.getElementById('ind-val-aguardando').innerText=`R$ ${vAg.toFixed(2)}`;document.getElementById('ind-qtd-producao').innerText=qPr;document.getElementById('ind-val-producao').innerText=`R$ ${vPr.toFixed(2)}`;document.getElementById('ind-qtd-analise').innerText=qAn;document.getElementById('ind-val-analise').innerText=`R$ ${vAn.toFixed(2)}`;document.getElementById('ind-qtd-transporte').innerText=adminPedidos.length;document.getElementById('ind-val-transporte').innerText=`R$ ${fat.toFixed(2)}`;renderizarTabelaPedidos();renderizarRelatorioVendas();});
+        db.collection("pedidos").orderBy("criadoEm","desc").onSnapshot(snap=>{adminPedidos=snap.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('card-home-pedidos-qtd').innerText=adminPedidos.length;let fat=0,qAg=0,qAn=0,qPr=0,qCo=0,vAg=0,vAn=0,vPr=0,vCo=0;adminPedidos.forEach(p=>{const v=parseFloat(p.valor_total||0);fat+=v;const s=p.status||'Aguardando Pagamento';if(s==='Aguardando Pagamento'){qAg++;vAg+=v;}else if(s==='Em Análise'){qAn++;vAn+=v;}else if(s==='Em Produção'){qPr++;vPr+=v;}else if(s==='Concluído'){qCo++;vCo+=v;}});document.getElementById('card-home-faturamento-total').innerText=`R$ ${fat.toFixed(2)}`;document.getElementById('ind-qtd-concluido').innerText=qCo;document.getElementById('ind-val-concluido').innerText=`R$ ${vCo.toFixed(2)}`;document.getElementById('ind-qtd-aguardando').innerText=qAg;document.getElementById('ind-val-aguardando').innerText=`R$ ${vAg.toFixed(2)}`;document.getElementById('ind-qtd-producao').innerText=qPr;document.getElementById('ind-val-producao').innerText=`R$ ${vPr.toFixed(2)}`;document.getElementById('ind-qtd-analise').innerText=qAn;document.getElementById('ind-val-analise').innerText=`R$ ${vAn.toFixed(2)}`;document.getElementById('ind-qtd-transporte').innerText=adminPedidos.length;document.getElementById('ind-val-transporte').innerText=`R$ ${fat.toFixed(2)}`;renderizarTabelaPedidos();renderizarRelatorioVendas();atualizarAlertasPedidos(adminPedidos);});
         function renderizarTabelaPedidos(){const tb=document.getElementById('tabela-admin-pedidos-body');if(!tb)return;const q=(document.getElementById('busca-pedido')?.value||'').toLowerCase(),f=adminPedidos.filter(p=>!q||(p.codigo||'').toLowerCase().includes(q)||(p.cliente_nome||'').toLowerCase().includes(q));tb.innerHTML=f.map(p=>{const st=p.status||'Aguardando Pagamento',bg=st==='Concluído'||st==='Em Produção'?'bg-[#e6f4ea]':st==='Em Análise'?'bg-[#fef7e0]':'bg-[#fce8e6]';return`<tr class="${bg} border-b"><td class="p-3 font-bold">#${p.codigo||'---'}<span class="block text-[10px] font-normal">${p.dataTexto||''}</span></td><td class="p-3"><b>${p.cliente_nome||'Visitante'}</b><span class="block text-amber-400 text-[10px]">★★★★★</span></td><td class="p-3">${p.forma_pagamento||'PIX'}</td><td class="p-3"><select onchange="db.collection('pedidos').doc('${p.id}').update({status:this.value})" class="p-1 border rounded bg-white text-[10px] font-bold"><option ${st==='Aguardando Pagamento'?'selected':''}>Aguardando Pagamento</option><option ${st==='Em Análise'?'selected':''}>Em Análise</option><option ${st==='Em Produção'?'selected':''}>Em Produção</option><option ${st==='Em Transporte'?'selected':''}>Em Transporte</option><option ${st==='Concluído'?'selected':''}>Concluído</option></select></td><td class="p-3 text-[11px]">${p.endereco||'Balcão'}</td><td class="p-3 font-bold">R$ ${parseFloat(p.valor_total||0).toFixed(2)}</td><td class="p-3 text-center"><button onclick="abrirOSPedido('${p.id}')" class="border bg-white px-2 py-1 rounded"><i class="fa-solid fa-eye"></i></button> <button onclick="if(confirm('Apagar?'))db.collection('pedidos').doc('${p.id}').delete()" class="border bg-white px-2 py-1 rounded text-red-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;}).join('');}
         function abrirOSPedido(id){
             const p=adminPedidos.find(x=>x.id===id);if(!p)return;
+            if(p.alertaPendente){marcarPedidoAlertaVisto(p.id);}
             document.getElementById('os-ped-codigo').innerText=`ORDEM DE SERVIÇO #${p.codigo}`;
             document.getElementById('os-ped-cliente').innerText=`Cliente: ${p.cliente_nome} | Tel: ${p.cliente_wpp||'-'}`;
             document.getElementById('os-ped-endereco').innerText=`Entrega: ${p.endereco||'Retirada'}`;
@@ -1641,6 +1684,135 @@ function usarNovoClientePdv() {
                 alert(`Pedido #${novoPedido.codigo} salvo com sucesso!`);
             }
         }
+        // ================= SINO E ALERTA DE NOVOS PEDIDOS =================
+        let somAlertaAtivo = localStorage.getItem('ph_som_alerta') !== '0';
+        let audioCtxAlerta = null;
+        let cargaInicialPedidosFeita = false;
+        const alertasJaNotificados = new Set();
+        window._ultimoAlertaId = null;
+
+        function escAlerta(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        function inicializarAudioAlerta() {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtxAlerta) audioCtxAlerta = new Ctx();
+            if (audioCtxAlerta.state === 'suspended') audioCtxAlerta.resume();
+            return audioCtxAlerta;
+        }
+        document.addEventListener('click', inicializarAudioAlerta, { once: true });
+        document.addEventListener('keydown', inicializarAudioAlerta, { once: true });
+
+        function tocarSomAlertaPedido() {
+            if (!somAlertaAtivo) return;
+            try {
+                const ctx = inicializarAudioAlerta();
+                if (!ctx) return;
+                const agora = ctx.currentTime;
+                [880, 1174.66].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, agora + idx * 0.16);
+                    gain.gain.setValueAtTime(0.001, agora + idx * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(0.25, agora + idx * 0.16 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + idx * 0.16 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(agora + idx * 0.16);
+                    osc.stop(agora + idx * 0.16 + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function alternarSomAlerta() {
+            somAlertaAtivo = !somAlertaAtivo;
+            localStorage.setItem('ph_som_alerta', somAlertaAtivo ? '1' : '0');
+            const btn = document.getElementById('btn-toggle-som-alerta');
+            if (btn) btn.innerText = somAlertaAtivo ? '🔊 Som ON' : '🔇 Mudo';
+            if (somAlertaAtivo) tocarSomAlertaPedido();
+        }
+
+        function toggleDropdownSino() {
+            document.getElementById('dropdown-config-menu')?.classList.add('hidden');
+            document.getElementById('dropdown-sino-alerta')?.classList.toggle('hidden');
+        }
+
+        async function marcarPedidoAlertaVisto(id) {
+            if (!id) return;
+            document.getElementById('popup-novo-pedido-alerta')?.classList.add('hidden');
+            try { await db.collection("pedidos").doc(id).update({ alertaPendente: false }); } catch (e) {}
+        }
+
+        async function marcarTodosAlertasVistos() {
+            const pendentes = adminPedidos.filter(p => p.alertaPendente === true);
+            document.getElementById('popup-novo-pedido-alerta')?.classList.add('hidden');
+            if (pendentes.length === 0) return;
+            const batch = db.batch();
+            pendentes.forEach(p => batch.update(db.collection("pedidos").doc(p.id), { alertaPendente: false }));
+            await batch.commit();
+        }
+
+        function atualizarAlertasPedidos(pedidos) {
+            const btnSom = document.getElementById('btn-toggle-som-alerta');
+            if (btnSom) btnSom.innerText = somAlertaAtivo ? '🔊 Som ON' : '🔇 Mudo';
+
+            const pendentes = (pedidos || []).filter(p => p.alertaPendente === true);
+            const badge = document.getElementById('badge-sino-alerta');
+            const ico = document.getElementById('ico-sino-alerta');
+            const lista = document.getElementById('lista-sino-alerta');
+
+            if (badge && ico) {
+                if (pendentes.length > 0) {
+                    badge.innerText = pendentes.length;
+                    badge.classList.remove('hidden');
+                    ico.classList.add('sino-animando', 'text-amber-300');
+                } else {
+                    badge.classList.add('hidden');
+                    ico.classList.remove('sino-animando', 'text-amber-300');
+                }
+            }
+
+            if (lista) {
+                if (pendentes.length === 0) {
+                    lista.innerHTML = '<p class="text-slate-400 text-center py-4">Nenhum pedido pendente de visualização.</p>';
+                } else {
+                    lista.innerHTML = pendentes.map(p => `
+                        <div class="py-2 flex items-center justify-between gap-2">
+                            <div class="min-w-0 cursor-pointer flex-1" onclick="abrirOSPedido('${escAlerta(p.id)}');document.getElementById('dropdown-sino-alerta').classList.add('hidden')">
+                                <strong class="text-[#075669] block truncate">#${escAlerta(p.codigo || '---')} — ${escAlerta(p.cliente_nome || 'Cliente')}</strong>
+                                <span class="text-[11px] text-emerald-700 font-bold">R$ ${parseFloat(p.valor_total || 0).toFixed(2)} • ${escAlerta(p.forma_pagamento || 'PIX')}</span>
+                            </div>
+                            <button type="button" onclick="marcarPedidoAlertaVisto('${escAlerta(p.id)}')" class="px-2 py-1 bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-800 rounded font-bold text-[10px]">OK</button>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const novos = pendentes.filter(p => !alertasJaNotificados.has(p.id));
+            pendentes.forEach(p => alertasJaNotificados.add(p.id));
+
+            if (novos.length > 0) {
+                const ultimo = novos[0];
+                window._ultimoAlertaId = ultimo.id;
+                const pop = document.getElementById('popup-novo-pedido-alerta');
+                const popCont = document.getElementById('popup-novo-pedido-conteudo');
+                const btnOs = document.getElementById('btn-popup-ver-os');
+                if (pop && popCont && btnOs) {
+                    popCont.innerHTML = `<div><b>Pedido #${escAlerta(ultimo.codigo || '---')}</b></div><div>Cliente: <b>${escAlerta(ultimo.cliente_nome || 'Visitante')}</b></div><div class="text-emerald-700 font-black text-sm">R$ ${parseFloat(ultimo.valor_total || 0).toFixed(2)} (${escAlerta(ultimo.forma_pagamento || 'PIX')})</div>`;
+                    btnOs.onclick = () => { abrirOSPedido(ultimo.id); };
+                    pop.classList.remove('hidden');
+                }
+                if (cargaInicialPedidosFeita) tocarSomAlertaPedido();
+            }
+            cargaInicialPedidosFeita = true;
+        }
+
+        setInterval(() => {
+            if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido();
+        }, 20000);
         
         // POPUP BONITO NO LUGAR DA CAIXA CINZA DO NAVEGADOR
         window.alert = function(msg) {
