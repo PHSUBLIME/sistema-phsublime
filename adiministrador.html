@@ -85,6 +85,7 @@
                     <div class="relative group"><button class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-chart-area text-[10px]"></i> Soluções <i class="fa-solid fa-caret-down text-[9px]"></i></button><div class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-lg shadow-xl border p-2 w-44 z-50 space-y-1"><button onclick="mudarAbaAdmin('integracoes')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-sitemap w-4"></i> Integrações</button><button onclick="mudarAbaAdmin('servicos')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-plug w-4"></i> Serviços</button><button onclick="mudarAbaAdmin('redes-sociais')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-share-nodes w-4"></i> Redes Sociais</button><button onclick="mudarAbaAdmin('selos')" class="w-full text-left hover:bg-slate-100 p-1.5 rounded flex items-center gap-2"><i class="fa-solid fa-flag w-4"></i> Selos</button></div></div>
                     <a href="loja.html" target="_blank" class="hover:text-amber-300 py-1 flex items-center gap-1"><i class="fa-solid fa-store text-[10px]"></i> Ver Loja Online</a>
                     <button onclick="abrirPdvBalcao()" class="bg-emerald-500 hover:bg-emerald-400 text-white font-black px-3 py-1 rounded-lg flex items-center gap-1.5 shadow"><i class="fa-solid fa-cash-register text-[11px]"></i> + Pedido Balcão</button>
+                    <button onclick="abrirGestaoIntegrada()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-3 py-1 rounded-lg flex items-center gap-1.5 shadow"><i class="fa-solid fa-chart-line text-[11px]"></i> Painel de Gestão</button>
                 </nav>
             </div>
             <div class="flex items-center gap-2 relative">
@@ -532,6 +533,10 @@
                 <button onclick="document.getElementById('busca-rel-inferior').value=document.getElementById('filt-rel-cli').value; renderizarRelatorioVendas(); document.getElementById('drawer-filtros-rel').classList.add('hidden');" class="w-full bg-[#2563eb] text-white font-bold py-2 rounded">APLICAR</button>
             </div>
         </section>
+        <!-- PAINEL DE GESTÃO INTEGRADO -->
+        <section id="secao-admin-gestao" class="hidden -mx-4 sm:-mx-6 -my-5">
+            <iframe id="iframe-gestao" src="" class="w-full border-0 block" style="height: calc(100vh - 48px); background: #000000;"></iframe>
+        </section>
     </main>
     <!-- POPUP FLUTUANTE DE NOVO PEDIDO DO SITE -->
     <div id="popup-novo-pedido-alerta" class="hidden fixed bottom-5 right-5 z-[1500] bg-white border-2 border-red-600 rounded-2xl shadow-2xl p-4 w-80 sm:w-96 space-y-2.5 text-xs no-print">
@@ -747,8 +752,14 @@
         function fecharDropdown(){document.getElementById('dropdown-config-menu').classList.add('hidden');}
         function fecharModal(id){document.getElementById(id).classList.add('hidden');}
         function mudarAbaAdmin(aba){
-            ['inicio','aparencia','logo','banners','banners-ordenar','banners-form','paginas-extras','paginas-reordenar','paginas-form','mensagens-email','mensagens-wpp','campanhas','dados-loja','config-gerais','editar-conteudo-geral','formas-pagamento','formas-envio','formas-envio-form','funcionarios','perfis-acesso','perfil-form','balcoes','balcoes-importar','balcoes-form','selos','redes-sociais','servicos','integracoes','newsletter','compre-junto','cupons','produtos','produto-form','categorias','categoria-form','acabamentos','acabamento-form','servicos-adicionais','servicos-adicionais-form','variacoes','variacoes-form','pedidos','pedido-add','clientes','cliente-form','creditos','relatorios'].forEach(a=>document.getElementById(`secao-admin-${a}`)?.classList.add('hidden'));
+            ['inicio','aparencia','logo','banners','banners-ordenar','banners-form','paginas-extras','paginas-reordenar','paginas-form','mensagens-email','mensagens-wpp','campanhas','dados-loja','config-gerais','editar-conteudo-geral','formas-pagamento','formas-envio','formas-envio-form','funcionarios','perfis-acesso','perfil-form','balcoes','balcoes-importar','balcoes-form','selos','redes-sociais','servicos','integracoes','newsletter','compre-junto','cupons','produtos','produto-form','categorias','categoria-form','acabamentos','acabamento-form','servicos-adicionais','servicos-adicionais-form','variacoes','variacoes-form','pedidos','pedido-add','clientes','cliente-form','creditos','relatorios','gestao'].forEach(a=>document.getElementById(`secao-admin-${a}`)?.classList.add('hidden'));
             document.getElementById(`secao-admin-${aba}`)?.classList.remove('hidden');
+        }
+        function abrirGestaoIntegrada(){
+            mudarAbaAdmin('gestao');
+            const ifr=document.getElementById('iframe-gestao');
+            if(ifr&&!ifr.getAttribute('src'))ifr.src='index.html';
+        }
         }
 
         // APARÊNCIA, LOGO, BANNERS, PÁGINAS, MENSAGENS, CAMPANHAS
