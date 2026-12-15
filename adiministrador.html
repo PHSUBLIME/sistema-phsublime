@@ -1824,9 +1824,13 @@ function usarNovoClientePdv() {
             cargaInicialPedidosFeita = true;
         }
 
-        setInterval(() => {
-            if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido();
-        }, 3000);
+        try {
+            const wBlob = new Blob(['setInterval(()=>postMessage(1), 1500);'], { type: 'application/javascript' });
+            const wAlerta = new Worker(URL.createObjectURL(wBlob));
+            wAlerta.onmessage = () => { if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido(); };
+        } catch (e) {
+            setInterval(() => { if (adminPedidos.some(p => p.alertaPendente === true)) tocarSomAlertaPedido(); }, 1500);
+        }
         
         // POPUP BONITO NO LUGAR DA CAIXA CINZA DO NAVEGADOR
         window.alert = function(msg) {
