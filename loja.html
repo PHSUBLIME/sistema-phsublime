@@ -813,6 +813,7 @@
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">ATENDIMENTO</h4>
                     <p id="footer-wpp-txt" class="text-slate-200 font-bold text-sm">(21) 98614-7221</p>
                     <p id="footer-email-txt" class="text-slate-200 font-medium break-all">phsublime5149@gmail.com</p>
+                    <div id="footer-redes-sociais" class="flex flex-wrap items-center gap-2 pt-2"></div>
                 </div>
                 <div class="space-y-3">
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">PAGAMENTO & SEGURANÇA</h4>
@@ -1223,6 +1224,32 @@
         renderizarSelosSeguranca({ googleSafe: true });
         db.collection("configuracoes").doc("selos").onSnapshot(doc => {
             renderizarSelosSeguranca(doc.exists ? doc.data() : { googleSafe: true });
+        });
+        db.collection("configuracoes").doc("redes_sociais").onSnapshot(doc => {
+            const box = document.getElementById('footer-redes-sociais');
+            if (!box) return;
+            const r = doc.exists ? doc.data() : {};
+            const montarUrl = (val, prefixo) => {
+                const v = String(val || '').trim().replace(/^@/, '');
+                if (!v) return '';
+                if (/^https?:\/\//i.test(v)) return v;
+                if (v.includes('www.') || v.includes('.com')) return `https://${v}`;
+                return `${prefixo}${v}`;
+            };
+            const redes = [
+                { k: 'facebook', p: 'https://www.facebook.com/', ico: 'fa-brands fa-facebook-f', bg: '#1877F2', tit: 'Facebook' },
+                { k: 'instagram', p: 'https://www.instagram.com/', ico: 'fa-brands fa-instagram', bg: '#E1306C', tit: 'Instagram' },
+                { k: 'youtube', p: 'https://www.youtube.com/channel/', ico: 'fa-brands fa-youtube', bg: '#FF0000', tit: 'YouTube' },
+                { k: 'twitter', p: 'https://twitter.com/', ico: 'fa-brands fa-twitter', bg: '#0ea5e9', tit: 'Twitter / X' },
+                { k: 'pinterest', p: 'https://www.pinterest.com/', ico: 'fa-brands fa-pinterest-p', bg: '#E60023', tit: 'Pinterest' },
+                { k: 'linkedin', p: 'https://www.linkedin.com/', ico: 'fa-brands fa-linkedin-in', bg: '#0A66C2', tit: 'LinkedIn' },
+                { k: 'blog', p: 'https://', ico: 'fa-solid fa-globe', bg: '#0f766e', tit: 'Site / Blog' }
+            ];
+            box.innerHTML = redes.map(rd => {
+                const url = montarUrl(r[rd.k], rd.p);
+                if (!url) return '';
+                return `<a href="${escapeAttr(url)}" target="_blank" rel="noopener" title="${rd.tit}" style="background:${rd.bg}" class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm shadow-md hover:scale-110 transition-transform"><i class="${rd.ico}"></i></a>`;
+            }).join('');
         });
 
         db.collection("formas_envio").onSnapshot(snap => {
