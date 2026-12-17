@@ -1429,6 +1429,7 @@
                             ${escapeAttr(e.empresa)} ${e.prazo ? `(${escapeAttr(e.prazo)} dias úteis)` : ''}
                         </span>
                         ${e.obs ? `<span class="text-[10px] text-slate-500 block pl-5 mt-0.5">${escapeAttr(e.obs)}</span>` : ''}
+                        ${e.alertaInfo ? `<span class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-0.5 inline-block ml-5 mt-1 font-bold"><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>${escapeAttr(e.alertaInfo)}</span>` : ''}
                     </div>
                     <strong class="text-blue-900 font-black shrink-0">${e.valorCalculado === 0 ? 'Grátis / A combinar' : `R$ ${e.valorCalculado.toFixed(2)}`}</strong>
                 </label>`;
