@@ -716,6 +716,14 @@
                         </div>
                         <div class="bg-white border border-t-0 border-slate-200 rounded-b-2xl p-4 sm:p-5 shadow-sm space-y-4">
                             <div id="box-conteudo-aba-entrega" class="space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
+                                    <span class="font-bold text-slate-700">CEP para cálculo de entrega:</span>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" id="calc-frete-cep" placeholder="00000-000" maxlength="9" onkeyup="simularCepFreteLoja(this.value)" class="w-32 px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-xs bg-white">
+                                        <button type="button" onclick="simularCepFreteLoja(document.getElementById('calc-frete-cep').value, true)" class="bg-[#316AC7] text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">Calcular</button>
+                                    </div>
+                                    <span id="txt-regiao-frete-detectada" class="w-full text-[11px] text-blue-900 font-semibold hidden"></span>
+                                </div>
                                 <span class="font-bold text-slate-700 block">Selecione o serviço de entrega preferido:</span>
                                 <div id="lista-opcoes-frete-entrega" class="space-y-2"></div>
                             </div>
@@ -1262,11 +1270,95 @@
                 </a>`;
             }
    });
-        db.collection("formas_envio").onSnapshot(snap => {
-            const lista = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.ativo !== false);
+        let formasEnvioFirebase = [];
+        let enderecoFreteSimulado = { cep: '', uf: '', cidade: '', bairro: '' };
+
+        function normTxtFrete(s) {
+            return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        }
+
+        function obterEnderecoAtualParaFrete() {
+            const cep = ((document.getElementById('checkout-cep')?.value || '').trim() || enderecoFreteSimulado.cep || (document.getElementById('calc-frete-cep')?.value || '')).replace(/\D/g, '');
+            const uf = (document.getElementById('checkout-uf')?.value || enderecoFreteSimulado.uf || '').trim();
+            const cidade = (document.getElementById('checkout-cidade')?.value || enderecoFreteSimulado.cidade || '').trim();
+            const bairro = (document.getElementById('checkout-bairro')?.value || enderecoFreteSimulado.bairro || '').trim();
+            return { cep, uf, cidade, bairro };
+        }
+
+        async function simularCepFreteLoja(val, forcarBusca = false) {
+            const cep = String(val || '').replace(/\D/g, '');
+            enderecoFreteSimulado.cep = cep;
+            const chkCep = document.getElementById('checkout-cep');
+            if (chkCep && chkCep.value.replace(/\D/g, '') !== cep) chkCep.value = val;
+
+            if (cep.length === 8) {
+                try {
+                    const data = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
+                    if (!data.erro) {
+                        enderecoFreteSimulado = {
+                            cep,
+                            uf: data.uf || '',
+                            cidade: data.localidade || '',
+                            bairro: data.bairro || ''
+                        };
+                        const setIf = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+                        setIf('checkout-rua', data.logradouro);
+                        setIf('checkout-bairro', data.bairro);
+                        setIf('checkout-cidade', data.localidade);
+                        setIf('checkout-uf', data.uf);
+                        const lbl = document.getElementById('txt-regiao-frete-detectada');
+                        if (lbl) {
+                            lbl.innerText = `Região detectada: ${data.bairro ? data.bairro + ' - ' : ''}${data.localidade}/${data.uf} (CEP ${cep})`;
+                            lbl.classList.remove('hidden');
+                        }
+                    }
+                } catch (e) {}
+            } else if (forcarBusca) {
+                alert('Digite um CEP completo com 8 dígitos.');
+            }
+            renderizarOpcoesFreteEntrega();
+        }
+
+        function verificarRegraEntrega(regra, end) {
+            if (regra.usarCep) {
+                if (end.cep.length !== 8) return false;
+                const cepNum = Number(end.cep);
+                const ini = Number(String(regra.cepInicial || '').replace(/\D/g, '').padEnd(8, '0'));
+                const fim = Number(String(regra.cepFinal || '').replace(/\D/g, '').padEnd(8, '9'));
+                return cepNum >= ini && cepNum <= fim;
+            }
+            const ufRegra = normTxtFrete(regra.estado);
+            if (ufRegra && normTxtFrete(end.uf) !== ufRegra) return false;
+
+            const cidades = (regra.cidades || (regra.cidade ? [regra.cidade] : [])).map(normTxtFrete).filter(Boolean);
+            if (cidades.length > 0 && !cidades.includes(normTxtFrete(end.cidade))) return false;
+
+            const bairros = (regra.bairros || (regra.bairro ? [regra.bairro] : [])).map(normTxtFrete).filter(Boolean);
+            if (bairros.length > 0 && !bairros.includes(normTxtFrete(end.bairro))) return false;
+
+            return !!(end.uf || end.cidade || end.bairro || (!ufRegra && cidades.length === 0 && bairros.length === 0));
+        }
+
+        function calcularValorEnvioComPeso(forma, valorBase) {
+            const pesoMax = parseFloat(forma.pesoMax || 0);
+            const adKg = parseFloat(forma.adicionalKg || 0);
+            if (pesoMax <= 0) return { permitido: true, valor: valorBase };
+            const pesoTotal = carrinho.reduce((s, it) => {
+                const prod = catalogoEstoque.find(p => String(p.id) === String(it.id));
+                return s + (parseFloat(prod?.peso || 0) * (it.qtd || 1));
+            }, 0);
+            if (pesoTotal > pesoMax) {
+                if (forma.limitarPeso) return { permitido: false, valor: valorBase };
+                return { permitido: true, valor: Number((valorBase + ((pesoTotal - pesoMax) * adKg)).toFixed(2)) };
+            }
+            return { permitido: true, valor: valorBase };
+        }
+
+        function renderizarOpcoesFreteEntrega(recalcularCarrinho = true) {
             const box = document.getElementById('lista-opcoes-frete-entrega');
             if (!box) return;
-            if (lista.length === 0) {
+
+            if (formasEnvioFirebase.length === 0) {
                 box.innerHTML = `
                     <label class="flex items-center justify-between gap-2 p-3 border-2 border-blue-600 bg-blue-50/40 rounded-xl cursor-pointer">
                         <span class="flex items-center gap-2 font-bold text-slate-800"><input type="radio" name="radio_frete" checked onchange="selecionarFrete('entrega', 'PH Entrega Expressa', 7.90)" class="accent-blue-900 shrink-0"> PH Entrega Expressa (até 4 dias úteis)</span>
@@ -1278,18 +1370,87 @@
                     </label>`;
                 return;
             }
-            box.innerHTML = lista.map((e, i) => `
-                <label class="flex items-center justify-between gap-2 p-3 border ${i===0?'border-2 border-blue-600 bg-blue-50/40':'border-slate-200'} rounded-xl cursor-pointer">
-                    <span class="flex items-center gap-2 font-bold text-slate-800">
-                        <input type="radio" name="radio_frete" ${i===0?'checked':''} onchange="selecionarFrete('entrega', '${escapeAttr(e.empresa)}', ${parseFloat(e.valor||0)})" class="accent-blue-900 shrink-0">
-                        ${escapeAttr(e.empresa)} ${e.prazo ? `(${escapeAttr(e.prazo)} dias úteis)` : ''}
-                    </span>
-                    <strong class="text-blue-900 font-black shrink-0">${parseFloat(e.valor||0) === 0 ? 'Grátis / A combinar' : `R$ ${parseFloat(e.valor||0).toFixed(2)}`}</strong>
-                </label>`).join('');
-            if (opcaoFreteSelecionada.tipo === 'entrega') {
-                opcaoFreteSelecionada = { tipo: 'entrega', nome: lista[0].empresa, valor: parseFloat(lista[0].valor || 0) };
-                renderizarCarrinho();
+
+            const end = obterEnderecoAtualParaFrete();
+            const subtotal = carrinho.reduce((s, i) => s + (i.preco * i.qtd), 0);
+            const temEndereco = end.cep.length === 8 || !!(end.cidade && end.uf);
+            const disponiveis = [];
+            const bloqueadasMinimo = [];
+
+            formasEnvioFirebase.forEach(e => {
+                const regras = Array.isArray(e.regras) ? e.regras : [];
+                if (regras.length === 0) {
+                    const calcPeso = calcularValorEnvioComPeso(e, parseFloat(e.valor || 0));
+                    if (calcPeso.permitido) disponiveis.push({ ...e, valorCalculado: calcPeso.valor });
+                    return;
+                }
+                if (!temEndereco) return;
+
+                const regrasRegiao = regras.filter(r => verificarRegraEntrega(r, end));
+                if (regrasRegiao.length === 0) return;
+
+                const regraValida = regrasRegiao.find(r => subtotal >= parseFloat(r.valorMinimo || 0));
+                if (regraValida) {
+                    const vBase = (regraValida.valorFrete !== null && regraValida.valorFrete !== undefined && regraValida.valorFrete !== '')
+                        ? parseFloat(regraValida.valorFrete)
+                        : parseFloat(e.valor || 0);
+                    const calcPeso = calcularValorEnvioComPeso(e, vBase);
+                    if (calcPeso.permitido) disponiveis.push({ ...e, valorCalculado: calcPeso.valor });
+                } else {
+                    const menorMin = Math.min(...regrasRegiao.map(r => parseFloat(r.valorMinimo || 0)));
+                    bloqueadasMinimo.push({ ...e, minimo: menorMin });
+                }
+            });
+
+            if (disponiveis.length === 0 && bloqueadasMinimo.length === 0) {
+                box.innerHTML = temEndereco
+                    ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 font-semibold">Nenhuma entrega automática configurada para <b>${escapeAttr(end.bairro || end.cidade || 'CEP ' + end.cep)}</b>. Selecione <b>Retirada Balcão</b> ou combine pelo WhatsApp.</div>`
+                    : `<div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 font-semibold">Informe seu <b>CEP</b> acima (ou preencha seu endereço) para exibir as opções de entrega da sua região.</div>`;
+                if (opcaoFreteSelecionada.tipo === 'entrega') {
+                    opcaoFreteSelecionada = { tipo: 'entrega', nome: 'Aguardando CEP / Combinar no WhatsApp', valor: 0 };
+                    if (recalcularCarrinho) renderizarCarrinho(false);
+                }
+                return;
             }
+
+            if (opcaoFreteSelecionada.tipo === 'entrega' && disponiveis.length > 0) {
+                const atual = disponiveis.find(d => d.empresa === opcaoFreteSelecionada.nome);
+                if (atual) opcaoFreteSelecionada.valor = atual.valorCalculado;
+                else opcaoFreteSelecionada = { tipo: 'entrega', nome: disponiveis[0].empresa, valor: disponiveis[0].valorCalculado };
+            }
+
+            let html = disponiveis.map((e, i) => {
+                const sel = (opcaoFreteSelecionada.tipo === 'entrega' && opcaoFreteSelecionada.nome === e.empresa) || (opcaoFreteSelecionada.tipo !== 'entrega' && i === 0);
+                return `
+                <label class="flex items-center justify-between gap-2 p-3 border ${sel ? 'border-2 border-blue-600 bg-blue-50/40' : 'border-slate-200'} rounded-xl cursor-pointer">
+                    <div>
+                        <span class="flex items-center gap-2 font-bold text-slate-800">
+                            <input type="radio" name="radio_frete" ${sel ? 'checked' : ''} onchange="selecionarFrete('entrega', '${escJs(e.empresa)}', ${e.valorCalculado})" class="accent-blue-900 shrink-0">
+                            ${escapeAttr(e.empresa)} ${e.prazo ? `(${escapeAttr(e.prazo)} dias úteis)` : ''}
+                        </span>
+                        ${e.obs ? `<span class="text-[10px] text-slate-500 block pl-5 mt-0.5">${escapeAttr(e.obs)}</span>` : ''}
+                    </div>
+                    <strong class="text-blue-900 font-black shrink-0">${e.valorCalculado === 0 ? 'Grátis / A combinar' : `R$ ${e.valorCalculado.toFixed(2)}`}</strong>
+                </label>`;
+            }).join('');
+
+            html += bloqueadasMinimo.map(e => `
+                <div class="p-3 border border-amber-200 bg-amber-50/60 rounded-xl flex items-center justify-between gap-2 opacity-85">
+                    <div>
+                        <span class="font-bold text-amber-950 block">${escapeAttr(e.empresa)}</span>
+                        <span class="text-[10px] text-amber-800">Disponível para sua região em compras a partir de <b>R$ ${e.minimo.toFixed(2)}</b> (faltam R$ ${(e.minimo - subtotal).toFixed(2)}).</span>
+                    </div>
+                    <span class="text-[10px] font-black text-amber-700 uppercase shrink-0">Pedido Mínimo</span>
+                </div>
+            `).join('');
+
+            box.innerHTML = html;
+            if (recalcularCarrinho) renderizarCarrinho(false);
+        }
+
+        db.collection("formas_envio").onSnapshot(snap => {
+            formasEnvioFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.ativo !== false);
+            renderizarOpcoesFreteEntrega();
         });
 
         db.collection("balcoes_retirada").onSnapshot(snap => {
@@ -1445,6 +1606,7 @@
                     selo: d.selo || '',
                     prazoProducao: d.prazoProducao || '',
                     prazoBalcao: d.prazoBalcao || '',
+                    peso: parseFloat(d.peso || 0),
                     acabamentosObrig: normalizarListaTexto(d.acabamentosObrig),
                     acabamentosOpc: normalizarListaTexto(d.acabamentosOpc),
                     acabGrupo: d.acabGrupo || '',
@@ -2145,11 +2307,12 @@ prazoTexto: calc.prazoTexto,
             }
         }
 
-        function renderizarCarrinho() {
+       function renderizarCarrinho(atualizarFrete = true) {
             const msgVazio = document.getElementById('carrinho-vazio-msg'), boxConteudo = document.getElementById('carrinho-conteudo-box'), tabela = document.getElementById('tabela-itens-carrinho'), listaMobile = document.getElementById('lista-itens-carrinho-mobile');
             if (!tabela && !listaMobile) return;
             if (carrinho.length === 0) { msgVazio.classList.remove('hidden'); boxConteudo.classList.add('hidden'); return; }
             msgVazio.classList.add('hidden'); boxConteudo.classList.remove('hidden');
+            if (atualizarFrete) renderizarOpcoesFreteEntrega(false);
             if (tabela) tabela.innerHTML = '';
             if (listaMobile) listaMobile.innerHTML = '';
 
@@ -2275,12 +2438,21 @@ prazoTexto: calc.prazoTexto,
 
         async function buscarCepAuto(val) {
             const cep = val.replace(/\D/g, '');
+            const calcEl = document.getElementById('calc-frete-cep');
+            if (calcEl && calcEl.value.replace(/\D/g, '') !== cep) calcEl.value = val;
             if (cep.length === 8) {
                 try {
                     const data = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
-                    if (!data.erro) { document.getElementById('checkout-rua').value = data.logradouro || ''; document.getElementById('checkout-bairro').value = data.bairro || ''; document.getElementById('checkout-cidade').value = data.localidade || ''; document.getElementById('checkout-uf').value = data.uf || ''; document.getElementById('checkout-numero').focus(); }
+                    if (!data.erro) {
+                        document.getElementById('checkout-rua').value = data.logradouro || '';
+                        document.getElementById('checkout-bairro').value = data.bairro || '';
+                        document.getElementById('checkout-cidade').value = data.localidade || '';
+                        document.getElementById('checkout-uf').value = data.uf || '';
+                        document.getElementById('checkout-numero').focus();
+                    }
                 } catch (e) {}
             }
+            renderizarOpcoesFreteEntrega();
         }
 
         function alternarAbaFreteBalcao(tipo) {
@@ -2926,6 +3098,9 @@ prazoTexto: calc.prazoTexto,
             setVal('mc-dados-cidade', clienteLogado.cidade);
             setVal('mc-dados-uf', clienteLogado.uf);
             renderizarCreditosCliente();
+            const calcCep = document.getElementById('calc-frete-cep');
+            if (calcCep && clienteLogado.cep) calcCep.value = clienteLogado.cep;
+            renderizarOpcoesFreteEntrega();
         }
 
         function mudarAbaMinhaConta(aba) {
@@ -3229,6 +3404,11 @@ prazoTexto: calc.prazoTexto,
         window.onload = async function () {
             renderizarBanners(); renderizarMiniBanners(); salvarCarrinho(); atualizarCatalogoUnificado();
             await restaurarSessaoCliente();
+            ['checkout-cep', 'checkout-bairro', 'checkout-cidade', 'checkout-uf'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', () => renderizarOpcoesFreteEntrega());
+            });
+            renderizarOpcoesFreteEntrega();
             await verificarRetornoMercadoPago();
         };
 
