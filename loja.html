@@ -944,6 +944,7 @@
         let bannersCarrossel = [];
         let miniBannersParados = [];
         let categoriasFirebase = [];
+        let categoriasInativasSet = new Set();
         let paginasExtrasFirebase = [];
         let produtosFirebase = [];
         let produtosSupabase = [];
@@ -1077,7 +1078,9 @@
         });
 
         db.collection("categorias").onSnapshot(snap => {
-            categoriasFirebase = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.ativo !== false);
+            const todasCatsSnap = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            categoriasInativasSet = new Set(todasCatsSnap.filter(c => c.ativo === false).map(c => (c.nome || '').trim().toLowerCase()).filter(Boolean));
+            categoriasFirebase = todasCatsSnap.filter(c => c.ativo !== false);
             renderizarMenusCategorias(document.getElementById('input-filtro-categorias-sidebar')?.value || '');
         });
         db.collection("acabamentos").onSnapshot(snap => {
@@ -1359,7 +1362,7 @@
 
             const categoriasFixas = [];
             const catsAdminPrincipais = categoriasFirebase.filter(c => !(c.pai || c.categoriaPai || '').trim()).map(c => (c.nome || '').trim()).filter(Boolean);
-            const catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(Boolean);
+            const catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(c => c && !categoriasInativasSet.has(c.toLowerCase()));
            const todasCats = [...new Set([...catsAdminPrincipais, ...paisDeFilhos, ...categoriasFixas, ...catsProds])]
                 .filter(c => !nomesSubcats.has(c.toLowerCase()))
                 .sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
