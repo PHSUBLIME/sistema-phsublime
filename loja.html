@@ -817,6 +817,7 @@
                 <div class="space-y-3">
                     <h4 class="font-black text-amber-400 uppercase tracking-wider text-xs border-b border-blue-800/80 pb-1.5">PAGAMENTO & SEGURANÇA</h4>
                     <p class="text-slate-200 font-medium">Aceitamos PIX, Mercado Pago e Cartões de Crédito.</p>
+                    <div id="footer-selos-seguranca" class="pt-1 space-y-1.5"></div>
                 </div>
             </div>
         </div>
@@ -1179,6 +1180,49 @@
 
         db.collection("configuracoes").doc("gerais").onSnapshot(doc => {
             if (doc.exists) configGeraisLoja = { ...configGeraisLoja, ...doc.data() };
+        });
+        function renderizarSelosSeguranca(s = {}) {
+            const box = document.getElementById('footer-selos-seguranca');
+            if (!box) return;
+            const mostrarGoogle = s.googleSafe !== false;
+            const siteUrl = encodeURIComponent(window.location.origin);
+            const googleHtml = mostrarGoogle ? `
+                <a href="https://transparencyreport.google.com/safe-browsing/search?url=${siteUrl}" target="_blank" rel="noopener" title="Verificar segurança no Google Safe Browsing" class="flex items-center gap-1.5 hover:opacity-85 transition-opacity">
+                    <svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36" fill="none">
+                        <path d="M18 2L5 7.5V17C5 25.4 10.6 32.9 18 35C25.4 32.9 31 25.4 31 17V7.5L18 2Z" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+                        <path d="M12.5 18.5L16.2 22.2L24 14.4" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="leading-none">
+                        <span class="block text-[8px] font-black text-slate-700 tracking-tight">SAFE BROWSING</span>
+                        <span class="block text-sm font-black tracking-tight">
+                            <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
+                        </span>
+                    </div>
+                </a>` : '';
+
+            const sslHtml = `
+                <div class="flex items-center gap-1.5" title="Conexão criptografada SSL (HTTPS)">
+                    <svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36" fill="none">
+                        <path d="M18 3L6 8V17C6 24.8 11.1 31.8 18 33.8C24.9 31.8 30 24.8 30 17V8L18 3Z" fill="#ecfdf5" stroke="#16a34a" stroke-width="2.2"/>
+                        <path d="M13 18.2L16.4 21.6L23.5 14.5" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="leading-tight text-emerald-700">
+                        <span class="block text-[8px] font-bold uppercase">LOJA</span>
+                        <span class="block text-[11px] font-black uppercase leading-none">PROTEGIDA</span>
+                        <span class="block text-[7px] font-semibold uppercase text-emerald-600">CERTIFICADO SSL</span>
+                    </div>
+                </div>`;
+
+            box.innerHTML = `
+                <span class="block text-[11px] text-slate-200 font-semibold">Certificados de Segurança:</span>
+                <div class="bg-white rounded-xl px-3 py-2 inline-flex flex-wrap items-center gap-3 shadow-md border border-slate-200">
+                    ${googleHtml}
+                    ${sslHtml}
+                </div>`;
+        }
+        renderizarSelosSeguranca({ googleSafe: true });
+        db.collection("configuracoes").doc("selos").onSnapshot(doc => {
+            renderizarSelosSeguranca(doc.exists ? doc.data() : { googleSafe: true });
         });
 
         db.collection("formas_envio").onSnapshot(snap => {
