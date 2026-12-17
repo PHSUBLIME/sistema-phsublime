@@ -1240,7 +1240,8 @@
             const combinado = [...produtosFirebase, ...produtosSupabase];
             const mapaUnico = new Map();
             combinado.forEach(p => { const chave = String(p.id); if (!mapaUnico.has(chave)) mapaUnico.set(chave, p); });
-            catalogoEstoque = Array.from(mapaUnico.values());
+            catalogoEstoque = Array.from(mapaUnico.values())
+                .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
             renderizarMenusCategorias(document.getElementById('input-filtro-categorias-sidebar')?.value || '');
             renderizarProdutosDestaque();
             renderizarCatalogo();
@@ -1336,7 +1337,7 @@
             const sbTodas = document.getElementById('lista-todas-categorias-sidebar'), sbMaisVend = document.getElementById('lista-mais-vendidos-sidebar'), termo = filtroTexto.toLowerCase().trim();
             if (sbMaisVend) {
                const padraoMV = [];
-                const extrasMV = categoriasFirebase.filter(c => c.maisVend).map(c => ({ k: c.nome, n: c.nome, tag: 'DESTAQUE', cls: 'tag-novo' }));
+                const extrasMV = categoriasFirebase.filter(c => c.maisVend).map(c => ({ k: c.nome, n: c.nome, tag: 'DESTAQUE', cls: 'tag-novo' })).sort((a, b) => (a.n || '').localeCompare(b.n || '', 'pt-BR', { sensitivity: 'base' }));
                 sbMaisVend.innerHTML = [...extrasMV, ...padraoMV].map(m => `<li><a href="javascript:void(0)" onclick="filtrarCategoria('${escJs(m.k)}')" class="px-4 py-2.5 hover:bg-blue-50 flex items-center justify-between"><span>${escapeAttr(m.n)}</span>${m.tag ? `<span class="${m.cls}">${m.tag}</span>` : `<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>`}</a></li>`).join('');
             }
             if (!sbTodas) return;
@@ -1359,14 +1360,15 @@
             const categoriasFixas = [];
             const catsAdminPrincipais = categoriasFirebase.filter(c => !(c.pai || c.categoriaPai || '').trim()).map(c => (c.nome || '').trim()).filter(Boolean);
             const catsProds = catalogoEstoque.map(p => (p.categoria || '').trim()).filter(Boolean);
-            const todasCats = [...new Set([...catsAdminPrincipais, ...paisDeFilhos, ...categoriasFixas, ...catsProds])]
-                .filter(c => !nomesSubcats.has(c.toLowerCase()));
+           const todasCats = [...new Set([...catsAdminPrincipais, ...paisDeFilhos, ...categoriasFixas, ...catsProds])]
+                .filter(c => !nomesSubcats.has(c.toLowerCase()))
+                .sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
 
             let html = `<li><a href="javascript:void(0)" onclick="filtrarCategoria('')" class="py-2.5 px-4 block font-bold text-blue-900 hover:bg-blue-50 flex items-center justify-between"><span>Ver Todo o Catálogo</span><i class="fa-solid fa-border-all text-[10px]"></i></a></li>`;
 
             todasCats.forEach(cat => {
                 const catKey = cat.toLowerCase();
-                const filhos = mapaFilhos.get(catKey) || [];
+                const filhos = (mapaFilhos.get(catKey) || []).slice().sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
                 const paiBate = !termo || catKey.includes(termo);
                 const filhosQueBatem = termo ? filhos.filter(f => f.toLowerCase().includes(termo)) : filhos;
                 if (!paiBate && filhosQueBatem.length === 0) return;
@@ -1444,7 +1446,8 @@
             if (busca) filtrados.sort((a, b) => calcularRelevancia(b, busca) - calcularRelevancia(a, busca));
             else if (configLojaAdmin.prodOrdenacao === 'Menor Preço') filtrados.sort((a, b) => a.preco - b.preco);
             else if (configLojaAdmin.prodOrdenacao === 'Maior Preço') filtrados.sort((a, b) => b.preco - a.preco);
-            else if (configLojaAdmin.prodOrdenacao === 'Z-A') filtrados.sort((a, b) => b.nome.localeCompare(a.nome));
+            else if (configLojaAdmin.prodOrdenacao === 'Z-A') filtrados.sort((a, b) => (b.nome || '').localeCompare(a.nome || '', 'pt-BR', { sensitivity: 'base' }));
+            else filtrados.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
 
             if (txtContador) txtContador.innerText = `${filtrados.length} produtos disponíveis`;
             if (filtrados.length === 0) {
