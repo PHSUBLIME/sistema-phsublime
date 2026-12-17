@@ -1250,8 +1250,18 @@
                 if (!url) return '';
                 return `<a href="${escapeAttr(url)}" target="_blank" rel="noopener" title="${rd.tit}" style="background:${rd.bg}" class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm shadow-md hover:scale-110 transition-transform"><i class="${rd.ico}"></i></a>`;
             }).join('');
-        });
-
+     
+        const linkAval = montarUrl(r.googleAvaliacao, 'https://');
+            if (linkAval) {
+                box.innerHTML += `<a href="${escapeAttr(linkAval)}" target="_blank" rel="noopener" class="w-full mt-2 bg-white hover:bg-amber-50 text-slate-800 rounded-xl px-3 py-2 inline-flex items-center gap-2.5 shadow-md border border-slate-200 transition-transform hover:scale-[1.02]">
+                    <span class="font-black text-base leading-none"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>
+                    <div class="leading-tight text-left">
+                        <span class="block text-[10px] font-black text-slate-800 uppercase">Avalie-nos no Google</span>
+                        <span class="block text-xs text-amber-500 tracking-wider">★★★★★</span>
+                    </div>
+                </a>`;
+            }
+   });
         db.collection("formas_envio").onSnapshot(snap => {
             const lista = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.ativo !== false);
             const box = document.getElementById('lista-opcoes-frete-entrega');
