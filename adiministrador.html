@@ -200,7 +200,43 @@
         <section id="secao-admin-editar-conteudo-geral" class="hidden space-y-3"><div class="bg-white border rounded p-4 text-xs space-y-3"><strong id="titulo-edit-geral">Editar</strong><div id="editor-visual-geral" contenteditable="true" class="border min-h-[200px] p-4"></div><div class="flex justify-end gap-2"><button type="button" onclick="mudarAbaAdmin('config-gerais')" class="bg-slate-200 px-4 py-2 rounded">Voltar</button><button type="button" onclick="salvarConteudoGeralFirebase()" class="bg-[#48B156] text-white px-5 py-2 rounded font-bold">Salvar</button></div></div></section>
         <section id="secao-admin-formas-pagamento" class="hidden space-y-3"><div class="bg-white border rounded overflow-hidden"><div class="bg-slate-50 border-b px-4 py-2.5 text-sm font-semibold">Formas de Pagamento</div><div class="p-4 space-y-3 text-xs"><div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="abrirModalImgPagamentos()" class="bg-[#0c4a6e] text-white font-bold px-3.5 py-2 rounded"><i class="fa-regular fa-image mr-1"></i> Adicionar Imagem Pagamentos</button><button type="button" onclick="document.getElementById('modal-calc-taxa').classList.remove('hidden')" class="bg-[#0c4a6e] text-white font-bold px-3.5 py-2 rounded"><i class="fa-solid fa-calculator mr-1"></i> Calculadora de taxa</button></div><div id="lista-gateways-pagamento" class="border-t divide-y"></div></div></div></section>
         <section id="secao-admin-formas-envio" class="hidden space-y-4"><div class="flex justify-between"><input type="text" id="busca-envio" oninput="renderizarTabelaEnvios()" placeholder="Buscar..." class="px-3 py-1.5 border rounded text-xs w-64"><button onclick="abrirFormEnvio()" class="bg-[#48B156] text-white font-bold px-3.5 py-1.5 rounded text-xs">+ Adicionar forma de envio</button></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Empresa</th><th class="p-3">Valor</th><th class="p-3">Prazo</th><th class="p-3">Regras</th><th class="p-3 text-center">Ações</th></tr></thead><tbody id="tabela-envios-body" class="divide-y"></tbody></table></div></section>
-        <section id="secao-admin-formas-envio-form" class="hidden space-y-3"><form onsubmit="salvarFormaEnvioFirebase(event)" class="bg-white border rounded p-4 space-y-4 text-xs"><input type="hidden" id="env-edit-id"><input type="text" id="env-empresa" required placeholder="Empresa *" class="w-full p-2 border rounded"><div class="grid grid-cols-2 md:grid-cols-4 gap-3"><input type="number" id="env-prazo" placeholder="Prazo (dias)" class="p-2 border rounded"><input type="number" step="0.01" id="env-valor" placeholder="Valor Fixo R$" class="p-2 border rounded"><input type="number" step="0.001" id="env-peso-max" placeholder="Peso máx (Kg)" class="p-2 border rounded"><input type="number" step="0.01" id="env-adicional-kg" placeholder="Adicional Kg R$" class="p-2 border rounded"></div><textarea id="env-obs" placeholder="Observação exibida na loja" class="w-full p-2 border rounded"></textarea><label class="flex items-center gap-2 font-bold"><input type="checkbox" id="env-ativo" checked> Ativo</label><div class="border rounded p-3 space-y-2"><div class="flex justify-between"><b>Regras de frete</b><button type="button" onclick="adicionarRegraFreteRow()" class="bg-[#48B156] text-white px-2.5 py-1 rounded">+ Adicionar regra</button></div><div id="container-regras-frete" class="space-y-2"></div></div><div class="flex justify-end gap-2"><button type="button" onclick="mudarAbaAdmin('formas-envio')" class="bg-[#db2777] text-white px-4 py-2 rounded">Cancelar</button><button type="submit" class="bg-[#2563eb] text-white px-5 py-2 rounded font-bold">Salvar</button></div></form></section>
+        <section id="secao-admin-formas-envio-form" class="hidden space-y-3">
+            <form onsubmit="salvarFormaEnvioFirebase(event)" class="bg-white border rounded p-4 space-y-4 text-xs">
+                <input type="hidden" id="env-edit-id">
+                <div>
+                    <label class="font-bold block mb-1">Empresa:*</label>
+                    <input type="text" id="env-empresa" required placeholder="Ex: Motoboy Seropédica, Entrega Expressa, Correios..." class="w-full p-2 border rounded font-bold">
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div><label class="font-semibold block mb-1">Prazo da entrega (dias):</label><input type="number" id="env-prazo" placeholder="Ex: 1" class="w-full p-2 border rounded"></div>
+                    <div><label class="font-semibold block mb-1">Valor Fixo (R$):</label><input type="number" step="0.01" id="env-valor" value="0.00" class="w-full p-2 border rounded font-bold text-emerald-700"></div>
+                    <div><label class="font-semibold block mb-1">Peso máximo (Kg):</label><input type="number" step="0.001" id="env-peso-max" value="0.000" class="w-full p-2 border rounded"></div>
+                    <div><label class="font-semibold block mb-1">Adicional por Kg (R$):</label><input type="number" step="0.01" id="env-adicional-kg" value="0.00" class="w-full p-2 border rounded"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="font-semibold block mb-1">Observação <span class="text-red-500">(Será exibido na loja)</span>:</label><textarea id="env-obs" rows="2" placeholder="Ex: Entregas até às 18h" class="w-full p-2 border rounded"></textarea></div>
+                    <div><label class="font-semibold block mb-1">Informação (alerta):</label><textarea id="env-alerta-info" rows="2" placeholder="Aviso extra opcional..." class="w-full p-2 border rounded"></textarea></div>
+                </div>
+                <div class="flex flex-wrap gap-6 items-center">
+                    <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="env-limitar-peso"> Limitar Peso <span class="font-normal text-slate-500">(oculta se ultrapassar o peso máximo)</span></label>
+                    <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="env-ativo" checked> Ativo</label>
+                </div>
+
+                <div class="border rounded p-3 space-y-3 bg-slate-50/50">
+                    <div class="flex justify-between items-center">
+                        <b class="text-sm text-[#075669]">Regras de frete (Região por Cidade/Bairro ou Faixa de CEP)</b>
+                        <button type="button" onclick="adicionarRegraFreteRow()" class="bg-[#48B156] hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded">+ Adicionar regra</button>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Se não adicionar nenhuma regra, esta entrega aparecerá para todos os endereços. Adicione regras para restringir por <b>Faixa de CEP</b> ou por <b>Estado / Cidade / Bairro</b>.</p>
+                    <div id="container-regras-frete" class="space-y-3"></div>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="mudarAbaAdmin('formas-envio')" class="bg-[#db2777] text-white font-bold px-4 py-2 rounded">Cancelar</button>
+                    <button type="submit" class="bg-[#2563eb] text-white px-5 py-2 rounded font-bold">Salvar</button>
+                </div>
+            </form>
+        </section>
         <section id="secao-admin-funcionarios" class="hidden space-y-4"><div class="flex flex-wrap justify-between gap-2"><input type="text" id="busca-func" oninput="renderizarTabelaFuncionarios()" placeholder="Buscar..." class="px-3 py-1.5 border rounded text-xs w-64"><div class="flex gap-2 text-xs"><button onclick="document.getElementById('modal-perfis-msg').classList.remove('hidden')" class="bg-[#0c4a6e] text-white font-bold px-3 py-1.5 rounded">Perfis de Mensagem</button><button onclick="mudarAbaAdmin('perfis-acesso')" class="bg-[#0c4a6e] text-white font-bold px-3 py-1.5 rounded">Perfis de acesso</button><button onclick="abrirModalFormFunc()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded">Adicionar</button><button onclick="exportarCsvFuncionarios()" class="bg-[#48B156] text-white font-bold px-3 py-1.5 rounded">Exportar</button></div></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Nome</th><th class="p-3">E-mail</th><th class="p-3">Perfil</th><th class="p-3">Usuário</th><th class="p-3 text-center">Editar</th></tr></thead><tbody id="tabela-func-body" class="divide-y"></tbody></table></div></section>
         <section id="secao-admin-perfis-acesso" class="hidden space-y-4"><div class="flex justify-between"><button onclick="mudarAbaAdmin('funcionarios')" class="bg-slate-200 font-bold px-3 py-1.5 rounded text-xs">Voltar</button><button onclick="abrirFormPerfilAcesso()" class="bg-[#2563eb] text-white font-bold px-3 py-1.5 rounded text-xs">+ Adicionar Perfil</button></div><div class="bg-white border rounded overflow-hidden text-xs"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b font-bold"><th class="p-3">Nome</th><th class="p-3">Nº Funcionários</th><th class="p-3 text-center">Ação</th></tr></thead><tbody id="tabela-perfis-body" class="divide-y"></tbody></table></div></section>
         <section id="secao-admin-perfil-form" class="hidden space-y-3"><form onsubmit="salvarPerfilAcessoFirebase(event)" class="bg-white border rounded p-4 space-y-4 text-xs"><input type="hidden" id="perfil-edit-id"><input type="text" id="perfil-nome" required placeholder="Nome do perfil *" class="w-full p-2 border rounded"><div id="grid-permissoes-perfil" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div><div class="flex justify-end gap-2"><button type="button" onclick="mudarAbaAdmin('perfis-acesso')" class="bg-[#db2777] text-white font-bold px-4 py-2 rounded">Cancelar</button><button type="submit" class="bg-[#2563eb] text-white font-bold px-5 py-2 rounded">Salvar</button></div></form></section>
@@ -843,12 +879,195 @@
         function abrirModalImgPagamentos(){document.getElementById('url-img-pagamentos').value=configPagamentos.imagemBandeiras||'';document.getElementById('modal-img-pagamentos').classList.remove('hidden');}
         async function salvarImgPagamentos(){await db.collection("configuracoes").doc("pagamentos").set({imagemBandeiras:imgPagTemp},{merge:true});fecharModal('modal-img-pagamentos');}
         function calcularTaxaGateway(){const t=parseFloat(document.getElementById('input-calc-taxa').value||0),bx=document.getElementById('resultado-calc-taxa');if(t<=0||t>=100)return;const r=t/(1-t/100);bx.innerHTML=`Cobrar <b>${r.toFixed(2)}%</b> (Total p/ R$ 100: <b>R$ ${(100+r).toFixed(2)}</b>)`;bx.classList.remove('hidden');}
+const UFS_BRASIL = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+        let listaEnvios = [], regrasEnvioTemp = [];
+        db.collection("formas_envio").onSnapshot(s => {
+            listaEnvios = s.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderizarTabelaEnvios();
+        });
 
-        let listaEnvios=[],regrasEnvioTemp=[];db.collection("formas_envio").onSnapshot(s=>{listaEnvios=s.docs.map(d=>({id:d.id,...d.data()}));renderizarTabelaEnvios();});
-        function renderizarTabelaEnvios(){const tb=document.getElementById('tabela-envios-body'),q=(document.getElementById('busca-envio')?.value||'').toLowerCase();if(tb)tb.innerHTML=listaEnvios.filter(e=>!q||(e.empresa||'').toLowerCase().includes(q)).map(e=>`<tr><td class="p-3 font-bold">${e.empresa}</td><td class="p-3">R$ ${parseFloat(e.valor||0).toFixed(2)}</td><td class="p-3">${e.prazo||'-'} dias</td><td class="p-3">${(e.regras||[]).length}</td><td class="p-3 text-center"><button onclick="abrirFormEnvio('${e.id}')" class="bg-[#2563eb] text-white px-3 py-1 rounded">Editar</button> <button onclick="db.collection('formas_envio').doc('${e.id}').delete()" class="text-red-500">X</button></td></tr>`).join('');}
-        function adicionarRegraFreteRow(){regrasEnvioTemp.push({estado:'',cidade:''});document.getElementById('container-regras-frete').innerHTML=regrasEnvioTemp.map((r,i)=>`<div class="flex gap-2"><input value="${r.estado}" oninput="regrasEnvioTemp[${i}].estado=this.value" placeholder="UF" class="p-1.5 border rounded w-20"><input value="${r.cidade}" oninput="regrasEnvioTemp[${i}].cidade=this.value" placeholder="Cidade" class="p-1.5 border rounded flex-1"></div>`).join('');}
-        function abrirFormEnvio(id=''){const e=id?listaEnvios.find(x=>x.id===id):null;document.getElementById('env-edit-id').value=e?e.id:'';document.getElementById('env-empresa').value=e?e.empresa:'';document.getElementById('env-prazo').value=e?e.prazo:'';document.getElementById('env-valor').value=e?e.valor:0;regrasEnvioTemp=e&&e.regras?[...e.regras]:[];adicionarRegraFreteRow();mudarAbaAdmin('formas-envio-form');}
-        async function salvarFormaEnvioFirebase(ev){ev.preventDefault();const id=document.getElementById('env-edit-id').value,d={empresa:document.getElementById('env-empresa').value,prazo:document.getElementById('env-prazo').value,valor:parseFloat(document.getElementById('env-valor').value||0),regras:regrasEnvioTemp.filter(r=>r.estado||r.cidade),ativo:document.getElementById('env-ativo').checked};if(id)await db.collection("formas_envio").doc(id).update(d);else await db.collection("formas_envio").add(d);mudarAbaAdmin('formas-envio');}
+        function escEnv(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        function normalizarRegraEnvio(r = {}) {
+            const toArr = v => Array.isArray(v) ? v.map(x => String(x || '').trim()).filter(Boolean) : (typeof v === 'string' ? v.split(',').map(x => x.trim()).filter(Boolean) : []);
+            return {
+                usarCep: !!r.usarCep,
+                valorMinimo: r.valorMinimo ?? '0.00',
+                valorFrete: r.valorFrete ?? '',
+                cepInicial: r.cepInicial || '',
+                cepFinal: r.cepFinal || '',
+                estado: r.estado || '',
+                cidades: toArr(r.cidades || r.cidade),
+                bairros: toArr(r.bairros || r.bairro),
+                _cidadeInput: '',
+                _bairroInput: ''
+            };
+        }
+
+        function renderizarTabelaEnvios() {
+            const tb = document.getElementById('tabela-envios-body');
+            const q = (document.getElementById('busca-envio')?.value || '').toLowerCase();
+            if (!tb) return;
+            tb.innerHTML = listaEnvios.filter(e => !q || (e.empresa || '').toLowerCase().includes(q)).map(e => {
+                const resumoRegras = (e.regras || []).map(r => {
+                    if (r.usarCep) return `CEP ${r.cepInicial || '?'} até ${r.cepFinal || '?'}`;
+                    const cids = (r.cidades || (r.cidade ? [r.cidade] : [])).join(', ');
+                    const bais = (r.bairros || (r.bairro ? [r.bairro] : [])).join(', ');
+                    return `${r.estado || 'Todos'} ${cids ? '- ' + cids : ''} ${bais ? '(' + bais + ')' : ''}`.trim();
+                }).join(' | ');
+                return `<tr class="${e.ativo === false ? 'text-slate-400 bg-red-50/30' : ''}">
+                    <td class="p-3 font-bold">${escEnv(e.empresa)}</td>
+                    <td class="p-3 font-bold text-emerald-700">R$ ${parseFloat(e.valor || 0).toFixed(2)}</td>
+                    <td class="p-3">${escEnv(e.prazo || '-')} dias</td>
+                    <td class="p-3 text-[11px]"><b>${(e.regras || []).length}</b> ${resumoRegras ? `<span class="text-slate-500 block truncate max-w-xs">${escEnv(resumoRegras)}</span>` : ''}</td>
+                    <td class="p-3 text-center"><button onclick="abrirFormEnvio('${escEnv(e.id)}')" class="bg-[#2563eb] text-white px-3 py-1 rounded">Editar</button> <button onclick="phConfirm('Apagar forma de envio?',()=>db.collection('formas_envio').doc('${escEnv(e.id)}').delete())" class="text-red-500 px-1.5 font-bold">X</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderizarRegrasFreteForm() {
+            const box = document.getElementById('container-regras-frete');
+            if (!box) return;
+            if (regrasEnvioTemp.length === 0) {
+                box.innerHTML = `<div class="p-3 bg-white border rounded text-slate-400 text-center">Nenhuma regra adicionada (entrega disponível para todas as regiões).</div>`;
+                return;
+            }
+            box.innerHTML = regrasEnvioTemp.map((r, i) => `
+                <div class="bg-white border rounded-lg p-3 space-y-2 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                        <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                            <input type="checkbox" ${r.usarCep ? 'checked' : ''} onchange="regrasEnvioTemp[${i}].usarCep=this.checked;renderizarRegrasFreteForm()" class="accent-[#075669]">
+                            Usar faixa de CEP
+                        </label>
+                        <button type="button" onclick="regrasEnvioTemp.splice(${i},1);renderizarRegrasFreteForm()" class="bg-[#db2777] text-white px-2.5 py-1 rounded font-bold" title="Remover regra">✕</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                        <div class="md:col-span-2">
+                            <label class="font-semibold block mb-1">Valor mínimo (R$)</label>
+                            <input type="number" step="0.01" value="${escEnv(r.valorMinimo)}" oninput="regrasEnvioTemp[${i}].valorMinimo=this.value" placeholder="0,00" class="w-full p-2 border rounded">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="font-semibold block mb-1">Frete regra (opcional)</label>
+                            <input type="number" step="0.01" value="${escEnv(r.valorFrete)}" oninput="regrasEnvioTemp[${i}].valorFrete=this.value" placeholder="Usa Valor Fixo" class="w-full p-2 border rounded text-emerald-700 font-bold">
+                        </div>
+                        ${r.usarCep ? `
+                            <div class="md:col-span-4">
+                                <label class="font-semibold block mb-1">CEP inicial</label>
+                                <input type="text" value="${escEnv(r.cepInicial)}" oninput="regrasEnvioTemp[${i}].cepInicial=this.value" placeholder="Ex: 23890-000" maxlength="9" class="w-full p-2 border rounded font-mono">
+                            </div>
+                            <div class="md:col-span-4">
+                                <label class="font-semibold block mb-1">CEP final</label>
+                                <input type="text" value="${escEnv(r.cepFinal)}" oninput="regrasEnvioTemp[${i}].cepFinal=this.value" placeholder="Ex: 23899-999" maxlength="9" class="w-full p-2 border rounded font-mono">
+                            </div>
+                        ` : `
+                            <div class="md:col-span-2">
+                                <label class="font-semibold block mb-1">Estado (UF)</label>
+                                <select onchange="regrasEnvioTemp[${i}].estado=this.value" class="w-full p-2 border rounded bg-white">
+                                    <option value="">Todos</option>
+                                    ${UFS_BRASIL.map(uf => `<option value="${uf}" ${r.estado === uf ? 'selected' : ''}>${uf}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="md:col-span-3 space-y-1.5">
+                                <label class="font-semibold block">Cidade(s)</label>
+                                <div class="flex">
+                                    <input type="text" id="regra-cid-inp-${i}" value="${escEnv(r._cidadeInput || '')}" oninput="regrasEnvioTemp[${i}]._cidadeInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarTagRegraFrete(${i},'cidades');}" placeholder="Digite a cidade..." class="w-full p-2 border rounded-l">
+                                    <button type="button" onclick="adicionarTagRegraFrete(${i},'cidades')" class="bg-[#48B156] text-white font-black px-3 rounded-r">+</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${(r.cidades || []).map((c, ci) => `<span class="bg-blue-100 text-blue-900 font-bold px-2 py-0.5 rounded inline-flex items-center gap-1 text-[11px]">${escEnv(c)} <button type="button" onclick="regrasEnvioTemp[${i}].cidades.splice(${ci},1);renderizarRegrasFreteForm()" class="text-red-600 font-black">×</button></span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="md:col-span-3 space-y-1.5">
+                                <label class="font-semibold block">Bairro(s) <span class="text-[10px] text-slate-400">(vazio = toda cidade)</span></label>
+                                <div class="flex">
+                                    <input type="text" id="regra-bai-inp-${i}" value="${escEnv(r._bairroInput || '')}" oninput="regrasEnvioTemp[${i}]._bairroInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarTagRegraFrete(${i},'bairros');}" placeholder="Digite o bairro..." class="w-full p-2 border rounded-l">
+                                    <button type="button" onclick="adicionarTagRegraFrete(${i},'bairros')" class="bg-[#48B156] text-white font-black px-3 rounded-r">+</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${(r.bairros || []).map((b, bi) => `<span class="bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded inline-flex items-center gap-1 text-[11px]">${escEnv(b)} <button type="button" onclick="regrasEnvioTemp[${i}].bairros.splice(${bi},1);renderizarRegrasFreteForm()" class="text-red-600 font-black">×</button></span>`).join('')}
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adicionarTagRegraFrete(idx, campo) {
+            const r = regrasEnvioTemp[idx];
+            if (!r) return;
+            const inpId = campo === 'cidades' ? `regra-cid-inp-${idx}` : `regra-bai-inp-${idx}`;
+            const raw = (document.getElementById(inpId)?.value || '').trim();
+            if (!raw) return;
+            raw.split(',').map(x => x.trim()).filter(Boolean).forEach(val => {
+                if (!r[campo].some(x => x.toLowerCase() === val.toLowerCase())) r[campo].push(val);
+            });
+            r[campo === 'cidades' ? '_cidadeInput' : '_bairroInput'] = '';
+            renderizarRegrasFreteForm();
+        }
+
+        function adicionarRegraFreteRow() {
+            regrasEnvioTemp.push(normalizarRegraEnvio({ usarCep: false, valorMinimo: '0.00' }));
+            renderizarRegrasFreteForm();
+        }
+
+        function abrirFormEnvio(id = '') {
+            const e = id ? listaEnvios.find(x => x.id === id) : null;
+            document.getElementById('env-edit-id').value = e ? e.id : '';
+            document.getElementById('env-empresa').value = e ? (e.empresa || '') : '';
+            document.getElementById('env-prazo').value = e ? (e.prazo || '') : '';
+            document.getElementById('env-valor').value = e ? parseFloat(e.valor || 0).toFixed(2) : '0.00';
+            document.getElementById('env-peso-max').value = e ? parseFloat(e.pesoMax || 0).toFixed(3) : '0.000';
+            document.getElementById('env-adicional-kg').value = e ? parseFloat(e.adicionalKg || 0).toFixed(2) : '0.00';
+            document.getElementById('env-obs').value = e ? (e.obs || '') : '';
+            document.getElementById('env-alerta-info').value = e ? (e.alertaInfo || '') : '';
+            document.getElementById('env-limitar-peso').checked = !!(e && e.limitarPeso);
+            document.getElementById('env-ativo').checked = e ? (e.ativo !== false) : true;
+            regrasEnvioTemp = e && Array.isArray(e.regras) ? e.regras.map(normalizarRegraEnvio) : [];
+            renderizarRegrasFreteForm();
+            mudarAbaAdmin('formas-envio-form');
+        }
+
+        async function salvarFormaEnvioFirebase(ev) {
+            ev.preventDefault();
+            const id = document.getElementById('env-edit-id').value;
+            const regrasFinais = regrasEnvioTemp.map((r, idx) => {
+                const cidExtra = (document.getElementById(`regra-cid-inp-${idx}`)?.value || r._cidadeInput || '').split(',').map(x => x.trim()).filter(Boolean);
+                const baiExtra = (document.getElementById(`regra-bai-inp-${idx}`)?.value || r._bairroInput || '').split(',').map(x => x.trim()).filter(Boolean);
+                const cidades = [...new Set([...(r.cidades || []), ...cidExtra])];
+                const bairros = [...new Set([...(r.bairros || []), ...baiExtra])];
+                return {
+                    usarCep: !!r.usarCep,
+                    valorMinimo: parseFloat(r.valorMinimo || 0),
+                    valorFrete: r.valorFrete !== '' && r.valorFrete !== null && r.valorFrete !== undefined ? parseFloat(r.valorFrete) : null,
+                    cepInicial: (r.cepInicial || '').replace(/\D/g, ''),
+                    cepFinal: (r.cepFinal || '').replace(/\D/g, ''),
+                    estado: (r.estado || '').trim().toUpperCase(),
+                    cidades,
+                    bairros
+                };
+            }).filter(r => r.usarCep ? (r.cepInicial || r.cepFinal) : (r.estado || r.cidades.length || r.bairros.length || r.valorMinimo > 0));
+
+            const d = {
+                empresa: document.getElementById('env-empresa').value.trim(),
+                prazo: document.getElementById('env-prazo').value.trim(),
+                valor: parseFloat(document.getElementById('env-valor').value || 0),
+                pesoMax: parseFloat(document.getElementById('env-peso-max').value || 0),
+                adicionalKg: parseFloat(document.getElementById('env-adicional-kg').value || 0),
+                obs: document.getElementById('env-obs').value.trim(),
+                alertaInfo: document.getElementById('env-alerta-info').value.trim(),
+                limitarPeso: document.getElementById('env-limitar-peso').checked,
+                regras: regrasFinais,
+                ativo: document.getElementById('env-ativo').checked
+            };
+            if (id) await db.collection("formas_envio").doc(id).update(d);
+            else await db.collection("formas_envio").add(d);
+            alert("Forma de envio salva com sucesso!");
+            mudarAbaAdmin('formas-envio');
+        }
+        
 
         let listaFuncionarios=[],listaPerfis=[],permissoesTemp={};const MODULOS_PERFIL=["Acabamentos","Balcão de retirada","Banner","Categorias","Clientes","Campanhas","Controle de Mensagem","Configurações","Páginas Extras","Personalização","Pedidos","Produtos","Redes Sociais","Relatórios","Selos","Serviço"];
         db.collection("funcionarios").onSnapshot(s=>{listaFuncionarios=s.docs.map(d=>({id:d.id,...d.data()}));renderizarTabelaFuncionarios();});
